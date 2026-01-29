@@ -1,0 +1,31 @@
+php artisan make:migration create_feeder_penugasan_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_aktivitas_mengajar_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_riwayat_fungsional_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_riwayat_pangkat_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_riwayat_pendidikan_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_riwayat_sertifikasi_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_riwayat_penelitian_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_riwayat_penelitian_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_mahasiswa_bimbing_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_bimbingan_dosen_table --path=database/migrations/feeder/dosen
+php artisan make:migration create_feeder_dosen_pengajar_kelas_table --path=database/migrations/feeder/dosen 
+php artisan make:model Feeder/Dosen/PenugasanDosen
+php artisan make:model Feeder/Dosen/AktivitasMengajarDosen
+php artisan make:model Feeder/Dosen/RiwayatFungsionalDosen
+php artisan make:model Feeder/Dosen/RiwayatPangkatDosen
+php artisan make:model Feeder/Dosen/RiwayatPendidikanDosen
+php artisan make:model Feeder/Dosen/RiwayatSertifikasiDosen
+php artisan make:model Feeder/Dosen/RiwayatPenelitianDosen
+php artisan make:model Feeder/Dosen/MahasiswaBimbingDosen
+php artisan make:model Feeder/Dosen/BimbinganDosen
+php artisan make:model Feeder/Dosen/DosenPengajarKelas 
+php artisan make:controller Feeder/Dosen/PenugasanDosenController --resource
+php artisan make:controller Feeder/Dosen/AktivitasMengajarDosenController --resource
+php artisan make:controller Feeder/Dosen/RiwayatFungsionalDosenController --resource
+php artisan make:controller Feeder/Dosen/RiwayatPangkatDosenController --resource
+php artisan make:controller Feeder/Dosen/RiwayatPendidikanDosenController --resource
+php artisan make:controller Feeder/Dosen/RiwayatSertifikasiDosenController --resource
+php artisan make:controller Feeder/Dosen/RiwayatPenelitianDosenController --resource
+php artisan make:controller Feeder/Dosen/MahasiswaBimbingDosenController --resource
+php artisan make:controller Feeder/Dosen/BimbinganDosenController --resource
+php artisan make:controller Feeder/Dosen/DosenPengajarKelasController --resource

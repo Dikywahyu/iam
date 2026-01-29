@@ -1,0 +1,123 @@
+ php artisan make:migration create_feeder_profil_p_t_s_table --path=database/migrations/Feeder
+ php artisan make:model Feeder/ProfilPT
+ php artisan make:controller Feeder/ProfilPTController
+ php artisan make:view feeder.profilpt
+
+ php artisan make:migration create_feeder_prodi_table --path=database/migrations/Feeder
+ php artisan make:model Feeder/Prodi
+ php artisan make:controller Feeder/ProdiController
+ php artisan make:view feeder.prodi
+ 
+ php artisan make:migration create_feeder_mahasiswa_table --path=database/migrations/Feeder
+ php artisan make:model Feeder/Mahasiswa
+ php artisan make:controller Feeder/MahasiswaController
+ php artisan make:view feeder.mahasiswa
+ 
+ php artisan make:migration create_feeder_dosen_table --path=database/migrations/Feeder
+ php artisan make:model Feeder/Dosen
+ php artisan make:controller Feeder/DosenController
+ php artisan make:view feeder.dosen
+
+ php artisan migrate --path=database/migrations/feeder
+
+ Agama
+AktivitasKuliahMahasiswa
+AktivitasMengajarDosen
+AlatTransportasi
+AllProdi
+AllPT
+BentukPendidikan
+BiodataMahasiswa
+DataLengkapMahasiswaProdi
+DetailKelasKuliah
+DetailKurikulum
+DetailMataKuliah
+DetailNilaiPerkuliahanKelas
+DetailPeriodePerkuliahan
+DetailPerkuliahanMahasiswa
+DosenPembimbing
+DosenPengajarKelasKuliah
+Fakultas
+GetDetailMahasiswaLulusDO
+GetRiwayatNilaiMahasiswaKomponenEvaluasi
+IkatanKerjaSdm
+Jabfung
+JalurMasuk
+JenisAktivitasMahasiswa
+JenisEvaluasi
+JenisKeluar
+JenisPendaftaran
+JenisPrestasi
+JenisSertifikasi
+JenisSMS
+JenisSubstansi
+JenisTinggal
+JenjangPendidikan
+KategoriKegiatan
+KebutuhanKhusus
+KRSMahasiswa
+krs
+Kurikulum
+LembagaPengangkat
+LevelWilayah
+ListAktivitasMahasiswa
+ListAnggotaAktivitasMahasiswa
+ListBidangMinat
+ListBimbingMahasiswa
+ListDosen
+ListKelasKuliah
+ListKomponenEvaluasiKelas
+ListKonversiKampusMerdeka
+ListKurikulum
+ListMahasiswa
+ListMataKuliah
+ListNilaiPerkuliahanKelas
+ListPenugasanDosen
+ListPeriodeJalurPendaftaranPer
+ListPeriodePerkuliahan
+ListPerkuliahanMahasiswa
+ListPrestasiMahasiswa
+ListPerubahanRiwayatPendidikan
+ListRencanaEvaluasi
+ListRencanaPembelajaran
+ListRiwayatPendidikanMahasiswa
+ListSkalaNilaiProdi
+ListSubstansiKuliah
+ListUjiMahasiswa
+MahasiswaBimbinganDosen
+MataKuliah
+MatkulKurikulum
+Modeluser
+Negara
+NilaiTransferPendidikanMahasiswa
+PangkatGolongan
+Pekerjaan
+Pembiayaan
+Penghasilan
+PerhitunganSKS
+Periode
+PeriodeLampau
+PesertaKelasKuliah
+Prodi
+ProfilPT
+RekapIPSMahasiswa
+RekapJumlahDosen
+RekapKHSMahasiswa
+RekapKRSMahasiswa
+RekapLaporan
+RiwayatFungsionalDosen
+RiwayatNilaiMahasiswa
+RiwayatPangkatDosen
+RiwayatPendidikanDosen
+RiwayatPenelitianDosen
+RiwayatSertifikasiDosen
+Semester
+StatusKeaktifanPegawai
+StatusKepegawaian
+StatusMahasiswa
+Substansi
+TahunAjaran
+TingkatPrestasi
+TranskripMahasiswa
+Wilayah
+Substansi

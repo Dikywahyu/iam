@@ -1,0 +1,106 @@
+php artisan make:migration create_feeder_referensi_bentuk_pendidikan_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_ikatan_kerja_sdm_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jabfung_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jalur_masuk_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jenis_keluar_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jenis_sertifikasi_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jenis_pendaftaran_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jenis_sms_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jenis_tinggal_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jenjang_pendidikan_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_kebutuhan_khusus_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_lembaga_pangkat_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_level_wilayah_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_negara_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_wilayah_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_tahun_ajar_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_status_mahasiswa_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_status_kepegawaian_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_status_keaktifan_pegawai_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_semester_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_penghasilan_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_pekerjaan_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_pangkat_golongan_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_periode_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_alat_transportasi_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_pembiayaan_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jenis_prestasi_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_tingkat_prestasi_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_kurikulum_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_allprodi_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_allpt_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_kategori_kegiatan_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jenis_evaluasi_table --path=database/migrations/feeder/referensi
+php artisan make:migration create_feeder_referensi_jenis_substansi_table --path=database/migrations/feeder/referensi 
+
+php artisan make:model Feeder/Referensi/Agama
+php artisan make:model Feeder/Referensi/AlatTransportasi
+php artisan make:model Feeder/Referensi/Allprodi
+php artisan make:model Feeder/Referensi/Allpt
+php artisan make:model Feeder/Referensi/BentukPendidikan
+php artisan make:model Feeder/Referensi/IkatanKerjaSdm
+php artisan make:model Feeder/Referensi/Jabfung
+php artisan make:model Feeder/Referensi/JalurMasuk
+php artisan make:model Feeder/Referensi/JenisEvaluasi
+php artisan make:model Feeder/Referensi/JenisKeluar
+php artisan make:model Feeder/Referensi/JenisPendaftaran
+php artisan make:model Feeder/Referensi/JenisPrestasi
+php artisan make:model Feeder/Referensi/JenisSertifikasi
+php artisan make:model Feeder/Referensi/JenisSms
+php artisan make:model Feeder/Referensi/JenisSubstansi
+php artisan make:model Feeder/Referensi/JenisTinggal
+php artisan make:model Feeder/Referensi/JenjangPendidikan
+php artisan make:model Feeder/Referensi/KategoriKegiatan
+php artisan make:model Feeder/Referensi/KebutuhanKhusus
+php artisan make:model Feeder/Referensi/Kurikulum
+php artisan make:model Feeder/Referensi/LembagaPangkat
+php artisan make:model Feeder/Referensi/LevelWilayah
+php artisan make:model Feeder/Referensi/Negara
+php artisan make:model Feeder/Referensi/PangkatGolongan
+php artisan make:model Feeder/Referensi/Pekerjaan
+php artisan make:model Feeder/Referensi/Pembiayaan
+php artisan make:model Feeder/Referensi/Penghasilan
+php artisan make:model Feeder/Referensi/Periode
+php artisan make:model Feeder/Referensi/Semester
+php artisan make:model Feeder/Referensi/StatusKeaktifanPegawai
+php artisan make:model Feeder/Referensi/StatusKepegawaian
+php artisan make:model Feeder/Referensi/StatusMahasiswa
+php artisan make:model Feeder/Referensi/TahunAjar
+php artisan make:model Feeder/Referensi/TingkatPrestasi
+php artisan make:model Feeder/Referensi/Wilayah
+
+php artisan make:view feeder.referensi.agama
+php artisan make:view feeder.referensi.alattransportasi
+php artisan make:view feeder.referensi.allprodi
+php artisan make:view feeder.referensi.allpt
+php artisan make:view feeder.referensi.bentukpendidikan
+php artisan make:view feeder.referensi.ikatankerjasdm
+php artisan make:view feeder.referensi.jabfung
+php artisan make:view feeder.referensi.jalurmasuk
+php artisan make:view feeder.referensi.jenisevaluasi
+php artisan make:view feeder.referensi.jeniskeluar
+php artisan make:view feeder.referensi.jenispendaftaran
+php artisan make:view feeder.referensi.jenisprestasi
+php artisan make:view feeder.referensi.jenissertifikasi
+php artisan make:view feeder.referensi.jenissms
+php artisan make:view feeder.referensi.jenissubstansi
+php artisan make:view feeder.referensi.jenistinggal
+php artisan make:view feeder.referensi.jenjangpendidikan
+php artisan make:view feeder.referensi.kategorikegiatan
+php artisan make:view feeder.referensi.kebutuhankhusus
+php artisan make:view feeder.referensi.kurikulum
+php artisan make:view feeder.referensi.lembagapangkat
+php artisan make:view feeder.referensi.levelwilayah
+php artisan make:view feeder.referensi.negara
+php artisan make:view feeder.referensi.pangkatgolongan
+php artisan make:view feeder.referensi.pekerjaan
+php artisan make:view feeder.referensi.pembiayaan
+php artisan make:view feeder.referensi.penghasilan
+php artisan make:view feeder.referensi.periode
+php artisan make:view feeder.referensi.semester
+php artisan make:view feeder.referensi.statuskeaktifanpegawai
+php artisan make:view feeder.referensi.statuskepegawaian
+php artisan make:view feeder.referensi.statusmahasiswa
+php artisan make:view feeder.referensi.tahunajar
+php artisan make:view feeder.referensi.tingkatprestasi
+php artisan make:view feeder.referensi.wilayah

@@ -1,0 +1,36 @@
+php artisan make:migration create_gaji_departments_table --path=/database/migrations/gaji
+php artisan make:migration create_gaji_positions_table --path=/database/migrations/gaji
+php artisan make:migration create_gaji_employees_table --path=/database/migrations/gaji
+php artisan make:migration create_gaji_salary_components_table --path=/database/migrations/gaji
+php artisan make:migration create_gaji_employee_salary_details_table --path=/database/migrations/gaji
+php artisan make:migration create_gaji_payroll_periods_table --path=/database/migrations/gaji
+php artisan make:migration create_gaji_payroll_history_table --path=/database/migrations/gaji
+php artisan make:migration create_gaji_payroll_component_history_table --path=/database/migrations/gaji
+php artisan make:migration create_gaji_employee_bank_details_table --path=/database/migrations/gaji
+php artisan make:migration create_gaji_employee_tax_details_table --path=/database/migrations/gaji
+ 
+php artisan make:model Gaji/Department
+php artisan make:model Gaji/Position 
+php artisan make:model Gaji/Employee 
+php artisan make:model Gaji/SalaryComponent
+php artisan make:model Gaji/EmployeeSalaryDetail 
+php artisan make:model Gaji/PayrollPeriod
+php artisan make:model Gaji/PayrollHistory
+php artisan make:model Gaji/PayrollComponentHistory 
+php artisan make:model Gaji/EmployeeBankDetail
+php artisan make:model Gaji/EmployeeTaxDetail
+ 
+php artisan make:controller Gaji/DepartmentController --resource
+php artisan make:controller Gaji/PositionController --resource 
+php artisan make:controller Gaji/EmployeeController --resource 
+php artisan make:controller Gaji/SalaryComponentController --resource
+php artisan make:controller Gaji/EmployeeSalaryDetailController --resource 
+php artisan make:controller Gaji/PayrollPeriodController --resource
+php artisan make:controller Gaji/PayrollHistoryController --resource
+php artisan make:controller Gaji/PayrollComponentHistoryController --resource 
+php artisan make:controller Gaji/EmployeeBankDetailController --resource
+php artisan make:controller Gaji/EmployeeTaxDetailController --resource
+
+php artisan make:view gaji.department 
+php artisan make:view gaji.position 
+php artisan make:view gaji.salarycomponent   

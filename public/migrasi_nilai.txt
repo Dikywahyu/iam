@@ -1,0 +1,10 @@
+php artisan make:migration create_feeder_skala_nilai_prodi_table --path=database/migrations/Nilai
+php artisan make:model Nilai/SkalaNilaiProdi
+php artisan make:controller Nilai/SkalaNilaiProdiController
+php artisan make:view nilai.skalanilaiprodi
+
+php artisan make:migration create_feeder_riwayat_nilai_mahasiswa_table --path=database/migrations/Nilai
+php artisan make:model Nilai/RiwayatNilaiMahasiswa
+php artisan make:controller Nilai/RiwayatNilaiMahasiswaController
+php artisan make:view nilai.riwayatnilaimahasiswa
+

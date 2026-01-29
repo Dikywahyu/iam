@@ -1,0 +1,3848 @@
+{
+  "data": [
+    {
+      "id": 975,
+      "name": "DEKA ANDY GUNAWAN MUHYIBIN BIMANTORO",
+      "nik": "1 0122 1116",
+      "phone": "6282245768222",
+      "email": "gunawan171296@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-09-10T06:24:29.000000Z",
+      "kantor_id": 3,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 1195,
+      "name": "FENDY RAMADHAN",
+      "nik": "1 0314 0268",
+      "phone": "62895419659070",
+      "email": "fendyramadhan07@gmail.com",
+      "photo": "JI66a2ef993d853.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-12-28T17:53:03.000000Z",
+      "kantor_id": 3,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 924,
+      "name": "KANTOR",
+      "nik": null,
+      "phone": "62852860609",
+      "email": "balikpapan@yatimmandiri.org",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-03-31T09:41:32.000000Z",
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 346,
+      "name": "SITI NOOR BAINAH",
+      "nik": "2 0111 0093",
+      "phone": "6281253186987",
+      "email": "siti.noorbai@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-06T23:17:05.000000Z",
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 385,
+      "name": "SRI HASTUTI",
+      "nik": "2 0120 0807",
+      "phone": "081350248135",
+      "email": "nizambryan34@gmail.com",
+      "photo": "Jb66ab091e88402.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T04:03:42.000000Z",
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 467,
+      "name": "WILDAN EFENDI",
+      "nik": "1 0718 0624",
+      "phone": "6289617923513",
+      "email": "wildanefendi42@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-02-05T02:20:27.000000Z",
+      "kantor_id": 3,
+      "jabatan_id": 10,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 10,
+        "name": "KEPALA CABANG"
+      }
+    },
+    {
+      "id": 341,
+      "name": "YULITA RAHMADANI",
+      "nik": "2 0111 0092",
+      "phone": "081348055795",
+      "email": "yulitarahmadani666@gmail.com",
+      "photo": "Dr66ab08eedb734.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-09-01T23:59:36.000000Z",
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 968,
+      "name": "ELY SUBHANA RASMAILIKA",
+      "nik": "2 1124 1438",
+      "phone": "6285751219677",
+      "email": "elysubhanar@gmail.com",
+      "photo": null,
+      "deleted_at": "2025-03-05T03:10:50.000000Z",
+      "created_at": "2024-11-28T08:09:47.000000Z",
+      "updated_at": "2025-03-05T03:10:50.000000Z",
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 904,
+      "name": "MUFTY AQIL LUBIS",
+      "nik": "1 1024 1420",
+      "phone": "6285929853573",
+      "email": "aqillubis2000@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-10-18T08:51:48.000000Z",
+      "created_at": "2024-10-17T02:35:45.000000Z",
+      "updated_at": "2024-10-18T08:51:48.000000Z",
+      "kantor_id": 3,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 370,
+      "name": "CICI DUWI KUMALA",
+      "nik": null,
+      "phone": "082352053535",
+      "email": "370",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 352,
+      "name": "HARI YANTI",
+      "nik": null,
+      "phone": "082153764026",
+      "email": "352",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 376,
+      "name": "KHOIRUZ ZAMAN",
+      "nik": null,
+      "phone": "081350350890",
+      "email": "376",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 703,
+      "name": "M. RAFIF AR RASYID",
+      "nik": null,
+      "phone": "703",
+      "email": "703",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1008,
+      "name": "REASHRI JUANANDA",
+      "nik": null,
+      "phone": "",
+      "email": ".",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 360,
+      "name": "RIATI",
+      "nik": null,
+      "phone": "082159572109",
+      "email": "360",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 704,
+      "name": "SAFIRA SISKA RAMADHANI",
+      "nik": null,
+      "phone": "704",
+      "email": "704",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 395,
+      "name": "SERLY THERESSIA",
+      "nik": null,
+      "phone": "0895700630448",
+      "email": "395",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 3,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 3,
+        "name": "BALIKPAPAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 468,
+      "name": "ACH. WIFAQIH",
+      "nik": "1 0415 0368",
+      "phone": "6282337653335",
+      "email": "wifaqih@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-10-18T09:53:56.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 852,
+      "name": "AGUS BUKAILLAH",
+      "nik": "1 0924 1410",
+      "phone": "6282286660822",
+      "email": "agusbukaillah@gmail.com",
+      "photo": "lB66e22e8197fd9.jpeg",
+      "deleted_at": null,
+      "created_at": "2024-09-03T09:33:16.000000Z",
+      "updated_at": "2024-09-11T23:57:53.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 824,
+      "name": "AHMAD RAZALI",
+      "nik": "1 0824 1398",
+      "phone": "6282268689532",
+      "email": "razali280592@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-08-15T06:33:10.000000Z",
+      "updated_at": "2024-08-21T01:49:39.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 658,
+      "name": "AHMAD ZAKI DAROJAT",
+      "nik": "1 0313 0202",
+      "phone": "6285321121988",
+      "email": "achmadzacky88@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-03-22T08:44:19.000000Z",
+      "updated_at": "2024-08-18T23:54:41.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 10,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 10,
+        "name": "KEPALA CABANG"
+      }
+    },
+    {
+      "id": 1196,
+      "name": "EVA SARI ANAS",
+      "nik": "2 0915 0405",
+      "phone": "6281381695553",
+      "email": "evaindria8@gmail.com",
+      "photo": "au66f35c0400216.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-11-27T06:35:48.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 1004,
+      "name": "FAISAL",
+      "nik": "MITRA 39",
+      "phone": "6282232485296",
+      "email": "kyutometal8@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-02-23T07:52:09.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 1045,
+      "name": "KANTOR BATAM",
+      "nik": "K52",
+      "phone": "6285191010010",
+      "email": "batam@yatimmandiri.org",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-02-18T04:03:53.000000Z",
+      "updated_at": "2025-02-18T04:03:53.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 96,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 96,
+        "name": "KANTOR"
+      }
+    },
+    {
+      "id": 485,
+      "name": "NURUL JADID",
+      "nik": "1 0817 0547",
+      "phone": "081233954279",
+      "email": "argafanany@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T03:08:35.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 839,
+      "name": "SUKRI",
+      "nik": "1 0824 1402",
+      "phone": "6282364742001",
+      "email": "sukriemraldi44@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-08-29T03:04:10.000000Z",
+      "updated_at": "2024-08-30T01:22:35.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1197,
+      "name": "RENDY GALANG WIJAYA",
+      "nik": "1 0124 1315",
+      "phone": "6182170647610",
+      "email": "rendygalangwijaya6@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-08-19T06:32:26.000000Z",
+      "created_at": null,
+      "updated_at": "2024-08-19T06:32:26.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 784,
+      "name": "HALIMAH TUS SAKDIAH SINAGA",
+      "nik": "2 0724 1375",
+      "phone": "6282392579166",
+      "email": "halimasinaga017@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-08-05T02:49:02.000000Z",
+      "created_at": "2024-07-02T07:14:04.000000Z",
+      "updated_at": "2024-08-05T02:49:02.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 527,
+      "name": "RAMA ZATRIYA GALIH PANUNTUN",
+      "nik": "1 0124 1322",
+      "phone": "6288220636174",
+      "email": "panuntunrama909@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-07-09T03:17:24.000000Z",
+      "created_at": "2024-02-23T09:16:23.000000Z",
+      "updated_at": "2024-07-09T03:17:24.000000Z",
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 917,
+      "name": "ABDUL HAKAM",
+      "nik": null,
+      "phone": "082338657120",
+      "email": "917",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 500,
+      "name": "AGUS BUKAILLAH",
+      "nik": null,
+      "phone": "082286660822",
+      "email": "500",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 508,
+      "name": "AHMAD RAZALI",
+      "nik": null,
+      "phone": "082141676740",
+      "email": "508",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 516,
+      "name": "AUNUL MAHBUB",
+      "nik": null,
+      "phone": "6282141676740",
+      "email": "516",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 533,
+      "name": "KAMALLUDIN RABANI",
+      "nik": null,
+      "phone": "08970642358",
+      "email": "533",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 475,
+      "name": "NURWASLI",
+      "nik": null,
+      "phone": "085231141156",
+      "email": "475",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 528,
+      "name": "SYAMSURI",
+      "nik": null,
+      "phone": "082131011224",
+      "email": "528",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 5,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 5,
+        "name": "BATAM"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 403,
+      "name": "ABDUL MUFLIHUN",
+      "nik": "1 1119 0856",
+      "phone": "085161662803",
+      "email": "muflihun729@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T08:58:20.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 375,
+      "name": "ASNIDAR",
+      "nik": "2 0822 1141",
+      "phone": "085256745267",
+      "email": "nidar8659@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T08:47:24.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 985,
+      "name": "IHZA MAHENDRA",
+      "nik": "1 1224 1450",
+      "phone": "62895803442759",
+      "email": "ihzamahendra851@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-12-10T04:30:49.000000Z",
+      "updated_at": "2024-12-10T04:30:49.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 850,
+      "name": "KANTOR MAROS",
+      "nik": "K3 5",
+      "phone": "6282290738992",
+      "email": "maros@yatimmandiri.org",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-08-30T14:20:17.000000Z",
+      "updated_at": "2024-08-30T14:20:17.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 96,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 96,
+        "name": "KANTOR"
+      }
+    },
+    {
+      "id": 1211,
+      "name": "MUCH. ICHLASUL AMAL",
+      "nik": "1 0124 1318",
+      "phone": "6287751444411",
+      "email": "illastrenum@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-10-24T09:55:49.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 361,
+      "name": "NURJANNAH",
+      "nik": "2 0818 0635",
+      "phone": "085242995633",
+      "email": "nurj77027@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-01-22T04:03:42.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1210,
+      "name": "NURKUMALA SARI",
+      "nik": "2 0117 0496",
+      "phone": "6285399448861",
+      "email": "sarinurkumala52@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-09-27T06:35:12.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 983,
+      "name": "SELVI YANI",
+      "nik": "2 1224 1449",
+      "phone": "6282193562758",
+      "email": "selviy895@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-12-10T04:29:54.000000Z",
+      "updated_at": "2024-12-10T04:29:54.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1209,
+      "name": "SRI WAHYUNI",
+      "nik": "2 0615 0391",
+      "phone": "6285806290301",
+      "email": "sriwahyuni92.sw@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-06-07T08:03:19.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 1208,
+      "name": "SURYADI NINGRAT",
+      "nik": "1 0223 1150",
+      "phone": "085342745306",
+      "email": "suryadiningrat053@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-07-31T06:34:54.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 10,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 10,
+        "name": "KEPALA CABANG"
+      }
+    },
+    {
+      "id": 1240,
+      "name": "UMY SAHRA",
+      "nik": "MR17",
+      "phone": "6285228695577",
+      "email": "umysahra040199@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-03-04T07:33:46.000000Z",
+      "updated_at": "2025-03-04T07:33:46.000000Z",
+      "kantor_id": 23,
+      "jabatan_id": 1,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 1,
+        "name": "DIREKTUR UTAMA LAZ"
+      }
+    },
+    {
+      "id": 350,
+      "name": "ADRIANI",
+      "nik": null,
+      "phone": "085242113349",
+      "email": "350",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 389,
+      "name": "AL FATHAN",
+      "nik": null,
+      "phone": "081355973150",
+      "email": "389",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 435,
+      "name": "KAMARUDDIN",
+      "nik": null,
+      "phone": "085865654387",
+      "email": "435",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 707,
+      "name": "KHAIRUNNASYIRIN",
+      "nik": null,
+      "phone": "085299801122",
+      "email": "707",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 442,
+      "name": "MUHAMMAD DZAKI SYAHPUTRA",
+      "nik": null,
+      "phone": "082135616602",
+      "email": "442",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 388,
+      "name": "RUDI",
+      "nik": null,
+      "phone": "083128417228",
+      "email": "388",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 769,
+      "name": "SATTUWO",
+      "nik": null,
+      "phone": "6285242995633",
+      "email": "769",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 23,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 23,
+        "name": "MAROS"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 490,
+      "name": "AGUS TONI",
+      "nik": "1 0514 0279",
+      "phone": "6287749258654",
+      "email": "agus18036@gmail.com",
+      "photo": "nt66ac2d9ed93a4.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-13T23:52:15.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 534,
+      "name": "ALI BARKA",
+      "nik": "1 0319 0689",
+      "phone": "62895419176667",
+      "email": "alibarka042@gmail.com",
+      "photo": "BZ66aec6aa53742.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-19T01:09:03.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 506,
+      "name": "AMITA DARMAWAN PUTRI",
+      "nik": "2 0616 0447",
+      "phone": "6289654991243",
+      "email": "amitaputri33@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T03:30:45.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 730,
+      "name": "KANTOR PALEMBANG",
+      "nik": "4 12",
+      "phone": "6281534013098",
+      "email": "palembang@yatimmandiri.org",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-04-04T08:34:46.000000Z",
+      "updated_at": "2024-04-04T08:34:46.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 96,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 96,
+        "name": "KANTOR"
+      }
+    },
+    {
+      "id": 1016,
+      "name": "M. SYAFIQRI MEIDIANSYAH",
+      "nik": "1 0125 1456",
+      "phone": "6283172888310",
+      "email": "syafiqrimuhammad5@gmail.com",
+      "photo": "eV67765946ed884.jpeg",
+      "deleted_at": null,
+      "created_at": "2025-01-02T07:56:43.000000Z",
+      "updated_at": "2025-01-02T09:18:00.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1215,
+      "name": "MEGAWATI",
+      "nik": "2 0123 1149",
+      "phone": "6281930231527",
+      "email": "megawt0204@gmail.com",
+      "photo": "vT66ac25fadd9f7.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-21T09:47:48.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 11,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 11,
+        "name": "STAF DATA CABANG"
+      }
+    },
+    {
+      "id": 1216,
+      "name": "MUHAMMAD IKHSAN",
+      "nik": "1 0123 1146",
+      "phone": "6289624507993",
+      "email": "muhammadihsanalfaris4@gmail.com",
+      "photo": "PC66cc4da8a8da3.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-26T09:40:56.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 529,
+      "name": "MUHAMMAD RULIANSYAH",
+      "nik": "1 0618 0617",
+      "phone": "6282169332873",
+      "email": "muhammadruliansyah09@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-19T00:10:29.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1015,
+      "name": "RAMADHANI",
+      "nik": "1 0125 1455",
+      "phone": "62887437583366",
+      "email": "bangamot123@gmail.com",
+      "photo": "HQ67765909efc4d.jpeg",
+      "deleted_at": null,
+      "created_at": "2025-01-02T07:55:29.000000Z",
+      "updated_at": "2025-01-02T09:14:49.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 753,
+      "name": "RARA AULIA",
+      "nik": "2 0724 1394",
+      "phone": "6283121920286",
+      "email": "rara33176@gmail.com",
+      "photo": "XK67bd045047240.jpeg",
+      "deleted_at": null,
+      "created_at": "2024-05-27T03:04:23.000000Z",
+      "updated_at": "2025-02-24T23:44:16.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 11,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 11,
+        "name": "STAF DATA CABANG"
+      }
+    },
+    {
+      "id": 1279,
+      "name": "SALSABILA ADELLIA",
+      "nik": "MR45",
+      "phone": "6282376603428",
+      "email": "bila05926@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-03-24T06:39:54.000000Z",
+      "updated_at": "2025-03-24T06:39:54.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 971,
+      "name": "SETO YULLYARMAWAN",
+      "nik": "1 1113 0253",
+      "phone": "6282179960669",
+      "email": "setoyullyarmawan@gmail.com",
+      "photo": "VN66ab4e613a78d.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-01-09T07:52:32.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 10,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 10,
+        "name": "KEPALA CABANG"
+      }
+    },
+    {
+      "id": 517,
+      "name": "ZAHARA ANGGRAINI",
+      "nik": "2 0517 0520",
+      "phone": "6285267628157",
+      "email": "zanggraini12@gmail.com",
+      "photo": "do66ac2e8604699.png",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-02T00:55:34.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 479,
+      "name": "MIZAN",
+      "nik": "1 0524 1350",
+      "phone": "6285369372774",
+      "email": "agitiarmrafi@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-08-06T09:15:57.000000Z",
+      "created_at": null,
+      "updated_at": "2024-08-06T09:15:57.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 524,
+      "name": "MUHAMMAD ANDRIYANTO",
+      "nik": "1 0218 0592",
+      "phone": "0813 6934 0504",
+      "email": "andriyantom613@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-07-24T06:53:33.000000Z",
+      "created_at": null,
+      "updated_at": "2024-07-24T06:53:33.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 670,
+      "name": "RIMA MELATI",
+      "nik": "2 0717 0535",
+      "phone": "0895605114785",
+      "email": "rimam5747@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-07-24T06:50:03.000000Z",
+      "created_at": null,
+      "updated_at": "2024-07-24T06:50:03.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 12,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 12,
+        "name": "STAF KEUANGAN CABANG"
+      }
+    },
+    {
+      "id": 127,
+      "name": "MOHAMMAD GHOZI SAPUTRA",
+      "nik": "1 1223 1293",
+      "phone": "6281367709303",
+      "email": "muhammadghozi2000@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-05-06T08:34:49.000000Z",
+      "created_at": "2024-01-08T03:26:09.000000Z",
+      "updated_at": "2024-05-06T08:34:49.000000Z",
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 499,
+      "name": "AWALLUDIN ULHAQ",
+      "nik": null,
+      "phone": "0853 6939 7818",
+      "email": "499",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 542,
+      "name": "MUHAMMAD RAMADHAN",
+      "nik": null,
+      "phone": "0812 7381 9531",
+      "email": "542",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 331,
+      "name": "NABILA NURGANDA",
+      "nik": null,
+      "phone": "331",
+      "email": "331",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 36,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 36,
+        "name": "PALEMBANG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1206,
+      "name": "ADE IRAWAN ZAMAS",
+      "nik": "1 0115 0336",
+      "phone": "6281271152094",
+      "email": "adeirawanzm@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T07:20:48.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 610,
+      "name": "ALFIANA NUR FITRIA",
+      "nik": "MITRA 18",
+      "phone": "6281271754462",
+      "email": "alfiananurfitria10@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-02-27T04:37:04.000000Z",
+      "updated_at": "2024-06-10T07:05:38.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 260,
+      "name": "ANGGA DITIA N",
+      "nik": "1 0613 0219",
+      "phone": "6285235643322",
+      "email": "dbaseymmalang@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-12-05T22:36:35.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 10,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 10,
+        "name": "KEPALA CABANG"
+      }
+    },
+    {
+      "id": 487,
+      "name": "ANISA APRIYANI",
+      "nik": "2 1116 0474",
+      "phone": "6285783545787",
+      "email": "anisaapriyanifh2011@gmail.com",
+      "photo": "qf66aaf37ae85c7.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T02:31:22.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 853,
+      "name": "ARIP HIDAYAT",
+      "nik": "1 0924 1412",
+      "phone": "6282299662753",
+      "email": "aripday887@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-09-03T09:38:22.000000Z",
+      "updated_at": "2024-09-05T01:48:14.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1245,
+      "name": "DURROTUL BASIROH",
+      "nik": "MR20",
+      "phone": "6281285212052",
+      "email": "durrotulbasyiroh99@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-03-06T08:47:40.000000Z",
+      "updated_at": "2025-03-06T08:47:40.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 95,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 95,
+        "name": "MITRA GERAI FUNDRAISING"
+      }
+    },
+    {
+      "id": 530,
+      "name": "EKA APRILIYANTI",
+      "nik": "MITRA 14",
+      "phone": "6282280591965",
+      "email": "ekaapriliyanti10@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-02-27T02:00:07.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 505,
+      "name": "HADI KURNIAWAN",
+      "nik": "1 0223 1151",
+      "phone": "0853-7748-7688",
+      "email": "hadikurniawan132310057@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T02:46:56.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 743,
+      "name": "KANTOR LAMPUNG",
+      "nik": "KANTOR 41",
+      "phone": "6281327197979",
+      "email": "lampung@yatimmandiri.org",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-05-08T04:37:16.000000Z",
+      "updated_at": "2024-05-27T04:32:31.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 96,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 96,
+        "name": "KANTOR"
+      }
+    },
+    {
+      "id": 1205,
+      "name": "NUR SYAMSIYAH",
+      "nik": "2 0516 0442",
+      "phone": "6281274307992",
+      "email": "syamsiahnur0411@gmail.com",
+      "photo": "gQ67064eb3eddd8.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-10-09T09:36:51.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 141,
+      "name": "SHELLA MAYLITA",
+      "nik": "2 0124 1317",
+      "phone": "62895328140011",
+      "email": "shellamaylita1405@gmail.com",
+      "photo": "oG66ac3c47dbffb.png",
+      "deleted_at": null,
+      "created_at": "2024-01-31T04:29:18.000000Z",
+      "updated_at": "2024-08-02T01:54:15.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 496,
+      "name": "SISKA FERIANA",
+      "nik": "MITRA 12",
+      "phone": "6285382452535",
+      "email": "siskaferiana@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-02-23T07:51:14.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 538,
+      "name": "TITIS SARI ULIS TRIYANI",
+      "nik": "MITRA 15",
+      "phone": "6281273301096",
+      "email": "ties.sarie@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-02-27T02:04:29.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 1239,
+      "name": "ELISA MARTALIASYAH",
+      "nik": "MR16",
+      "phone": "6288286589584",
+      "email": "elisamartalia23@gmail.com",
+      "photo": null,
+      "deleted_at": "2025-03-06T08:36:58.000000Z",
+      "created_at": "2025-03-04T07:31:57.000000Z",
+      "updated_at": "2025-03-06T08:36:58.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 95,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 95,
+        "name": "MITRA GERAI FUNDRAISING"
+      }
+    },
+    {
+      "id": 63,
+      "name": "BENI ANTONI",
+      "nik": "1 1223 1291",
+      "phone": "6282278887689",
+      "email": "beniantoni24@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-09-09T06:43:15.000000Z",
+      "created_at": "2023-12-28T01:50:37.000000Z",
+      "updated_at": "2024-09-09T06:43:15.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1204,
+      "name": "MUJIBURRAHMAN",
+      "nik": "1 0111 0091",
+      "phone": "6281372601112",
+      "email": "boymujib@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-09-09T06:43:05.000000Z",
+      "created_at": null,
+      "updated_at": "2024-09-09T06:43:05.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 10,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 10,
+        "name": "KEPALA CABANG"
+      }
+    },
+    {
+      "id": 648,
+      "name": "LISA ARIYANI",
+      "nik": null,
+      "phone": "6287721516885",
+      "email": "lisaariyani283@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-04-24T02:18:29.000000Z",
+      "created_at": "2024-03-19T01:49:31.000000Z",
+      "updated_at": "2024-04-24T02:18:29.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 139,
+      "name": "DALFA UKHTI AMALIA",
+      "nik": "2 0124 1316",
+      "phone": "6289660878866",
+      "email": "dalfaukhtiamalia@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-03-19T01:41:11.000000Z",
+      "created_at": "2024-01-31T04:28:42.000000Z",
+      "updated_at": "2024-03-19T01:41:11.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 80,
+      "name": "CHALVIN GIO PRATAMA",
+      "nik": null,
+      "phone": "6287773333292",
+      "email": "chalvingiopratama@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": "2023-12-29T08:21:41.000000Z",
+      "updated_at": "2023-12-29T08:21:41.000000Z",
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 547,
+      "name": "GUSTIANSYAH ALFANKA",
+      "nik": null,
+      "phone": "0831-1916-9165",
+      "email": "547",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 681,
+      "name": "LISA ARIYANI",
+      "nik": null,
+      "phone": "0877-2151-6885",
+      "email": "681",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 911,
+      "name": "MAHESTA NANCY",
+      "nik": null,
+      "phone": "62 896-5696-4431",
+      "email": "911",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 558,
+      "name": "MARTHALINA ERDA",
+      "nik": null,
+      "phone": "0853-8470-0222",
+      "email": "558",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 551,
+      "name": "MILA ASTINA",
+      "nik": null,
+      "phone": "0822-6989-5151",
+      "email": "551",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 515,
+      "name": "SOPIYANTO IRAWAN",
+      "nik": null,
+      "phone": "0895-3307-84734",
+      "email": "515",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 521,
+      "name": "TARMIZI",
+      "nik": null,
+      "phone": "0895-2000-3037",
+      "email": "521",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 478,
+      "name": "USMAN AHMAD WARDANA",
+      "nik": null,
+      "phone": "082282747800",
+      "email": "478",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 38,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 38,
+        "name": "LAMPUNG"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1123,
+      "name": "ANDIKA BHAYANGKARA",
+      "nik": "1 0321 1055",
+      "phone": "6281216282949",
+      "email": "andikabhy@gmail.com",
+      "photo": "wN66aaf4e231679.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-11-26T02:07:59.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 10,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 10,
+        "name": "KEPALA CABANG"
+      }
+    },
+    {
+      "id": 1048,
+      "name": "ASNUDDIN",
+      "nik": "MITRA 42",
+      "phone": "6281241980083",
+      "email": "asnuddin87@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-02-23T07:40:47.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 405,
+      "name": "BASRUDDIN PRAYOGA",
+      "nik": "1 0718 0621",
+      "phone": "6285255075083",
+      "email": "yogakondi@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-02T12:41:18.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 618,
+      "name": "KHAEDHIER",
+      "nik": "1 1116 0472",
+      "phone": "6285256649416",
+      "email": "astina.khaedhier29@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-11-25T08:21:11.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 978,
+      "name": "LISA MULIASARI ANSHAR",
+      "nik": "2 1224 1444",
+      "phone": "6282344054091",
+      "email": "lisamuliasariiia@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-12-04T08:57:34.000000Z",
+      "updated_at": "2024-12-04T08:57:34.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 972,
+      "name": "MUH ICHSAN WAHYUDI",
+      "nik": "1 1124 1440",
+      "phone": "6285348608729",
+      "email": "ichsanmuh05@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-11-28T08:20:02.000000Z",
+      "updated_at": "2024-11-28T08:20:02.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 1047,
+      "name": "MUH. IHSAN ZULKARNAIN",
+      "nik": "1 0823 1198",
+      "phone": "6289669553181",
+      "email": "ihsan.zulkarnain94@gmail.com",
+      "photo": "Vl67523c3bb7cee.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-12-05T23:53:11.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 988,
+      "name": "MUHAJIR",
+      "nik": "1 1224 1452",
+      "phone": "6287814616727",
+      "email": "muhajirker@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-12-17T02:30:22.000000Z",
+      "updated_at": "2024-12-19T05:04:20.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 1052,
+      "name": "MUHAMMAD RAFLI",
+      "nik": "1 0225 1482",
+      "phone": "6281997542799",
+      "email": "raflimuhar@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-02-26T02:22:29.000000Z",
+      "updated_at": "2025-02-26T06:13:28.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 990,
+      "name": "SYARIFUDDIN S.Pd.I",
+      "nik": "1 0223 1154",
+      "phone": "082163916375",
+      "email": "syarifuddin250487@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T06:57:37.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 795,
+      "name": "YATIM MANDIRI MAKASSAR",
+      "nik": "K27",
+      "phone": "6282384444369",
+      "email": "makassar@yatimmandiri.org",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-07-08T07:18:49.000000Z",
+      "updated_at": "2024-07-08T07:18:49.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 96,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 96,
+        "name": "KANTOR"
+      }
+    },
+    {
+      "id": 3,
+      "name": "JALALUDIN",
+      "nik": "1 1023 1222",
+      "phone": "6282394029257",
+      "email": "jalaludin201052012002@gmail.com",
+      "photo": null,
+      "deleted_at": "2025-03-05T03:05:44.000000Z",
+      "created_at": "2023-10-12T03:07:21.000000Z",
+      "updated_at": "2025-03-05T03:05:44.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1060,
+      "name": "MUH FATHIR RAHMAN",
+      "nik": "1 0225 1481",
+      "phone": "6282292928023",
+      "email": "fathiralbaghir@gmail.com",
+      "photo": null,
+      "deleted_at": "2025-02-27T09:14:12.000000Z",
+      "created_at": "2025-02-26T02:45:19.000000Z",
+      "updated_at": "2025-02-27T09:14:12.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 316,
+      "name": "NURLINDA NURDIN",
+      "nik": "2 0916 0461",
+      "phone": "6285255691226",
+      "email": "taslimtaslim243@gmail.com",
+      "photo": null,
+      "deleted_at": "2025-01-13T07:21:27.000000Z",
+      "created_at": null,
+      "updated_at": "2025-01-13T07:21:27.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 969,
+      "name": "FAUZIAH AHSYAM",
+      "nik": "2 1124 1439",
+      "phone": "6285242891509",
+      "email": "fauziahelsyam@gmail.com",
+      "photo": null,
+      "deleted_at": "2025-01-13T07:21:13.000000Z",
+      "created_at": "2024-11-28T08:12:32.000000Z",
+      "updated_at": "2025-01-13T07:21:13.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 614,
+      "name": "JOHARNI",
+      "nik": "1 0718 0623",
+      "phone": "6285240418837",
+      "email": "tayebjoharni@gmail.com",
+      "photo": null,
+      "deleted_at": "2025-01-13T07:20:39.000000Z",
+      "created_at": null,
+      "updated_at": "2025-01-13T07:20:39.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 965,
+      "name": "MUH REZKI AWAL AKBAR",
+      "nik": "1 1124 1436",
+      "phone": "62895433175522",
+      "email": "anak.darma72@gmail.com",
+      "photo": null,
+      "deleted_at": "2025-01-13T07:19:24.000000Z",
+      "created_at": "2024-11-20T06:43:31.000000Z",
+      "updated_at": "2025-01-13T07:19:24.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 1207,
+      "name": "MUH TAUFIQURRAHMAN",
+      "nik": "1 0722 1137",
+      "phone": "6282197545846",
+      "email": "taufiqurrahmanmuh@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-10-29T03:36:48.000000Z",
+      "created_at": null,
+      "updated_at": "2024-10-29T03:36:48.000000Z",
+      "kantor_id": 41,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 417,
+      "name": "ANAS",
+      "nik": null,
+      "phone": "085342577205",
+      "email": "anastawape@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 431,
+      "name": "DZULJALALIWALIQRAM RUSLI",
+      "nik": null,
+      "phone": "085340486766",
+      "email": "blocore234@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 437,
+      "name": "KASMILA",
+      "nik": null,
+      "phone": "085299293308",
+      "email": "ksmilaa03@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 619,
+      "name": "MUHAMMAD MISDAR",
+      "nik": null,
+      "phone": "085242327959",
+      "email": "muhammadmisdar2@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 616,
+      "name": "NIZAR HIDAYAT",
+      "nik": null,
+      "phone": "085256590927",
+      "email": "zarhidayat@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 392,
+      "name": "RUSTAM",
+      "nik": null,
+      "phone": "085241725745",
+      "email": "rustamdensu@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 615,
+      "name": "SUMARNI",
+      "nik": null,
+      "phone": "081242807873",
+      "email": "mmarni123456789@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 620,
+      "name": "TAUFIQURRAHMAN RASYID",
+      "nik": null,
+      "phone": "085240077740",
+      "email": "taufiq3003@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 41,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 41,
+        "name": "MAKASSAR"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1024,
+      "name": "AHMAD TAUFIK HIDAYAT",
+      "nik": "1 0125 1465",
+      "phone": "62895337360579",
+      "email": "hidayata.taufik21@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-01-20T02:58:08.000000Z",
+      "updated_at": "2025-01-23T06:45:53.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 15,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 15,
+        "name": "STAF PROGRAM CABANG"
+      }
+    },
+    {
+      "id": 1214,
+      "name": "AJI SYAHNAN",
+      "nik": "1 0519 0713",
+      "phone": "6282389572659",
+      "email": "ajisyahnan640@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-02-05T01:53:42.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 921,
+      "name": "ARI OLDWIN SITORUS",
+      "nik": "1 1024 1424",
+      "phone": "6282162319176",
+      "email": "arioldwinsitorus01@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-10-23T07:31:21.000000Z",
+      "updated_at": "2024-12-05T02:11:36.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1144,
+      "name": "AZURA TASYA",
+      "nik": "M86",
+      "phone": "6283857403181",
+      "email": "azuratasya@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-02-28T07:11:11.000000Z",
+      "updated_at": "2025-02-28T07:11:11.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 494,
+      "name": "DEWI PUTRI LESTARI",
+      "nik": "2 1020 0953",
+      "phone": "6281377485031",
+      "email": "dewiputrilestari779@gmail.com",
+      "photo": "sh67a96b46e343d.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-02-10T02:58:14.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 136,
+      "name": "FEBY HARIANTI GINTING",
+      "nik": "2 0124 1320",
+      "phone": "6282275557570",
+      "email": "febyhginting@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-01-25T05:01:42.000000Z",
+      "updated_at": "2024-09-04T09:26:12.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1213,
+      "name": "HANIF AL HAFIZ",
+      "nik": "1 0623 1178",
+      "phone": "6282210257530",
+      "email": "alfizy26@gmail.com",
+      "photo": "",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-19T01:16:33.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 1277,
+      "name": "KANTOR MEDAN",
+      "nik": "KANTOR MEDAN",
+      "phone": "62895341470717",
+      "email": "medan@yatimmandiri.org",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-03-24T04:36:26.000000Z",
+      "updated_at": "2025-03-24T10:02:01.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 96,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 96,
+        "name": "KANTOR"
+      }
+    },
+    {
+      "id": 1212,
+      "name": "MUHAMMAD AL JUFRI",
+      "nik": "1 0218 0593",
+      "phone": "6282163907027",
+      "email": "aljufrim00@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-02-05T01:54:13.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 115,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 115,
+        "name": "SPV ZISCO"
+      }
+    },
+    {
+      "id": 774,
+      "name": "NIKO NATA NAIL SARAGIH",
+      "nik": "M 76",
+      "phone": "6282171819390",
+      "email": "nikonatanailsaragih@gmail.com",
+      "photo": "Oa66ab02a47af34.jpeg",
+      "deleted_at": null,
+      "created_at": "2024-06-21T02:32:01.000000Z",
+      "updated_at": "2024-09-06T05:01:09.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 638,
+      "name": "ROHAYA MARPAUNG",
+      "nik": "1 0324 1335",
+      "phone": "6285296838779",
+      "email": "ayarohaya974@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-03-15T02:09:55.000000Z",
+      "updated_at": "2025-02-04T14:17:01.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1249,
+      "name": "SRI LESTARI",
+      "nik": "MR24",
+      "phone": "6281269286256",
+      "email": "lestarisri4941@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-03-07T04:06:31.000000Z",
+      "updated_at": "2025-03-07T04:25:24.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 450,
+      "name": "YUDHA SEFTIAN PRATAMA",
+      "nik": "1 0316 0436",
+      "phone": "6285260658850",
+      "email": "yudhaseftian.pratama@gmail.com",
+      "photo": "wl67636560adb02.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-02-05T02:21:02.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 10,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 10,
+        "name": "KEPALA CABANG"
+      }
+    },
+    {
+      "id": 754,
+      "name": "SYARAH NURUL F HARAHAP",
+      "nik": "2 0524 1361",
+      "phone": "6282162344242",
+      "email": "fhadhillah200502@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-10-29T03:40:52.000000Z",
+      "created_at": "2024-05-28T02:59:47.000000Z",
+      "updated_at": "2024-10-29T03:40:52.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 755,
+      "name": "FAUZAN AZIMA",
+      "nik": "1 0524 1362",
+      "phone": "628566539700",
+      "email": "ffauzanazima330@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-10-29T03:40:41.000000Z",
+      "created_at": "2024-05-28T03:01:14.000000Z",
+      "updated_at": "2024-10-29T03:40:41.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 772,
+      "name": "NIA SAFITRI BR TARIGAN",
+      "nik": "2 0624 1367",
+      "phone": "6283831588766",
+      "email": "brtariganniasafitri@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-09-09T06:36:13.000000Z",
+      "created_at": "2024-06-13T09:29:14.000000Z",
+      "updated_at": "2024-09-09T06:36:13.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 18,
+      "name": "MUHAMMAD IQBAAL TAHER",
+      "nik": "1 0124 1319",
+      "phone": "6287867498650",
+      "email": "muhammadiqbaaltaher@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-03-19T01:41:49.000000Z",
+      "created_at": "2024-01-12T03:46:33.000000Z",
+      "updated_at": "2024-03-19T01:41:49.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 53,
+      "name": "MUTIARA YASMIN BR GINTING",
+      "nik": null,
+      "phone": "6281917767557",
+      "email": "mutiarayasmin2020@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": "2023-12-12T02:02:40.000000Z",
+      "updated_at": "2023-12-12T02:02:40.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 52,
+      "name": "NOPITA SARI BR TARIGAN",
+      "nik": null,
+      "phone": "6281263940038",
+      "email": "nopitasari1004@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": "2023-12-12T02:02:22.000000Z",
+      "updated_at": "2023-12-12T02:02:22.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 761,
+      "name": "MUHAMMAD RIZAL",
+      "nik": null,
+      "phone": "085267634138",
+      "email": "761",
+      "photo": null,
+      "deleted_at": "2024-01-12T03:49:19.000000Z",
+      "created_at": null,
+      "updated_at": "2024-01-12T03:49:19.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 808,
+      "name": "JATMIKO",
+      "nik": null,
+      "phone": "081264347249",
+      "email": "808",
+      "photo": null,
+      "deleted_at": "2024-01-12T03:48:36.000000Z",
+      "created_at": null,
+      "updated_at": "2024-01-12T03:48:36.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 686,
+      "name": "RIZA PRATAMA",
+      "nik": null,
+      "phone": "6285762731687",
+      "email": "rizapamong29@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-01-12T03:48:28.000000Z",
+      "created_at": null,
+      "updated_at": "2024-01-12T03:48:28.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1023,
+      "name": "WULAN RAHMADANI",
+      "nik": null,
+      "phone": "085834164459",
+      "email": "1023",
+      "photo": null,
+      "deleted_at": "2024-01-12T03:48:20.000000Z",
+      "created_at": null,
+      "updated_at": "2024-01-12T03:48:20.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 567,
+      "name": "ISHAK HASIBUAN",
+      "nik": null,
+      "phone": "082361492793",
+      "email": "567",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:57:01.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:57:01.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 544,
+      "name": "RONI ADI ARIHTA",
+      "nik": null,
+      "phone": "082167466165",
+      "email": "544",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:56:48.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:56:48.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 721,
+      "name": "FAUZAN AZIMA",
+      "nik": null,
+      "phone": "0858-3771-5126",
+      "email": "721",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:56:37.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:56:37.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 512,
+      "name": "AHMAD FAUZI",
+      "nik": null,
+      "phone": "085359651347",
+      "email": "512",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:56:28.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:56:28.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 555,
+      "name": "ISLAHUDDIN",
+      "nik": null,
+      "phone": "082294553076",
+      "email": "555",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:56:21.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:56:21.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 566,
+      "name": "BOY RAHMADDHAN GEA",
+      "nik": null,
+      "phone": "082366678843",
+      "email": "566",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:56:13.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:56:13.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 469,
+      "name": "MARIANA BATU BARA",
+      "nik": null,
+      "phone": "082361720308",
+      "email": "469",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:56:02.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:56:02.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 685,
+      "name": "RIZKA ABDILLAH",
+      "nik": null,
+      "phone": "082274116207",
+      "email": "685",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:55:53.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:55:53.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 719,
+      "name": "M IQBAL RIZQONI",
+      "nik": null,
+      "phone": "082274476665",
+      "email": "719",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:55:36.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:55:36.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 563,
+      "name": "MUHAMMAD RIDHO MUHSININ",
+      "nik": null,
+      "phone": "085761492545",
+      "email": "563",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:55:14.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:55:14.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 550,
+      "name": "HARI WIBOWO",
+      "nik": null,
+      "phone": "081263333049",
+      "email": "550",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:55:04.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:55:04.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 762,
+      "name": "AHMAD MUHAZIR",
+      "nik": null,
+      "phone": "082329523112",
+      "email": "762",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:54:38.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:54:38.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 687,
+      "name": "AGNES FEBRIANTI MATONDANG",
+      "nik": null,
+      "phone": "0895601396891",
+      "email": "687",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:54:28.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:54:28.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 537,
+      "name": "SUHERMAN LUBIS",
+      "nik": null,
+      "phone": "082369614578",
+      "email": "537",
+      "photo": null,
+      "deleted_at": "2023-09-11T02:53:45.000000Z",
+      "created_at": null,
+      "updated_at": "2023-09-11T02:53:45.000000Z",
+      "kantor_id": 45,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 45,
+        "name": "MEDAN"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 668,
+      "name": "DESTA PRATIKA SARI",
+      "nik": "2 0724 1393",
+      "phone": "6281334646724",
+      "email": "destapratika@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-03-28T04:03:44.000000Z",
+      "updated_at": "2024-09-04T04:08:06.000000Z",
+      "kantor_id": 50,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 987,
+      "name": "FAJAR MELDISYAH RISKI",
+      "nik": "1 1224 1451",
+      "phone": "6282351350338",
+      "email": "meldisyahfajar@gmail.com",
+      "photo": "oF67a0af72c260c.jpeg",
+      "deleted_at": null,
+      "created_at": "2024-12-10T04:31:53.000000Z",
+      "updated_at": "2025-02-03T11:58:42.000000Z",
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 894,
+      "name": "KANTOR SAMARINDA",
+      "nik": "37",
+      "phone": "6285820914121",
+      "email": "samarinda@yatimmandiri.org",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2024-09-30T07:11:28.000000Z",
+      "updated_at": "2024-09-30T07:11:28.000000Z",
+      "kantor_id": 50,
+      "jabatan_id": 96,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 96,
+        "name": "KANTOR"
+      }
+    },
+    {
+      "id": 1219,
+      "name": "MUHAMMAD ADI PREMONO",
+      "nik": "1 1023 1237",
+      "phone": "6285156332053",
+      "email": "premonoadi21@gmail.com",
+      "photo": "um66ab8c246fef0.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-08-01T13:22:44.000000Z",
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1267,
+      "name": "NINDA NUR HIKMA",
+      "nik": "MR42",
+      "phone": "6282155022624",
+      "email": "nindaanurrhikmaaa@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": "2025-03-19T02:57:21.000000Z",
+      "updated_at": "2025-03-19T02:57:21.000000Z",
+      "kantor_id": 50,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 321,
+      "name": "PANDU FAZRI HARMAWAN",
+      "nik": "1 0222 1118",
+      "phone": "083152243359",
+      "email": "pandufazri98@gmail.com",
+      "photo": "KD678d984190923.jpeg",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-01-20T00:26:41.000000Z",
+      "kantor_id": 50,
+      "jabatan_id": 10,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 10,
+        "name": "KEPALA CABANG"
+      }
+    },
+    {
+      "id": 366,
+      "name": "RISA RIFKA ANNISA",
+      "nik": "MITRA 54",
+      "phone": "6281296826394",
+      "email": "annisarisarifka@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2024-04-03T14:20:48.000000Z",
+      "kantor_id": 50,
+      "jabatan_id": 94,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 94,
+        "name": "MITRA MANDIRI"
+      }
+    },
+    {
+      "id": 1220,
+      "name": "TEUKU DARMAWAN",
+      "nik": "1 1023 1238",
+      "phone": "6281295873169",
+      "email": "teukudarmawan3169@gmail.com",
+      "photo": null,
+      "deleted_at": "2025-01-13T07:20:24.000000Z",
+      "created_at": null,
+      "updated_at": "2025-01-13T07:20:24.000000Z",
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 1218,
+      "name": "SATRIA BANGUN PRATAMA",
+      "nik": "1 0224 1321",
+      "phone": "6285751532258",
+      "email": "pratamasatriabangun@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-03-19T01:40:09.000000Z",
+      "created_at": null,
+      "updated_at": "2024-03-19T01:40:09.000000Z",
+      "kantor_id": 50,
+      "jabatan_id": 13,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 13,
+        "name": "STAF KEUANGAN DAN DATA CABANG"
+      }
+    },
+    {
+      "id": 344,
+      "name": "AGUNG PRANOWO",
+      "nik": null,
+      "phone": "082154613727",
+      "email": "344",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 654,
+      "name": "ALIEF HAFIZAN RANIDA",
+      "nik": null,
+      "phone": "08115848488",
+      "email": "fizhan4848@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 804,
+      "name": "DIANA ISNAWATI",
+      "nik": null,
+      "phone": "081549449778",
+      "email": "804",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 673,
+      "name": "INDRIANA FITRI NUR HALIZA",
+      "nik": null,
+      "phone": "087775537875",
+      "email": "673",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 674,
+      "name": "NUR FITRIANI",
+      "nik": null,
+      "phone": "083140929383",
+      "email": "674",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 353,
+      "name": "RIDWAN",
+      "nik": null,
+      "phone": "085387565849",
+      "email": "353",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 854,
+      "name": "SUSILO WATI",
+      "nik": null,
+      "phone": "085817743474",
+      "email": "watisusi078@gmail.com",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 653,
+      "name": "UMI HAJAR FADILLAH",
+      "nik": null,
+      "phone": "082266306821",
+      "email": "653",
+      "photo": null,
+      "deleted_at": "2024-02-19T17:00:00.000000Z",
+      "created_at": null,
+      "updated_at": null,
+      "kantor_id": 50,
+      "jabatan_id": 14,
+      "kantor": {
+        "id": 50,
+        "name": "SAMARINDA"
+      },
+      "jabatan": {
+        "id": 14,
+        "name": "ZISCO"
+      }
+    },
+    {
+      "id": 993,
+      "name": "BENI AGUSTIAN",
+      "nik": "1 0111 0096",
+      "phone": "6285945914425",
+      "email": "beniagusti08@gmail.com",
+      "photo": "Cf67921494bba9c.png",
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-02-20T01:08:55.000000Z",
+      "kantor_id": 71,
+      "jabatan_id": 7,
+      "kantor": {
+        "id": 71,
+        "name": "REGIONAL OFFICE 5"
+      },
+      "jabatan": {
+        "id": 7,
+        "name": "KEPALA REGIONAL"
+      }
+    },
+    {
+      "id": 1199,
+      "name": "HAZRA DESTATIANDRA",
+      "nik": "2 0722 1139",
+      "phone": "6281367748669",
+      "email": "hazrradestatiandraa@gmail.com",
+      "photo": null,
+      "deleted_at": null,
+      "created_at": null,
+      "updated_at": "2025-01-09T07:52:12.000000Z",
+      "kantor_id": 71,
+      "jabatan_id": 8,
+      "kantor": {
+        "id": 71,
+        "name": "REGIONAL OFFICE 5"
+      },
+      "jabatan": {
+        "id": 8,
+        "name": "SPV KEUANGAN REGIONAL"
+      }
+    }
+  ],
+  "totalRowCount": 183
+}

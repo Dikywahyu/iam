@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models\Feeder\Referensi;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Traits\HasHashid;
+
+class JenisKeluar extends Model
+{
+    //
+    use HasFactory, HasHashid;
+
+    protected $table = 'feeder_referensi_jenis_keluar';
+
+    protected $appends = ['hashid'];
+
+    protected $fillable = [
+        'id_jenis_keluar',
+        'jenis_keluar',
+        'apa_mahasiswa',
+    ];
+}
