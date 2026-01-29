@@ -59,8 +59,74 @@ use App\Http\Controllers\Feeder\Nilai\{
     RiwayatNilaiMahasiswaKomponenEvaluasiController,
 };
 
+use App\Http\Controllers\Surat\{
+    JenisSuratController,
+    PengajuanSuratController,
+};
 
 
+Route::middleware(['auth'])->prefix('layanan-surat')->group(function () {
+
+    // ======================================================================
+    // 1. MASTER JENIS SURAT (CRUD Lengkap)
+    // ======================================================================
+    Route::middleware(['can:surat.manage-jenis'])->group(function () {
+
+        Route::get('/jenis-surat/view', fn() => view('surat.jenis-surat.index', ['title' => 'Jenis Surat ']))->name('surat.jenis.view');
+
+        Route::resource('jenis-surat', JenisSuratController::class)->names([
+            'index'   => 'surat.jenis.index',
+            'create'  => 'surat.jenis.create',
+            'store'   => 'surat.jenis.store',
+            'edit'    => 'surat.jenis.edit',
+            'update'  => 'surat.jenis.update',
+            'destroy' => 'surat.jenis.destroy',
+        ]);
+        // Toggle Aktif/Nonaktif Jenis Surat
+        Route::patch('jenis-surat/{hashid}/toggle', [JenisSuratController::class, 'toggleActive'])
+            ->name('surat.jenis.toggle');
+    });
+
+    // ======================================================================
+    // 2. TRANSAKSI PENGAJUAN SURAT
+    // ======================================================================
+
+    Route::get('/pengajuan/view', fn() => view('surat.pengajuan-surat.index', ['title' => 'Pengajuan Surat ']))->name('surat.jenis.view');
+
+    // Semua yang login bisa akses index & show (filter data milik sendiri di Controller)
+    Route::resource('pengajuan', PengajuanSuratController::class)->only(['index', 'show']);
+
+    // Khusus Mahasiswa (Akses mengajukan)
+    Route::middleware(['can:surat.ajukan'])->group(function () {
+        Route::get('pengajuan/buat/{hashid_jenis}', [PengajuanSuratController::class, 'create'])
+            ->name('surat.pengajuan.create');
+        Route::post('pengajuan/simpan', [PengajuanSuratController::class, 'store'])
+            ->name('surat.pengajuan.store');
+    });
+
+    // Khusus Admin/Staff (Verifikasi & Penomoran)
+    Route::middleware(['can:surat.verifikasi'])->group(function () {
+        // Form untuk proses verifikasi (input nomor surat/catatan)
+        Route::get('pengajuan/{hashid}/verifikasi', [PengajuanSuratController::class, 'edit'])
+            ->name('surat.pengajuan.edit');
+
+        // Update status ke 'diproses'
+        Route::patch('pengajuan/{hashid}/proses', [PengajuanSuratController::class, 'proses'])
+            ->name('surat.pengajuan.proses');
+
+        // Finalisasi: Setujui & Generate Nomor
+        Route::patch('pengajuan/{hashid}/setujui', [PengajuanSuratController::class, 'setujui'])
+            ->name('surat.pengajuan.setujui');
+
+        // Tolak Pengajuan
+        Route::patch('pengajuan/{hashid}/tolak', [PengajuanSuratController::class, 'tolak'])
+            ->name('surat.pengajuan.tolak');
+    });
+
+    // Download PDF (Bisa diakses mahasiswa jika sudah 'disetujui')
+    Route::get('pengajuan/{hashid}/download', [PengajuanSuratController::class, 'download'])
+        ->name('surat.pengajuan.download');
+});
 
 
 // Route::get('/', fn() => view('web.view.app', [

@@ -33,5 +33,6 @@ class AppServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(database_path('migrations/Liputan'));
         $this->loadMigrationsFrom(database_path('migrations/Tasks'));
         $this->loadMigrationsFrom(database_path('migrations/Sarpras'));
+        $this->loadMigrationsFrom(database_path('migrations/Surat'));
     }
 }
