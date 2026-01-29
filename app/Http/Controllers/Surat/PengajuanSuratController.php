@@ -7,6 +7,8 @@ use App\Models\Surat\PengajuanSurat;
 use App\Models\Surat\JenisSurat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PengajuanSuratController extends Controller
 {
@@ -57,10 +59,11 @@ class PengajuanSuratController extends Controller
     /**
      * Mengambil detail pengajuan (untuk modal periksa admin)
      */
-    public function show($id)
+    public function show(PengajuanSurat $pengajuan)
     {
-        // Mendukung pencarian via Hashid (dari trait HasHashid Anda)
-        $pengajuan = PengajuanSurat::with(['jenisSurat', 'user'])->findOrFail($id);
+        // Laravel sudah otomatis mencari data berdasarkan Hashid tadi
+        // Kita tinggal load relasinya agar data user & jenis surat ikut tampil
+        $pengajuan->load(['jenisSurat', 'user']);
 
         return response()->json([
             'success' => true,
@@ -73,7 +76,7 @@ class PengajuanSuratController extends Controller
      */
     public function destroy($id)
     {
-        $pengajuan = PengajuanSurat::findOrFail($id);
+        $pengajuan = PengajuanSurat::findByHashid($id);
 
         if (!$pengajuan->isPending()) {
             return response()->json([
@@ -88,5 +91,117 @@ class PengajuanSuratController extends Controller
             'success' => true,
             'message' => 'Pengajuan berhasil dihapus.'
         ]);
+    }
+
+    /**
+     * Finalisasi: Setujui Pengajuan & Generate Nomor Surat
+     */
+    public function setujui(
+        Request $request,
+        $id
+    ) {
+        // Jika tidak pakai Route Model Binding otomatis:
+        $idAsli = PengajuanSurat::decodeHashid($id);
+        $pengajuan = PengajuanSurat::find($idAsli);
+
+        // Otomatis mengenali $pengajuan berdasarkan Hashid di URL
+        if (!$pengajuan->isPending()) {
+            return response()->json(['message' => 'Status bukan pending', 'data' => $pengajuan->isPending()], 422);
+        }
+
+        try {
+            return DB::transaction(function () use ($pengajuan, $request) {
+                $jenis = $pengajuan->jenisSurat;
+
+                // 1. Hitung urutan nomor berdasarkan tahun ini
+                $year = date('Y');
+                $count = PengajuanSurat::whereYear('created_at', $year)
+                    ->whereNotNull('nomor_surat')
+                    ->count() + 1;
+
+                $noUrut = sprintf("%03d", $count);
+                $monthRomawi = $this->getRomawi(date('n'));
+
+                // 2. Mapping format nomor surat
+                $map = [
+                    '{no}'    => $noUrut,
+                    '{kode}'  => $jenis->kode_surat,
+                    '{month}' => $monthRomawi,
+                    '{year}'  => $year,
+                ];
+
+                $nomorFinal = str_replace(array_keys($map), array_values($map), $jenis->format_nomor_surat);
+
+                // 3. Update status dan simpan nomor
+                $pengajuan->update([
+                    'status'        => 'disetujui',
+                    'nomor_surat'   => $nomorFinal,
+                    'catatan_admin' => $request->catatan_admin,
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Surat disetujui dengan nomor: ' . $nomorFinal
+                ]);
+            });
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Helper Romawi untuk Bulan
+     */
+    private function getRomawi($month)
+    {
+        $map = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'];
+        return $map[$month] ?? 'I';
+    }
+
+    public function tolak(Request $request, $id)
+    {
+        $request->validate(['catatan_admin' => 'required']);
+
+        $idAsli = PengajuanSurat::decodeHashid($id);
+        $pengajuan = PengajuanSurat::find($idAsli);
+
+        $pengajuan->update([
+            'status'        => 'ditolak',
+            'catatan_admin' => $request->catatan_admin,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengajuan surat telah ditolak.'
+        ]);
+    }
+
+    public function download($id)
+    {
+        $idAsli = PengajuanSurat::decodeHashid($id);
+        // 1. Ambil data pengajuan (Gunakan logic decode Hashid Anda)
+        $pengajuan = PengajuanSurat::with(['jenisSurat', 'user'])->find($idAsli);
+
+        if (!$pengajuan || !$pengajuan->isDisetujui()) {
+            return abort(404, 'Surat belum disetujui atau tidak ditemukan.');
+        }
+
+        // 2. Siapkan data untuk dikirim ke view PDF
+        $data = [
+            'nomor_surat' => $pengajuan->nomor_surat,
+            'nama_user'   => $pengajuan->user->name,
+            'nim'         => $pengajuan->user->nim ?? '-',
+            'tgl_ttd'     => $pengajuan->signed_at ? $pengajuan->signed_at->format('d F Y') : now()->format('d F Y'),
+            'nama_surat'  => $pengajuan->jenisSurat->nama_surat,
+            'isi_data'    => $pengajuan->data_input, // Ini adalah array JSON kita
+        ];
+
+        // 3. Load view khusus untuk template surat
+        $pdf = Pdf::loadView('surat.pengajuan-surat.pdf-template', $data)
+            ->setPaper('a4', 'portrait');
+
+        // 4. Stream atau Download
+        $filename = 'Surat-' . str_replace('/', '-', $pengajuan->nomor_surat) . '.pdf';
+        return $pdf->stream($filename);
     }
 }

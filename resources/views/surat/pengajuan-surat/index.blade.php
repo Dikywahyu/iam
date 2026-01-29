@@ -58,6 +58,12 @@
             <div class="modal-body">
                 <form id="formAjukanSurat">
                     @csrf
+
+                    <div class="mb-3">
+                        <label class="form-label">Cari Mahasiswa (NIM / Nama)</label>
+                        <select class="form-select" name="user_id" id="select_user" style="width: 100%"></select>
+                    </div>
+
                     <div class="mb-3">
                         <label class="form-label">Pilih Jenis Surat</label>
                         <select class="form-select select2-ajax" name="jenis_surat_id" id="select_jenis_surat" style="width: 100%"></select>
@@ -96,6 +102,26 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-danger" id="btnTolak">Tolak</button>
                 <button type="button" class="btn btn-success" id="btnSetujui">Setujui & Beri Nomor</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Modal Detail Pengajuan --}}
+<div class="modal fade" id="ModalShow" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detail Data Pengajuan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="wrapper-detail-pengajuan" class="row">
+                    {{-- Hasil inputan JSON akan di-render di sini --}}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -162,12 +188,71 @@
                     className: 'btn btn-primary',
                     action: () => {
                         $('#formAjukanSurat')[0].reset();
+                        fetchUsers()
                         $('#container-input-dinamis').html('');
                         $('#ModalAjukan').modal('show');
                     }
                 }
             ]
         });
+
+        $(document).on('click', '.btnShow', function() {
+            let id = $(this).data('id');
+
+            // Tampilkan loading sebentar
+            $('#wrapper-detail-pengajuan').html('<div class="col-12 text-center">Memuat data...</div>');
+            $('#ModalShow').modal('show');
+
+            $.get(`{{ url('layanan-surat/pengajuan') }}/${id}`, function(res) {
+                const d = res.data;
+                let html = '';
+
+                // Cek apakah data_input tersedia (Format JSON dari model)
+                if (d.data_input) {
+                    // Karena data_input adalah objek { "key": "value" }
+                    Object.keys(d.data_input).forEach(key => {
+                        let label = key.replace(/_/g, ' ').toUpperCase();
+                        let value = d.data_input[key];
+
+                        html += `
+                    <div class="col-12 mb-3 border-bottom pb-2">
+                        <label class="text-muted small mb-0">${label}</label>
+                        <h6 class="fw-semibold mb-0">${value || '-'}</h6>
+                    </div>`;
+                    });
+                } else {
+                    html = '<div class="col-12 text-center text-muted">Tidak ada data tambahan.</div>';
+                }
+
+                $('#wrapper-detail-pengajuan').html(html);
+            }).fail(function() {
+                Swal.fire('Error', 'Gagal mengambil detail data', 'error');
+            });
+        });
+
+        $('#select_user, #select_jenis_surat').select2({
+            dropdownParent: $('#ModalAjukan'),
+            placeholder: 'Pilih data...',
+            allowClear: true,
+            width: '100%'
+        });
+
+
+        function fetchUsers() {
+            $.ajax({
+                url: "{{ route('users.json') }}",
+                type: "GET",
+                dataType: 'json',
+                success: function(data) {
+                    let options = '<option value="">-- Pilih Mahasiswa --</option>';
+                    $.each(data, function(index, item) {
+                        let label = (item.nim ? item.nim + " - " : "") + item.name;
+                        options += `<option value="${item.id}">${label}</option>`;
+                    });
+                    $('#select_user').html(options).trigger('change');
+                }
+            });
+        }
 
         // 2. LOAD JENIS SURAT & GENERATE FORM DINAMIS (Select2 AJAX)
         $('#select_jenis_surat').select2({
@@ -228,6 +313,12 @@
                     Swal.fire('Disetujui', res.message, 'success');
                     $('#ModalVerifikasi').modal('hide');
                     table.ajax.reload();
+                },
+                error: function(xhr) {
+                    console.log(xhr);
+                    const errors = xhr.responseJSON.errors;
+                    let msg = errors ? Object.values(errors).join('<br>') : 'Gagal menyimpan data.';
+                    Swal.fire('Gagal!', msg, 'error');
                 }
             });
         });
@@ -246,6 +337,12 @@
                     Swal.fire('Ditolak', res.message, 'warning');
                     $('#ModalVerifikasi').modal('hide');
                     table.ajax.reload();
+                },
+                error: function(xhr) {
+                    console.log(xhr);
+                    const errors = xhr.responseJSON.errors;
+                    let msg = errors ? Object.values(errors).join('<br>') : 'Gagal menyimpan data.';
+                    Swal.fire('Gagal!', msg, 'error');
                 }
             });
         });

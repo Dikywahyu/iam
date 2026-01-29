@@ -29,6 +29,16 @@ class PengajuanSurat extends Model
         'data_input' => 'array', // Menyimpan jawaban mahasiswa dalam bentuk JSON
     ];
 
+    public function resolveRouteBinding($value, $field = null)
+    {
+        // Kita decode hashid menjadi ID asli menggunakan trait HasHashid
+        // Asumsi di trait Anda ada fungsi decodeHashid atau decode
+        $id = $this->decodeHashid($value);
+
+        return $this->where('id', $id)->first() ?? abort(404);
+    }
+
+
     /**
      * Relasi ke Mahasiswa (User)
      */
@@ -50,10 +60,10 @@ class PengajuanSurat extends Model
      */
     public function isPending()
     {
-        return $this->status === 'pending';
+        return strtolower(trim($this->status)) === 'pending';
     }
     public function isDisetujui()
     {
-        return $this->status === 'disetujui';
+        return strtolower(trim($this->status)) === 'disetujui';
     }
 }
