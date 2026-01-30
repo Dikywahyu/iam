@@ -91,7 +91,7 @@ Route::middleware(['auth'])->prefix('layanan-surat')->group(function () {
     // 2. TRANSAKSI PENGAJUAN SURAT
     // ======================================================================
 
-    Route::get('/pengajuan/view', fn() => view('surat.pengajuan-surat.index', ['title' => 'Pengajuan Surat ']))->name('surat.jenis.view');
+    Route::get('/pengajuan/view', fn() => view('surat.pengajuan-surat.index', ['title' => 'Pengajuan Surat ']))->name('surat.pengajuan.view');
 
     // Semua yang login bisa akses index & show (filter data milik sendiri di Controller)
     Route::resource('pengajuan', PengajuanSuratController::class)->only(['index', 'show']);

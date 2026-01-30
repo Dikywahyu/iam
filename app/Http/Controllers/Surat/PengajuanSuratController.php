@@ -178,29 +178,45 @@ class PengajuanSuratController extends Controller
 
     public function download($id)
     {
+        // 1. Decode Hashid ke ID asli
         $idAsli = PengajuanSurat::decodeHashid($id);
-        // 1. Ambil data pengajuan (Gunakan logic decode Hashid Anda)
+
+        // 2. Ambil data pengajuan beserta relasi Jenis Surat dan User
         $pengajuan = PengajuanSurat::with(['jenisSurat', 'user'])->find($idAsli);
 
+        // 3. Validasi: Pastikan data ada dan statusnya sudah disetujui
         if (!$pengajuan || !$pengajuan->isDisetujui()) {
             return abort(404, 'Surat belum disetujui atau tidak ditemukan.');
         }
 
-        // 2. Siapkan data untuk dikirim ke view PDF
+        // 4. Penentuan Path View secara Dinamis
+        // Kita ambil dari kolom 'file_template' yang ada di tabel jenis_surats
+        $viewPath = $pengajuan->jenisSurat->file_template;
+
+        // Fallback logic: Jika kolom di DB kosong atau file tidak ada di storage
+        if (!$viewPath || !view()->exists($viewPath)) {
+            // Coba cari template berdasarkan kode_surat (misal: surat.templates.skak)
+            $fallbackPath = 'surat.templates.' . strtolower($pengajuan->jenisSurat->kode_surat);
+
+            // Jika fallback juga tidak ada, gunakan template default sistem
+            $viewPath = view()->exists($fallbackPath) ? $fallbackPath : 'surat.pengajuan-surat.pdf-template';
+        }
+
+        // 5. Siapkan data untuk dikirim ke view PDF
         $data = [
             'nomor_surat' => $pengajuan->nomor_surat,
             'nama_user'   => $pengajuan->user->name,
-            'nim'         => $pengajuan->user->nim ?? '-',
-            'tgl_ttd'     => $pengajuan->signed_at ? $pengajuan->signed_at->format('d F Y') : now()->format('d F Y'),
+            'nim'         => $pengajuan->user->username ?? '-', // Sesuaikan kolom NIM di tabel user Anda
+            'tgl_ttd'     => $pengajuan->updated_at ? $pengajuan->updated_at->format('d F Y') : now()->format('d F Y'),
             'nama_surat'  => $pengajuan->jenisSurat->nama_surat,
-            'isi_data'    => $pengajuan->data_input, // Ini adalah array JSON kita
+            'isi_data'    => $pengajuan->data_input, // Array hasil cast JSON
         ];
 
-        // 3. Load view khusus untuk template surat
-        $pdf = Pdf::loadView('surat.pengajuan-surat.pdf-template', $data)
+        // 6. Generate PDF
+        $pdf = Pdf::loadView($viewPath, $data)
             ->setPaper('a4', 'portrait');
 
-        // 4. Stream atau Download
+        // 7. Stream ke Browser (Tab Baru)
         $filename = 'Surat-' . str_replace('/', '-', $pengajuan->nomor_surat) . '.pdf';
         return $pdf->stream($filename);
     }

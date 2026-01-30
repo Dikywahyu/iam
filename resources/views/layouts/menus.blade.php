@@ -46,64 +46,98 @@
     </ul>
 </li>
 
-<li class="sidebar-item">
+<li class="sidebar-item mega-dropdown">
     <a class="sidebar-link has-arrow" href="javascript:void(0)" aria-expanded="false">
         <span class="rounded-3">
             <i class="ti ti-home"></i>
         </span>
         <span class="hide-menu">Campus</span>
     </a>
-    <ul
-        aria-expanded="false"
-        class="collapse first-level">
-        @can('Universitas')
-        <li class="sidebar-item">
-            <a href="{{ route('feeder.universitas') }}" class="sidebar-link">
-                <i class="ti ti-circle"></i>
-                <span class="hide-menu">Universitas</span>
-            </a>
-        </li>
-        @endcan
-        @can('Fakultas')
-        <li class="sidebar-item">
-            <a href="{{ route('campus.fakultas') }}" class="sidebar-link">
-                <i class="ti ti-circle"></i>
-                <span class="hide-menu">Fakultas</span>
-            </a>
-        </li>
-        @endcan
-        @can('Prodi')
-        <li class="sidebar-item">
-            <a href="{{ route('campus.prodi') }}" class="sidebar-link">
-                <i class="ti ti-circle"></i>
-                <span class="hide-menu">Prodi</span>
-            </a>
-        </li>
-        @endcan
-        @can('Dosen')
-        <li class="sidebar-item">
-            <a href="{{ route('campus.dosen') }}" class="sidebar-link">
-                <i class="ti ti-circle"></i>
-                <span class="hide-menu">Dosen</span>
-            </a>
-        </li>
-        @endcan
-        @can('Mahasiswa')
-        <li class="sidebar-item">
-            <a href="{{ route('campus.mahasiswa') }}" class="sidebar-link">
-                <i class="ti ti-circle"></i>
-                <span class="hide-menu">Mahasiswa</span>
-            </a>
-        </li>
-        @endcan
-        @can('Referensi')
-        <li class="sidebar-item">
-            <a href="{{ route('campus.referensi') }}" class="sidebar-link">
-                <i class="ti ti-circle"></i>
-                <span class="hide-menu">Referensi</span>
-            </a>
-        </li>
-        @endcan
+    <ul aria-expanded="false" class="collapse first-level">
+        <div class="row">
+            {{-- KOLOM 1: DATA MASTER AKADEMIK --}}
+            <div class="col-md-4">
+                <li class="nav-small-cap">
+                    <span class="hide-menu text-primary fw-bold">MASTER DATA</span>
+                </li>
+                @can('Universitas')
+                <li class="sidebar-item">
+                    <a href="{{ route('feeder.universitas') }}" class="sidebar-link">
+                        <i class="ti ti-circle"></i>
+                        <span class="hide-menu">Universitas</span>
+                    </a>
+                </li>
+                @endcan
+                @can('Fakultas')
+                <li class="sidebar-item">
+                    <a href="{{ route('campus.fakultas') }}" class="sidebar-link">
+                        <i class="ti ti-circle"></i>
+                        <span class="hide-menu">Fakultas</span>
+                    </a>
+                </li>
+                @endcan
+                @can('Prodi')
+                <li class="sidebar-item">
+                    <a href="{{ route('campus.prodi') }}" class="sidebar-link">
+                        <i class="ti ti-circle"></i>
+                        <span class="hide-menu">Prodi</span>
+                    </a>
+                </li>
+                @endcan
+            </div>
+
+            {{-- KOLOM 2: SUMBER DAYA --}}
+            <div class="col-md-4">
+                <li class="nav-small-cap">
+                    <span class="hide-menu text-primary fw-bold">CIVITAS</span>
+                </li>
+                @can('Dosen')
+                <li class="sidebar-item">
+                    <a href="{{ route('campus.dosen') }}" class="sidebar-link">
+                        <i class="ti ti-circle"></i>
+                        <span class="hide-menu">Dosen</span>
+                    </a>
+                </li>
+                @endcan
+                @can('Mahasiswa')
+                <li class="sidebar-item">
+                    <a href="{{ route('campus.mahasiswa') }}" class="sidebar-link">
+                        <i class="ti ti-circle"></i>
+                        <span class="hide-menu">Mahasiswa</span>
+                    </a>
+                </li>
+                @endcan
+                @can('Referensi')
+                <li class="sidebar-item">
+                    <a href="{{ route('campus.referensi') }}" class="sidebar-link">
+                        <i class="ti ti-circle"></i>
+                        <span class="hide-menu">Referensi</span>
+                    </a>
+                </li>
+                @endcan
+            </div>
+
+            {{-- KOLOM 3: LAYANAN ADMINISTRASI (SURAT) --}}
+            <div class="col-md-4">
+                <li class="nav-small-cap">
+                    <span class="hide-menu text-primary fw-bold">LAYANAN SURAT</span>
+                </li>
+                <li class="sidebar-item">
+                    <a href="{{ route('surat.pengajuan.view') }}" class="sidebar-link">
+                        <i class="ti ti-circle"></i>
+                        <span class="hide-menu">Pengajuan Surat</span>
+                    </a>
+                </li>
+                @can('surat.manage-jenis')
+                <li class="sidebar-item">
+                    <a href="{{ route('surat.jenis.view') }}" class="sidebar-link">
+                        <i class="ti ti-circle"></i>
+                        <span class="hide-menu">Jenis Surat</span>
+                    </a>
+                </li>
+                @endcan
+            </div>
+        </div>
     </ul>
 </li>
 
@@ -520,7 +554,7 @@
         <span class="rounded-3">
             <i class="ti ti-cash"></i> {{-- Menggunakan ikon yang lebih relevan untuk Gaji --}}
         </span>
-        <span class="hide-menu">Penggajian (Gaji)</span>
+        <span class="hide-menu">Penggajian </span>
     </a>
     <ul aria-expanded="false" class="collapse first-level">
 

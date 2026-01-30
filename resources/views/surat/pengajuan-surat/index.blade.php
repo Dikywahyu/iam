@@ -171,8 +171,8 @@
                     data: 'hashid',
                     render: (data, type, row) => {
                         let btn = `<button class="btn btn-sm btn-info me-1 btnShow" data-id="${data}"><i class="ti ti-eye"></i></button>`;
-                        btn += `<button class="btn btn-sm btn-success btnVerif" data-id="${data}"><i class="ti ti-check"></i></button>`;
-                        btn += `<a href="{{ url('layanan-surat/pengajuan') }}/${data}/download" class="btn btn-sm btn-primary"><i class="ti ti-download"></i></a>`;
+                        btn += `<button class="btn btn-sm btn-success me-1 btnVerif" data-id="${data}"><i class="ti ti-check"></i></button>`;
+                        btn += `<a href="{{ url('layanan-surat/pengajuan') }}/${data}/download" class="btn btn-sm me-1 btn-primary"><i class="ti ti-download"></i></a>`;
                         return btn;
                     }
                 }

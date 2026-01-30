@@ -30,6 +30,7 @@ class JenisSuratController extends Controller
             'nama_surat' => 'required|string|max:255',
             'kode_surat' => 'required|string|unique:jenis_surats,kode_surat',
             'format_nomor_surat' => 'required|string',
+            'file_template'       => 'nullable|string',
         ]);
 
         try {
@@ -48,6 +49,7 @@ class JenisSuratController extends Controller
                 'kode_surat'         => strtoupper($request->kode_surat),
                 'format_nomor_surat' => $request->format_nomor_surat,
                 'fields'             => $cleanFields,
+                'file_template'      => $request->file_template,
                 'is_active'          => $request->has('is_active') ? true : false,
             ]);
 
@@ -107,6 +109,7 @@ class JenisSuratController extends Controller
                 'kode_surat'         => strtoupper($request->kode_surat),
                 'format_nomor_surat' => $request->format_nomor_surat,
                 'fields'             => $cleanFields,
+                'file_template'      => $request->file_template,
                 'is_active'          => $request->has('is_active') ? true : false,
             ]);
 

@@ -18,6 +18,7 @@ class JenisSurat extends Model
         'format_nomor_surat',
         'fields',
         'is_active',
+        'file_template',
     ];
 
 

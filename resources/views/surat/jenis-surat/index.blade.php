@@ -87,6 +87,11 @@
                         </div>
                         <small class="text-muted">Contoh: nama_perusahaan, alamat, tgl_mulai</small>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Path File Template PDF</label>
+                        <input type="text" name="file_template" id="file_template" class="form-control" placeholder="Contoh: surat.templates.skak">
+                        <small class="text-muted">Lokasi file di <code>resources/views/surat/templates/skak.blade.php</code></small>
+                    </div>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" name="is_active" id="is_active" checked>
                         <label class="form-check-label" for="is_active">Aktifkan Jenis Surat</label>
@@ -240,6 +245,7 @@
             $.get(`{{ url('layanan-surat/jenis-surat') }}/${id}/edit`, function(res) {
                 const d = res.data;
                 $('#jenis_id').val(d.hashid);
+                $('#file_template').val(d.file_template);
                 $('#nama_surat').val(d.nama_surat);
                 $('#kode_surat').val(d.kode_surat);
                 $('#format_nomor_surat').val(d.format_nomor_surat);
