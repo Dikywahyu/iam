@@ -37,7 +37,6 @@
                         <thead>
                             <tr>
                                 <th>No</th>
-                                <th>id_fakultas</th>
                                 <th>nama_fakultas</th>
                                 <th>status</th>
                                 <th>id_jenjang_pendidikan</th>
@@ -107,9 +106,6 @@
             columns: [{
                     data: 'id'
                 }, {
-                    data: 'id_fakultas'
-                },
-                {
                     data: 'nama_fakultas'
                 },
                 {
