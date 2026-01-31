@@ -70,6 +70,7 @@
                         <thead>
                             <tr>
                                 <th>No</th>
+                                <th>Aksi</th>
                                 <th>nama_mahasiswa</th>
                                 <th>nipd</th>
                                 <th>prodi</th>
@@ -332,6 +333,50 @@
                         // meta.settings._iDisplayStart adalah indeks awal halaman saat ini
                         return meta.row + meta.settings._iDisplayStart + 1;
                     }
+                },
+
+                {
+                    data: null,
+                    render: function(data, type, row) {
+                        return `
+                           <div class="d-flex gap-2">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button id="btnAkademik" type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-graduation-cap"></i> Akademik
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="btnAkademik">
+                                        <a class="dropdown-item" target="_blank" href="krs/${row.id_mahasiswa}">KRS</a>
+                                        <a class="dropdown-item" target="_blank" href="khs/${row.id_mahasiswa}">KHS</a>
+                                        <a class="dropdown-item" target="_blank" href="transkrip/${row.id_mahasiswa}">Transkrip</a>
+                                    </div>
+                                </div>
+
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button id="btnAdmin" type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-check-circle"></i> Admin
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="btnAdmin">
+                                        <a class="dropdown-item" target="_blank" href="pembayaran/${row.id_mahasiswa}">Keuangan</a>
+                                        <a class="dropdown-item" target="_blank" href="status-aktif/${row.id_mahasiswa}">Srt. Aktif</a>
+                                    </div>
+                                </div>
+
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button id="btnLainnya" type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-ellipsis-h"></i>
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="btnLainnya">
+                                        <a class="dropdown-item" target="_blank" href="prestasi/${row.id_mahasiswa}">Prestasi</a>
+                                        <a class="dropdown-item" target="_blank" href="ktm/${row.id_mahasiswa}">Cetak KTM</a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item text-primary" href="bimbingan/${row.id_mahasiswa}">Log Bimbingan</a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    },
+                    orderable: false,
+                    searchable: false
                 },
                 {
                     data: 'nama_mahasiswa'

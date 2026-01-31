@@ -128,11 +128,19 @@ class MahasiswaController extends Controller
     public function getnilai()
     {
 
-        $getdetailnilaiperkuliahankelas = $this->getdetailnilaiperkuliahankelas();
-        $getlistnilaiperkuliahankelas = $this->getlistnilaiperkuliahankelas();
-        $getlistskalanilaiprodi = $this->getlistskalanilaiprodi();
-        $getriwayatnilaimahasiswa = $this->getriwayatnilaimahasiswa();
-        $getriwayatNilaimahasiswakomponenevaluasi = $this->getriwayatNilaimahasiswakomponenevaluasi();
+        $data = [
+            'detail'    => $this->getdetailnilaiperkuliahankelas(),
+            'list'      => $this->getlistnilaiperkuliahankelas(),
+            'skala'     => $this->getlistskalanilaiprodi(),
+            'riwayat'   => $this->getriwayatnilaimahasiswa(),
+            'komponen'  => $this->getriwayatNilaimahasiswakomponenevaluasi()
+        ];
+
+        return response()->json([
+            'error_code' => 0,
+            'error_desc' => 'Success',
+            'data' => $data
+        ]);
     }
 
 
