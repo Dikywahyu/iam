@@ -37,11 +37,12 @@
                         <thead>
                             <tr>
                                 <th>No</th>
-                                <th>kode_program_studi</th>
-                                <th>nama_program_studi</th>
+                                <th>Aksi</th>
+                                <th>Kode Prodi</th>
+                                <th>Nama Prodi</th>
                                 <th>status</th>
-                                <th>id_jenjang_pendidikan</th>
-                                <th>nama_jenjang_pendidikan</th>
+                                <th>id jenjang pendidikan</th>
+                                <th>nama jenjang pendidikan</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -52,10 +53,74 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalDosen" tabindex="-1" aria-labelledby="modalDosenLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalDosenLabel">Tambah Data Dosen</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formDosen">
+                <div class="modal-body">
+                    <input type="hidden" name="id_prodi" class="form-control" required>
+                    <div class="mb-3">
+                        <label class="form-label">Nama Prodi</label>
+                        <input type="text" name="nama_program_studi_set_dosen" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Pilih Dosen</label>
+                        <select name="id_dosens[]" id="selectDosen" class="form-control" style="width: 100%" multiple="multiple">
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Dosen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 @push('scripts')
 <script>
     $(document).ready(function() {
+
+        $('#selectDosen').select2({
+            dropdownParent: $('#modalDosen'),
+            placeholder: "-- Pilih Dosen --",
+            allowClear: true,
+            multiple: true
+        });
+
+        function loadDosenOptions() {
+            var url = "{{ route('dosenpt.index') }}";
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    if (Array.isArray(response.data)) {
+                        var $select = $('#selectDosen');
+                        $select.find('option:not(:first)').remove();
+                        $.each(response.data, function(index, dosen) {
+                            $select.append(
+                                $('<option>', {
+                                    value: dosen.hashid,
+                                    text: dosen.nama_dosen
+                                })
+                            );
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("Error loading semesters:");
+                }
+            });
+        }
+
+        loadDosenOptions();
 
         var table = $('#dataPermission').DataTable({
             responsive: true,
@@ -108,6 +173,17 @@
                     data: 'id'
                 },
                 {
+                    // KOLOM AKSI UNTUK TRIGGER MODAL
+                    data: null,
+                    render: function(data, type, row) {
+                        return `<button class="btn btn-sm btn-info btn-add-dosen" 
+                                    data-id-prodi="${row.id_prodi}" 
+                                    data-nama-prodi="${row.nama_program_studi}">
+                                    <i class="ti ti-user-plus"></i> Set Dosen
+                                </button>`;
+                    }
+                },
+                {
                     data: 'kode_program_studi'
                 },
                 {
@@ -130,6 +206,43 @@
                 [10, 25, 50, 100, -1],
                 [10, 25, 50, 100, "All"],
             ],
+        });
+
+        $('#dataPermission').on('click', '.btn-add-dosen', function() {
+            // Ambil data dari atribut tombol yang diklik
+            let idProdi = $(this).data('id-prodi');
+            let namaProdi = $(this).data('nama-prodi');
+
+            // Isi input di dalam modal
+            $('input[name="id_prodi"]').val(idProdi);
+            $('input[name="nama_program_studi_set_dosen"]').val(namaProdi);
+
+            // Reset select2 ke default
+            $('#selectDosen').val(null).trigger('change');
+
+            // Tampilkan modal
+            $('#modalDosen').modal('show');
+        });
+
+        $('#formDosen').on('submit', function(e) {
+            e.preventDefault();
+            let formData = $(this).serialize();
+
+            $.ajax({
+                url: "{{ route('dosenpt.updateProdi') }}", // Buat route ini di backend
+                method: "POST",
+                data: formData,
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(res) {
+                    Swal.fire("Berhasil", "Dosen berhasil ditambahkan ke prodi", "success");
+                    $('#modalDosen').modal('hide');
+                },
+                error: function() {
+                    Swal.fire("Error", "Gagal menyimpan data", "error");
+                }
+            });
         });
 
         $(".buttons-copy, .buttons-csv, .buttons-excel, .buttons-pdf, .buttons-print").addClass("btn btn-primary me-1 mt-2 mb-2");

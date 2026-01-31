@@ -254,6 +254,7 @@ Route::middleware(['auth', 'can:Mahasiswa'])->group(function () {
     Route::group(['prefix' => 'campus'], function () {
         Route::get('/mahasiswa', fn() => view('feeder.mahasiswa', ['title' => 'Mahasiswa Perguruan Tinggi ']))->name('campus.mahasiswa');
         Route::get('getmahasiswa', [MahasiswaController::class, 'getmahasiswa'])->name('campus.getmahasiswa');
+        Route::get('getnilai', [MahasiswaController::class, 'getnilai'])->name('campus.getnilai');
         Route::resource('mahasiswapt', MahasiswaController::class);
     });
 });
@@ -296,6 +297,7 @@ Route::middleware(['auth', 'can:Dosen'])->group(function () {
         Route::get('/datariwayatpendidikandosen/{id}', fn() => view('feeder.dosen.datariwayatpendidikandosen', ['title' => 'Riwayat Pendidikan Dosen']))->name('campus.datariwayatpendidikandosen');
         Route::get('/datariwayatsertifikasidosen/{id}', fn() => view('feeder.dosen.datariwayatsertifikasidosen', ['title' => 'Riwayat Sertifikasi Dosen']))->name('campus.datariwayatsertifikasidosen');
         Route::get('/datariwayatpenelitiandosen/{id}', fn() => view('feeder.dosen.datariwayatpenelitiandosen', ['title' => 'Riwayat Penelitian Dosen']))->name('campus.datariwayatpenelitiandosen');
+        Route::post('dosenpt/update-prodi', [DosenController::class, 'updateProdi'])->name('dosenpt.updateProdi');
         Route::resource('dosenpt', DosenController::class);
     });
 });
@@ -641,11 +643,11 @@ Route::group(['prefix' => 'listnilaiperkuliahankelas'], function () {
     Route::resource('listnilaiperkuliahankelaspt', ListNilaiPerkuliahanKelasController::class);
 });
 
-// Route::group(['prefix' => 'riwayatnilaimahasiswakomponenevaluasi'], function () {
-//     Route::get('/riwayatnilaimahasiswakomponenevaluasi', fn() => view('feeder.nilai.riwayatnilaimahasiswakomponenevaluasi', ['title' => 'Prodi Perguruan Tinggi ']))->name('campus.prodi');
-//     Route::get('getriwayatnilaimahasiswakomponenevaluasi', [RiwayatNilaiMahasiswaKomponenEvaluasiController::class, 'getriwayatnilaimahasiswakomponenevaluasi'])->name('campus.getprodi');
-//     Route::resource('riwayatnilaimahasiswakomponenevaluasipt', RiwayatNilaiMahasiswaKomponenEvaluasiController::class);
-// });
+Route::group(['prefix' => 'riwayatnilaimahasiswakomponenevaluasi'], function () {
+    Route::get('/riwayatnilaimahasiswakomponenevaluasi', fn() => view('feeder.nilai.riwayatnilaimahasiswakomponenevaluasi', ['title' => 'Prodi Perguruan Tinggi ']))->name('campus.prodi');
+    Route::get('getriwayatnilaimahasiswakomponenevaluasi', [RiwayatNilaiMahasiswaKomponenEvaluasiController::class, 'getriwayatnilaimahasiswakomponenevaluasi'])->name('campus.getprodi');
+    Route::resource('riwayatnilaimahasiswakomponenevaluasipt', RiwayatNilaiMahasiswaKomponenEvaluasiController::class);
+});
 
 Route::group(['prefix' => 'riwayatnilaimahasiswa'], function () {
     Route::get('/riwayatnilaimahasiswa', fn() => view('feeder.nilai.riwayatnilaimahasiswa', ['title' => 'Prodi Perguruan Tinggi ']))->name('campus.prodi');

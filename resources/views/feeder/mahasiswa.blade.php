@@ -174,16 +174,21 @@
                     if (Array.isArray(response.periodes)) {
                         var $select = $('#filterSemester');
                         $select.find('option:not(:first)').remove();
-                        $.each(response.periodes, function(index, periodes) {
-                            if (periodes.id_periode) {
+                        $.each(response.periodes, function(index, item) {
+                            if (item.id_periode) {
+                                // Cek apakah relasi periode ada, jika tidak tampilkan ID saja sebagai fallback
+                                let namaPeriode = item.periode ? item.periode.periode_pelaporan : item.id_periode;
+
+                                // Opsional: Jika ingin format "20231 - Ganjil 2023"
+                                // let namaPeriode = item.periode ? item.id_periode + ' - ' + item.periode.nama_program_studi : item.id_periode;
+
                                 $select.append(
                                     $('<option>', {
-                                        value: periodes.id_periode,
-                                        text: periodes.id_periode
+                                        value: item.id_periode,
+                                        text: namaPeriode
                                     })
                                 );
                             }
-
                         });
                     }
                 },
@@ -253,6 +258,64 @@
                                 footer: "<a href>Why do I have this issue?</a>",
                             });
                         }
+                    }).fail(function(xhr, status, error) {
+                        // --- INI BAGIAN LOG ERROR NYA ---
+                        console.error("AJAX Failed!");
+                        console.error("Status:", status);
+                        console.error("Error Detail:", error);
+                        console.log("Full Response:", xhr.responseText); // Melihat pesan error dari Laravel (jika ada)
+
+                        Swal.fire({
+                            icon: "error",
+                            title: "Koneksi Gagal",
+                            text: "Terjadi kesalahan sistem atau timeout saat menghubungi server.",
+                        });
+                    });
+                }
+            }, {
+                className: 'buttons-tambah',
+                text: 'Nilai',
+                action: function(e, dt, node, config) {
+                    Swal.fire({
+                        title: 'Sedang Mengambil Data...',
+                        text: 'Harap tunggu, proses ini sedang menghubungkan ke server feeder.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => {
+                            Swal.showLoading(); // Menampilkan spinner loading
+                        }
+                    });
+                    $.get(`/campus/getnilai`, function(res) {
+                        console.log(res)
+                        if (res.error_code == 0) {
+                            Swal.fire({
+                                icon: "success",
+                                title: "Data berhasil di dapat",
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+                            table.ajax.reload();
+                        } else {
+                            Swal.fire({
+                                type: "error",
+                                title: "Oops...",
+                                text: res.error_desc,
+                                footer: "<a href>Why do I have this issue?</a>",
+                            });
+                        }
+                    }).fail(function(xhr, status, error) {
+                        // --- INI BAGIAN LOG ERROR NYA ---
+                        console.error("AJAX Failed!");
+                        console.error("Status:", status);
+                        console.error("Error Detail:", error);
+                        console.log("Full Response:", xhr.responseText); // Melihat pesan error dari Laravel (jika ada)
+
+                        Swal.fire({
+                            icon: "error",
+                            title: "Koneksi Gagal",
+                            text: "Terjadi kesalahan sistem atau timeout saat menghubungi server.",
+                        });
                     });
                 }
             }],

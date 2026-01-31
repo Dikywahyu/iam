@@ -1700,7 +1700,10 @@ class ReferensiController extends Controller
 
                 if (isset($apiData['data']) && is_array($apiData['data'])) {
                     foreach ($apiData['data'] as $detai) {
-                        $uniqueKey = ['id_prodi' => $detai['id_prodi']];
+                        $uniqueKey = [
+                            'id_prodi' => $detai['id_prodi'],
+                            'periode_pelaporan' => $detai['periode_pelaporan']
+                        ];
                         $updateData = array_merge($uniqueKey, $detai);
                         Periode::updateOrCreate($uniqueKey, $updateData);
                     }

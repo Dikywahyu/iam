@@ -98,4 +98,10 @@ class Mahasiswa extends Model
     {
         return $this->belongsTo(Prodi::class, 'id_prodi', 'id_prodi');
     }
+
+    public function periode()
+    {
+        // Relasi ke tabel feeder_referensi_periode
+        return $this->belongsTo(\App\Models\Feeder\Referensi\Periode::class, 'id_periode', 'periode_pelaporan');
+    }
 }

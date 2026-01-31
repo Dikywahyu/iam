@@ -49,8 +49,6 @@
                         <label>Prodi</label>
                         <select id="filterProdi" class="form-select mt-1">
                             <option value="">Semua</option>
-                            <option value="insidental">Insidental</option>
-                            <option value="rutin">Rutin</option>
                         </select>
                     </div>
                     <div class="col-md-3">
@@ -110,6 +108,34 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalDosen" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Atur Program Studi Dosen</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formUpdateDosen">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Cari Nama Dosen</label>
+                        <select name="id_dosen" id="selectDosen" class="form-control" style="width: 100%">
+                            <option value="">-- Cari Nama Dosen --</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Program Studi</label>
+                        <input type="text" id="nama_prodi_display" class="form-control" readonly>
+                        <input type="hidden" name="id_prodi" id="id_prodi_hidden">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 @push('scripts')
 <script>
@@ -148,6 +174,8 @@
 
         $('#filterStatus, #filterProdi  ').on('change', function() {
             table.ajax.reload();
+            console.log($('#filterStatus').val());
+            console.log($('#filterProdi').val());
         });
 
         $('#resetFilter').on('click', function() {

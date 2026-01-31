@@ -169,7 +169,36 @@ class DosenController extends Controller
         ]);
     }
 
+    public function updateProdi(Request $request)
+    {
+        // Validasi
+        $request->validate([
+            'id_prodi' => 'required',
+            'id_dosens' => 'required|array', // Menerima array dari Select2 Multiple
+        ]);
 
+        try {
+            $id_prodi = $request->id_prodi;
+
+            // Decode hashid jika yang dikirim adalah hashid
+            // Namun jika yang dikirim adalah UUID 'id_dosen' dari Feeder, lewati tahap ini.
+            $ids = collect($request->id_dosens)->map(function ($hashid) {
+                return Dosen::decodeHashid($hashid); // Sesuaikan dengan nama method di trait HasHashid Anda
+            })->toArray();
+
+            $affected = Dosen::whereIn('id', $ids)->update(['id_prodi' => $id_prodi]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $affected . ' dosen berhasil diupdate.'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal memperbarui data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 
     public function idataaktivitasmengajardosen(Request $request)
     {

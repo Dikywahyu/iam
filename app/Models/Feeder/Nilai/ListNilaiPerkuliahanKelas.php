@@ -27,6 +27,7 @@ class ListNilaiPerkuliahanKelas extends Model
         'sks_prak_lap',
         'sks_sim',
         'bahasan_case',
+        'bahasan_case',
         'a_selenggara_pditt',
         'a_pengguna_pditt',
         'kuota_pditt',

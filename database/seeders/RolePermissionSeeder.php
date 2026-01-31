@@ -41,6 +41,7 @@ class RolePermissionSeeder extends Seeder
             'Employee',
             'EmployeeSalaryDetail',
             'PayrollComponentHistory',
+            'surat.manage-jenis',
 
         ];
 

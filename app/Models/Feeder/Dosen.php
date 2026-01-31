@@ -16,6 +16,7 @@ class Dosen extends Model
 
     protected $fillable = [
         'id_dosen',
+        'id_prodi',
         'nama_dosen',
         'nidn',
         'nip',

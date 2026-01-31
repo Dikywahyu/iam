@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('feeder_prodi', function (Blueprint $table) {
             $table->id();
-            $table->text('id_prodi');
+            $table->string('id_prodi')->unique();
             $table->text('kode_program_studi')->nullable();
             $table->text('nama_program_studi')->nullable();
             $table->text('status')->nullable();
