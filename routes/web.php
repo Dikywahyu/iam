@@ -259,6 +259,16 @@ Route::middleware(['auth', 'can:Mahasiswa'])->group(function () {
     });
 });
 
+Route::middleware(['auth', 'can:mahasiswa.master'])->group(function () {
+    Route::group(['prefix' => 'campus'], function () {
+        Route::get('/krs/{id}', fn() => view('feeder.akademik.krs', ['title' => 'KRS Mahasiswa ']))->name('campus.feeder.akademik.krs');
+        Route::get('/khs/{id}', fn() => view('feeder.akademik.khs', ['title' => 'KHS Mahasiswa ']))->name('campus.feeder.akademik.khs');
+        Route::get('/transkrip/{id}', fn() => view('feeder.akademik.transkrip', ['title' => 'Transkrip Mahasiswa ']))->name('campus.feeder.akademik.transkrip');
+        Route::get('/prestasi/{id}', fn() => view('feeder.akademik.prestasi', ['title' => 'Prestasi Mahasiswa ']))->name('campus.feeder.akademik.prestasi');
+        Route::get('/ktm/{id}', fn() => view('feeder.akademik.ktm', ['title' => 'KTM Mahasiswa ']))->name('campus.feeder.akademik.ktm');
+    });
+});
+
 Route::middleware(['auth', 'can:Dosen'])->group(function () {
     Route::group(['prefix' => 'campus'], function () {
         Route::get('/dosen', fn() => view('feeder.dosen', ['title' => 'Dosen Perguruan Tinggi ']))->name('campus.dosen');

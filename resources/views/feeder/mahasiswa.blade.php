@@ -345,9 +345,9 @@
                                         <i class="fa fa-graduation-cap"></i> Akademik
                                     </button>
                                     <div class="dropdown-menu" aria-labelledby="btnAkademik">
-                                        <a class="dropdown-item" target="_blank" href="krs/${row.id_mahasiswa}">KRS</a>
-                                        <a class="dropdown-item" target="_blank" href="khs/${row.id_mahasiswa}">KHS</a>
-                                        <a class="dropdown-item" target="_blank" href="transkrip/${row.id_mahasiswa}">Transkrip</a>
+                                        <a class="dropdown-item" target="_blank" href="krs/${row.hashid}">KRS</a>
+                                        <a class="dropdown-item" target="_blank" href="khs/${row.hashid}">KHS</a>
+                                        <a class="dropdown-item" target="_blank" href="transkrip/${row.hashid}">Transkrip</a>
                                     </div>
                                 </div>
 
@@ -356,8 +356,8 @@
                                         <i class="fa fa-check-circle"></i> Admin
                                     </button>
                                     <div class="dropdown-menu" aria-labelledby="btnAdmin">
-                                        <a class="dropdown-item" target="_blank" href="pembayaran/${row.id_mahasiswa}">Keuangan</a>
-                                        <a class="dropdown-item" target="_blank" href="status-aktif/${row.id_mahasiswa}">Srt. Aktif</a>
+                                        <a class="dropdown-item" target="_blank" href="pembayaran/${row.hashid}">Keuangan</a>
+                                        <a class="dropdown-item" target="_blank" href="status-aktif/${row.hashid}">Srt. Aktif</a>
                                     </div>
                                 </div>
 
@@ -366,10 +366,10 @@
                                         <i class="fa fa-ellipsis-h"></i>
                                     </button>
                                     <div class="dropdown-menu" aria-labelledby="btnLainnya">
-                                        <a class="dropdown-item" target="_blank" href="prestasi/${row.id_mahasiswa}">Prestasi</a>
-                                        <a class="dropdown-item" target="_blank" href="ktm/${row.id_mahasiswa}">Cetak KTM</a>
+                                        <a class="dropdown-item" target="_blank" href="prestasi/${row.hashid}">Prestasi</a>
+                                        <a class="dropdown-item" target="_blank" href="ktm/${row.hashid}">Cetak KTM</a>
                                         <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item text-primary" href="bimbingan/${row.id_mahasiswa}">Log Bimbingan</a>
+                                        <a class="dropdown-item text-primary" href="bimbingan/${row.hashid}">Log Bimbingan</a>
                                     </div>
                                 </div>
                             </div>

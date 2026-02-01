@@ -42,6 +42,9 @@ class RolePermissionSeeder extends Seeder
             'EmployeeSalaryDetail',
             'PayrollComponentHistory',
             'surat.manage-jenis',
+            'mahasiswa.master',
+            'mahasiswa.dosen',
+            'mahasiswa.prodi',
 
         ];
 
