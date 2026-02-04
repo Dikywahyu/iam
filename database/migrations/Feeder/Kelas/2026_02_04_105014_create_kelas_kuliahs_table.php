@@ -29,8 +29,8 @@ return new class extends Migration
             $table->string('nama_kelas_kuliah', 50);
             $table->decimal('sks', 5, 2)->default(0.00);
 
-            // Detail Dosen (Bisa Null berdasarkan data JSON Anda)
-            $table->uuid('id_dosen')->nullable()->index();
+            // Detail Dosen (Bisa Null berdasarkan data JSON Anda) 
+            $table->string('id_dosen', 150)->index();
             $table->string('nama_dosen', 150)->nullable();
 
             // Statistik & Pengaturan

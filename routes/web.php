@@ -201,6 +201,70 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
+
+Route::middleware(['auth'])->group(function () {
+    Route::group(['prefix' => 'campus', 'as' => 'campus.'], function () {
+
+
+        Route::get('/data-krs/get', [KRSMahasiswaController::class, 'krsmahasiswa'])->name('getkrsmahasiswa');
+        Route::resource('data-krs', KRSMahasiswaController::class);
+
+        Route::get('/ativitas-mahasiswa/get', [ListAktivitasMahasiswaController::class, 'listaktivitasmahasiswa'])->name('getlistaktivitasmahasiswa');
+        Route::resource('ativitas-mahasiswa', ListAktivitasMahasiswaController::class);
+
+        Route::get('/anggota-ativitas-mahasiswa/get', [ListAnggotaAktivitasMahasiswaController::class, 'listanggotaaktivitasmahasiswa'])->name('getlistanggotaaktivitasmahasiswa');
+        Route::resource('anggota-ativitas-mahasiswa', ListAnggotaAktivitasMahasiswaController::class);
+
+        Route::get('/bimbing-mahasiswa/get', [ListBimbingMahasiswaController::class, 'listbimbingmahasiswa'])->name('getlistbimbingmahasiswa');
+        Route::resource('bimbing-mahasiswa', ListBimbingMahasiswaController::class);
+
+        Route::get('/mahasiswa-lulus-do/get', [ListMahasiswaLulusDOController::class, 'listmahasiswalulusdo'])->name('getlistmahasiswalulusdo');
+        Route::resource('mahasiswa-lulus-do', ListMahasiswaLulusDOController::class);
+
+        Route::get('/prestasi-mahasiswa/get', [ListPrestasiMahasiswaController::class, 'prestasimahasiswa'])->name('getprestasimahasiswa');
+        Route::resource('prestasi-mahasiswa', ListPrestasiMahasiswaController::class);
+
+        Route::get('/uji-mahasiswa/get', [ListUjiMahasiswaController::class, 'listujimahasiswa'])->name('getlistujimahasiswa');
+        Route::resource('uji-mahasiswa', ListUjiMahasiswaController::class);
+
+        Route::get('/riwayat-pendidikan-mahasiswa/get', [RiwayatPendidikanMahasiswaController::class, 'riwayatpendidikanmahasiswa'])->name('getriwayatpendidikanmahasiswa');
+        Route::resource('riwayat-pendidikan-mahasiswa', RiwayatPendidikanMahasiswaController::class);
+
+        Route::get('/transkrip-mahasiswa/get', [TranskripMahasiswaController::class, 'transkripmahasiswa'])->name('gettranskripmahasiswa');
+        Route::resource('transkrip-mahasiswa', TranskripMahasiswaController::class);
+
+
+
+        Route::get('/kelasKuliah/get', [KelasKuliahController::class, 'kelaskuliah'])->name('getkelaskuliah');
+        Route::resource('kelasKuliah', KelasKuliahController::class);
+
+        Route::get('/komponen-evaluasiK-kelas/get', [KomponenEvaluasiKelasController::class, 'komponenevaluasikelas'])->name('getkomponenevaluasikelas');
+        Route::resource('komponen-evaluasiK-kelas', KomponenEvaluasiKelasController::class);
+
+        Route::get('/list-perkuliahan-mahasiswa/get', [ListPerkuliahanMahasiswaController::class, 'listperkuliahanmahasiswa'])->name('getlistperkuliahanmahasiswa');
+        Route::resource('list-perkuliahan-mahasiswa', ListPerkuliahanMahasiswaController::class);
+
+        Route::get('/peserta-kelas-kuliah/get', [PesertaKelaskuliahController::class, 'peserkelaskuliah'])->name('getpeserkelaskuliah');
+        Route::resource('peserta-kelas-kuliah', PesertaKelaskuliahController::class);
+
+
+        Route::get('/list-kurikulum/get', [ListKurikulumController::class, 'listkurikulum'])->name('getlistkurikulum');
+        Route::resource('list-kurikulum', ListKurikulumController::class);
+
+        Route::get('/list-mataKuliah/get', [ListMataKuliahController::class, 'listmataKuliah'])->name('getlistmataKuliah');
+        Route::resource('list-mataKuliah', ListMataKuliahController::class);
+
+        Route::get('/matkul-kurikulum/get', [MatkulKurikulumController::class, 'matkulkurikulum'])->name('getmatkulkurikulum');
+        Route::resource('matkul-kurikulum', MatkulKurikulumController::class);
+
+        Route::get('/periode-perkuliahan/get', [PeriodePerkuliahanController::class, 'periodeperkuliahan'])->name('getperiodeperkuliahan');
+        Route::resource('periode-perkuliahan', PeriodePerkuliahanController::class);
+
+        Route::get('/jenis-aktivitas-mahasiswa/get', [JenisAktivitasMahasiswaController::class, 'jenisaktivitasmahasiswa'])->name('getjenisaktivitasmahasiswa');
+        Route::resource('jenis-aktivitas-mahasiswa', JenisAktivitasMahasiswaController::class);
+    });
+});
+
 Route::middleware(['auth'])->group(function () {
 
     Route::name('notification.')->group(function () {
@@ -687,11 +751,11 @@ Route::group(['prefix' => 'listnilaiperkuliahankelas'], function () {
     Route::resource('listnilaiperkuliahankelaspt', ListNilaiPerkuliahanKelasController::class);
 });
 
-Route::group(['prefix' => 'riwayatnilaimahasiswakomponenevaluasi'], function () {
-    Route::get('/riwayatnilaimahasiswakomponenevaluasi', fn() => view('feeder.nilai.riwayatnilaimahasiswakomponenevaluasi', ['title' => 'Prodi Perguruan Tinggi ']))->name('campus.prodi');
-    Route::get('getriwayatnilaimahasiswakomponenevaluasi', [RiwayatNilaiMahasiswaKomponenEvaluasiController::class, 'getriwayatnilaimahasiswakomponenevaluasi'])->name('campus.getprodi');
-    Route::resource('riwayatnilaimahasiswakomponenevaluasipt', RiwayatNilaiMahasiswaKomponenEvaluasiController::class);
-});
+// Route::group(['prefix' => 'riwayatnilaimahasiswakomponenevaluasi'], function () {
+//     Route::get('/riwayatnilaimahasiswakomponenevaluasi', fn() => view('feeder.nilai.riwayatnilaimahasiswakomponenevaluasi', ['title' => 'Prodi Perguruan Tinggi ']))->name('campus.prodi');
+//     Route::get('getriwayatnilaimahasiswakomponenevaluasi', [RiwayatNilaiMahasiswaKomponenEvaluasiController::class, 'getriwayatnilaimahasiswakomponenevaluasi'])->name('campus.getprodi');
+//     Route::resource('riwayatnilaimahasiswakomponenevaluasipt', RiwayatNilaiMahasiswaKomponenEvaluasiController::class);
+// });
 
 Route::group(['prefix' => 'riwayatnilaimahasiswa'], function () {
     Route::get('/riwayatnilaimahasiswa', fn() => view('feeder.nilai.riwayatnilaimahasiswa', ['title' => 'Prodi Perguruan Tinggi ']))->name('campus.prodi');

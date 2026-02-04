@@ -45,7 +45,7 @@ return new class extends Migration
             // Pembiayaan (Relevan dengan tracking beasiswa)
             $table->string('id_pembiayaan', 5)->nullable();
             $table->string('nama_pembiayaan_awal', 100)->nullable();
-            $table->decimal('biaya_masuk', 15, 2)->default(0);
+            $table->decimal('biaya_masuk', 15, 2)->default(0)->nullable();
 
             // Keluar / Lulus
             $table->string('id_jenis_keluar', 5)->nullable();
