@@ -122,9 +122,26 @@ class RiwayatNilaiMahasiswaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $query = RiwayatNilaiMahasiswa::with('prodi')->orderBy('nama_mata_kuliah', 'asc');
+
+        $periodes = RiwayatNilaiMahasiswa::select('id_periode')
+            ->distinct()
+            ->orderBy('id_periode', 'desc')
+            ->get();
+
+        if ($request->filled('id_periode') && $request->id_periode != '') {
+            $query->where('id_periode', $request->id_periode);
+        }
+
+        $feeders = $query->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $feeders,
+            'periodes' => $periodes,
+        ]);
     }
 
     /**

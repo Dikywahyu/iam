@@ -5,6 +5,14 @@ namespace App\Models\Feeder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\HasHashid;
+use App\Models\Feeder\Mahasiswa\{
+    RiwayatPendidikanMahasiswa,
+};
+
+use App\Models\Feeder\Kelas\{
+    ListPerkuliahanMahasiswa,
+    PesertaKelaskuliah,
+};
 
 class Mahasiswa extends Model
 {
@@ -94,6 +102,18 @@ class Mahasiswa extends Model
         'status_sync',
     ];
 
+    // Relasi ke List Perkuliahan (IPS/IPK per Semester)
+    public function list_perkuliahan()
+    {
+        return $this->hasMany(ListPerkuliahanMahasiswa::class, 'id_registrasi_mahasiswa', 'id_registrasi_mahasiswa');
+    }
+
+    // Relasi ke Kelas yang diikuti (KRS)
+    public function peserta_kelas()
+    {
+        return $this->hasMany(PesertaKelaskuliah::class, 'id_registrasi_mahasiswa', 'id_registrasi_mahasiswa');
+    }
+
     public function prodi()
     {
         return $this->belongsTo(Prodi::class, 'id_prodi', 'id_prodi');
@@ -103,5 +123,10 @@ class Mahasiswa extends Model
     {
         // Relasi ke tabel feeder_referensi_periode
         return $this->belongsTo(\App\Models\Feeder\Referensi\Periode::class, 'id_periode', 'periode_pelaporan');
+    }
+
+    public function riwayat_pendidikan()
+    {
+        return $this->hasMany(RiwayatPendidikanMahasiswa::class, 'id_mahasiswa', 'id_mahasiswa');
     }
 }

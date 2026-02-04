@@ -13,31 +13,43 @@ class MakeModule extends Command
 
     public function handle()
     {
-        $input = $this->argument('name');
+        $input = $this->argument('name'); // feeder.Kelas.PesertaKelaskuliah
         $parts = explode('.', $input);
 
         if (count($parts) < 2) {
-            $this->error("Gunakan format: folder.nama (contoh: surat.pengajuansurat)");
+            $this->error("Gunakan format: folder.nama atau folder.subfolder.nama");
             return;
         }
 
-        $folder = Str::studly($parts[0]);
-        $className = Str::studly($parts[1]);
+        // Ambil elemen terakhir sebagai nama Class
+        $classNameRaw = array_pop($parts);
+        $className = Str::studly($classNameRaw);
+
+        // Sisanya digabung kembali menjadi path folder
+        // feeder.Kelas -> feeder/Kelas
+        $folderPath = collect($parts)->map(fn($p) => Str::studly($p))->implode('/');
+
+        // Nama tabel tetap dari nama class terakhir
         $tableName = Str::snake(Str::pluralStudly($className));
 
-        // 1. Buat Model (Tanpa -m)
-        $this->call('make:model', ['name' => "$folder/$className"]);
 
-        // 2. Custom Migration (Tulis file manual)
-        $this->generateMigration($folder, $tableName);
+        // 1. Custom Migration
+        $this->generateMigration($folderPath, $tableName);
 
-        // 3. Custom Controller (Resource)
-        $this->call('make:controller', ['name' => "$folder/{$className}Controller", '--resource' => true]);
+        // 2. Buat Model (Namespace akan otomatis mengikuti path)
+        $this->call('make:model', ['name' => "$folderPath/$className"]);
 
-        // 4. Custom Views
-        $this->generateViews($folder, $className);
+        // 3. Custom Controller
+        $this->call('make:controller', [
+            'name' => "$folderPath/{$className}Controller",
+            '--resource' => true
+        ]);
 
-        $this->info("✅ Module $className di folder $folder Berhasil Dibuat!");
+        // 4. Custom Views (Ubah path jadi lowercase untuk convention)
+        $viewFolderPath = collect($parts)->map(fn($p) => Str::lower($p))->implode('/');
+        $this->generateViews($viewFolderPath, $className);
+
+        $this->info("✅ Module $className di folder $folderPath Berhasil Dibuat!");
     }
 
     protected function generateMigration($folder, $tableName)
@@ -82,21 +94,30 @@ return new class extends Migration
         $this->line("<info>Created Migration in $folder:</info> $filename");
     }
 
-    protected function generateViews($folder, $className)
+    protected function generateViews($folderPath, $className)
     {
-        $viewPath = resource_path('views/' . Str::lower($folder) . '/' . Str::lower(Str::kebab($className)));
+        // Mengubah folder path menjadi lowercase (misal: feeder/kelas)
+        $folderPathLower = Str::lower(str_replace('\\', '/', $folderPath));
+        $directoryPath = resource_path('views/' . $folderPathLower);
 
-        if (!File::exists($viewPath)) {
-            File::makeDirectory($viewPath, 0755, true);
+        // Ambil nama file dari className (misal: PesertaKelaskuliah -> peserta-kelaskuliah)
+        $fileName = Str::lower(Str::kebab($className));
+        $fullPath = "$directoryPath/$fileName.blade.php";
+
+        // CEK & BUAT FOLDER JIKA BELUM ADA
+        if (!File::exists($directoryPath)) {
+            File::makeDirectory($directoryPath, 0755, true);
         }
 
-        $files = ['index', 'create', 'edit', 'show'];
-        foreach ($files as $file) {
-            $fullPath = "$viewPath/$file.blade.php";
-            $content = "\n@extends('layouts.app')\n\n@section('content')\n    <h1>Halaman $file $className</h1>\n@endsection";
-            File::put($fullPath, $content);
-        }
+        // Template content
+        $content = "@extends('layouts.app')
 
-        $this->line("<info>Created Views in:</info> $viewPath");
+@section('content')
+    <h1>Halaman $className</h1>
+    @endsection";
+
+        File::put($fullPath, $content);
+
+        $this->line("<info>Created View File:</info> $fullPath");
     }
 }

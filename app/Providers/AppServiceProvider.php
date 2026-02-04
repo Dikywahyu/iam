@@ -28,7 +28,11 @@ class AppServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(database_path('migrations/Feeder'));
         $this->loadMigrationsFrom(database_path('migrations/Feeder/nilai'));
         $this->loadMigrationsFrom(database_path('migrations/Feeder/dosen'));
+        $this->loadMigrationsFrom(database_path('migrations/Feeder/kelas'));
         $this->loadMigrationsFrom(database_path('migrations/Feeder/referensi'));
+        $this->loadMigrationsFrom(database_path('migrations/Feeder/Periode'));
+        $this->loadMigrationsFrom(database_path('migrations/Feeder/Mahasiswa'));
+        $this->loadMigrationsFrom(database_path('migrations/Feeder/MataKuliah'));
         $this->loadMigrationsFrom(database_path('migrations/Gaji'));
         $this->loadMigrationsFrom(database_path('migrations/Liputan'));
         $this->loadMigrationsFrom(database_path('migrations/Tasks'));

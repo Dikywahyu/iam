@@ -35,8 +35,8 @@
             <div class="card-body">
                 <div class="row mb-3">
 
-                    <div class="col-md-3">
-                        <label>Status</label>
+                    <div class="col-md-9">
+                        <label>Periode</label>
                         <select id="filterStatus" class="form-select mt-1">
                             <option value="">Semua</option>
                             <option value="1">Aktif</option>
@@ -44,12 +44,6 @@
                             <option value="20">Cuti</option>
                             <option value="27">TUGAS BELAJAR</option>
                             <option value="24">IJIN BELAJAR </option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label>Prodi</label>
-                        <select id="filterProdi" class="form-select mt-1">
-                            <option value="">Semua</option>
                         </select>
                     </div>
                     <div class="col-md-3">
@@ -143,44 +137,12 @@
     $(document).ready(function() {
 
 
-        function loadProdi() {
-            var url = "/campus/prodipt";
-
-            $.ajax({
-                url: url,
-                type: 'GET',
-                dataType: 'json',
-                success: function(response) {
-                    if (Array.isArray(response.data)) {
-                        var $select = $('#filterProdi');
-                        $select.find('option:not(:first)').remove();
-                        $.each(response.data, function(index, prodi) {
-                            $select.append(
-                                $('<option>', {
-                                    value: prodi.id_prodi,
-                                    text: prodi.nama_program_studi
-                                })
-                            );
-                        });
-                    }
-                },
-                error: function(xhr, status, error) {
-                    console.error("Error loading semesters:");
-                }
-            });
-        }
-
-        loadProdi();
-
-
-        $('#filterStatus, #filterProdi  ').on('change', function() {
+        $('#filterStatus   ').on('change', function() {
             table.ajax.reload();
-            console.log($('#filterStatus').val());
-            console.log($('#filterProdi').val());
         });
 
         $('#resetFilter').on('click', function() {
-            $('#filterStatus, #filterProdi ').val('');
+            $('#filterStatus  ').val('');
             table.ajax.reload();
         });
 
@@ -191,7 +153,6 @@
                 dataSrc: 'data',
                 data: function(d) {
                     d.id_status_aktif = $('#filterStatus').val();
-                    d.id_prodi = $('#filterProdi').val();
                 }
             },
             buttons: ["copy", "csv", "excel", "pdf", "print", {
@@ -199,40 +160,6 @@
                 text: 'Reload',
                 action: function(e, dt, node, config) {
                     table.ajax.reload();
-                }
-            }, {
-                className: 'buttons-tambah',
-                text: 'Feeder',
-                action: function(e, dt, node, config) {
-                    Swal.fire({
-                        title: 'Sedang Mengambil Data...',
-                        text: 'Harap tunggu, proses ini sedang menghubungkan ke server feeder.',
-                        allowOutsideClick: false,
-                        allowEscapeKey: false,
-                        showConfirmButton: false,
-                        didOpen: () => {
-                            Swal.showLoading(); // Menampilkan spinner loading
-                        }
-                    });
-                    $.get(`/campus/getdosen`, function(res) {
-                        console.log(res)
-                        if (res.error_code == 0) {
-                            Swal.fire({
-                                icon: "success",
-                                title: "Data berhasil di dapat",
-                                showConfirmButton: false,
-                                timer: 1500
-                            });
-                            table.ajax.reload();
-                        } else {
-                            Swal.fire({
-                                type: "error",
-                                title: "Oops...",
-                                text: res.error_desc,
-                                footer: "<a href>Why do I have this issue?</a>",
-                            });
-                        }
-                    });
                 }
             }],
             columns: [{
