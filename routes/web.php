@@ -51,6 +51,40 @@ use App\Http\Controllers\Feeder\{
     ProdiController
 };
 
+
+use App\Http\Controllers\Feeder\Kelas\{
+    KelasKuliahController,
+    KomponenEvaluasiKelasController,
+    ListPerkuliahanMahasiswaController,
+    PesertaKelaskuliahController,
+};
+
+use App\Http\Controllers\Feeder\Mahasiswa\{
+    KRSMahasiswaController,
+    ListAktivitasMahasiswaController,
+    ListAnggotaAktivitasMahasiswaController,
+    ListBimbingMahasiswaController,
+    ListMahasiswaLulusDOController,
+    ListPrestasiMahasiswaController,
+    ListUjiMahasiswaController,
+    RiwayatPendidikanMahasiswaController,
+    TranskripMahasiswaController,
+};
+
+use App\Http\Controllers\Feeder\MataKuliah\{
+    ListKurikulumController,
+    ListMataKuliahController,
+    MatkulKurikulumController,
+};
+
+use App\Http\Controllers\Feeder\Periode\{
+    PeriodePerkuliahanController,
+};
+
+use App\Http\Controllers\Feeder\Referensi\{
+    JenisAktivitasMahasiswaController,
+};
+
 use App\Http\Controllers\Feeder\Nilai\{
     DetailNilaiPerkuliahanKelasController,
     ListNilaiPerkuliahanKelasController,
