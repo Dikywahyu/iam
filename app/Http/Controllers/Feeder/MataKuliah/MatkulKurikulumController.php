@@ -68,7 +68,6 @@ class MatkulKurikulumController extends Controller
         set_time_limit(-1);
 
         $tokenResult = $this->gettoken();
-
         if ($tokenResult instanceof \Illuminate\Http\JsonResponse) {
             return $tokenResult;
         }
@@ -76,40 +75,85 @@ class MatkulKurikulumController extends Controller
         $apiUrl = $tokenResult['apiUrl'];
         $token = $tokenResult['token'];
 
-        try {
-            $response = Http::timeout(60)->post($apiUrl, [
-                'act' => 'GetMatkulKurikulum',
-                'token' => $token
-            ]);
+        $limit = 500;
+        $offset = 0;
+        $continue = true;
+        $totalSynced = 0;
 
-            if ($response->successful()) {
-                $apiData = $response->json();
+        while ($continue) {
+            try {
+                $response = Http::timeout(300)->post($apiUrl, [
+                    'act'    => 'GetMatkulKurikulum',
+                    'token'  => $token,
+                    'limit'  => $limit,
+                    'offset' => $offset
+                ]);
 
-                if (isset($apiData['data']) && is_array($apiData['data'])) {
-                    foreach ($apiData['data'] as $detai) {
-                        $uniqueKey = [
-                            'id_kurikulum' => $detai['id_kurikulum'],
-                            'id_prodi' => $detai['id_prodi'],
-                            'id_matkul' => $detai['id_matkul'],
-                            'id_semester' => $detai['id_semester'],
-                        ];
-                        $updateData = array_merge($uniqueKey, $detai);
-                        MatkulKurikulum::updateOrCreate($uniqueKey, $updateData);
+                if ($response->successful()) {
+                    $apiData = $response->json();
+
+                    if (isset($apiData['error_code']) && $apiData['error_code'] != 0) {
+                        return response()->json(['message' => 'Feeder Error: ' . $apiData['error_desc']], 500);
                     }
-                    return response()->json($apiData, 200);
-                }
 
-                // Jika API sukses tapi data kosong/format tidak sesuai
-                return response()->json(['message' => 'Data Detail Nilai Perkuliahan Kelas tidak ditemukan dalam respons API.'], 500);
-            } else {
-                $statusCode = $response->status();
-                $errorMessage = 'API GetProdi gagal. Body: ' . $response->body();
-                return response()->json(['message' => $errorMessage], $statusCode);
+                    $data = $apiData['data'] ?? [];
+
+                    if (count($data) > 0) {
+                        foreach ($data as $detail) {
+                            // 1. Unique Key: Kombinasi Kurikulum dan Matkul
+                            // Karena satu matkul bisa ada di beberapa kurikulum berbeda
+                            $uniqueKey = [
+                                'id_kurikulum' => $detail['id_kurikulum'],
+                                'id_matkul'    => $detail['id_matkul'],
+                            ];
+
+                            // 2. Safe Mapping: Sesuaikan dengan tabel lokal
+                            $allowedColumns = [
+                                'id_kurikulum',
+                                'nama_kurikulum',
+                                'id_prodi',
+                                'nama_program_studi',
+                                'id_matkul',
+                                'kode_mata_kuliah',
+                                'nama_mata_kuliah',
+                                'id_semester',
+                                'semester',
+                                'sks_mata_kuliah',
+                                'apakah_wajib',
+                                'sks_tatap_muka',
+                                'semester_mulai_berlaku',
+                                'status_sync'
+                            ];
+
+                            $updateData = collect($detail)->only($allowedColumns)->toArray();
+
+                            MatkulKurikulum::updateOrCreate($uniqueKey, $updateData);
+                        }
+
+                        $totalSynced += count($data);
+                        $offset += $limit;
+
+                        sleep(1);
+                    } else {
+                        $continue = false;
+                    }
+                } else {
+                    return response()->json(['message' => 'Gagal pada offset ' . $offset], $response->status());
+                }
+            } catch (\Exception $e) {
+                return response()->json([
+                    'message' => 'Terjadi kendala koneksi: ' . $e->getMessage(),
+                    'last_offset' => $offset
+                ], 504);
             }
-        } catch (RequestException $e) {
-            $timeoutMessage = 'Gagal koneksi atau timeout saat meminta data: ' . $e->getMessage();
-            return response()->json(['message' => $timeoutMessage], 504);
         }
+
+        return response()->json([
+            'error_code' => $response['error_code'],
+            'status' => 'success',
+            'message' => "Berhasil sinkronisasi $totalSynced relasi mata kuliah kurikulum.",
+            'total' => $totalSynced
+        ], 200);
     }
     /**
      * Display a listing of the resource.

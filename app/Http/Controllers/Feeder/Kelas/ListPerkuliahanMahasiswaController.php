@@ -155,9 +155,11 @@ class ListPerkuliahanMahasiswaController extends Controller
             }
         }
 
+
         return response()->json([
+            'error_code' => $response['error_code'],
             'status' => 'success',
-            'message' => "Berhasil sinkronisasi $totalSynced data perkuliahan mahasiswa.",
+            'message' => "Berhasil sinkronisasi $totalSynced data kelas kuliah.",
             'total' => $totalSynced
         ], 200);
     }

@@ -207,8 +207,81 @@
     'value' => 'getkebutuhankhusus',
     'label' => 'Kebutuhan Khusus',
     ],
+    [
+    'value' => 'getkrsmahasiswa',
+    'label' => 'KRS Mahasiswa',
+    ],
+    [
+    'value' => 'getlistaktivitasmahasiswa',
+    'label' => 'List Aktivitas Mahasiswa',
+    ],
+    [
+    'value' => 'getlistanggotaaktivitasmahasiswa',
+    'label' => 'List Anggota Aktivitas Mahasiswa',
+    ],
+    [
+    'value' => 'getlistbimbingmahasiswa',
+    'label' => 'List Bimbing Mahasiswa',
+    ],
+    [
+    'value' => 'getlistmahasiswalulusdo',
+    'label' => 'List Mahasiswa Lulus DO',
+    ],
+    [
+    'value' => 'getprestasimahasiswa',
+    'label' => 'Prestasi Mahasiswa',
+    ],
+    [
+    'value' => 'getlistujimahasiswa',
+    'label' => 'List Uji Mahasiswa',
+    ],
+    [
+    'value' => 'getriwayatpendidikanmahasiswa',
+    'label' => 'Riwayat Pendidikan Mahasiswa',
+    ],
+    [
+    'value' => 'gettranskripmahasiswa',
+    'label' => 'Transkrip Mahasiswa',
+    ],
+    [
+    'value' => 'getkelaskuliah',
+    'label' => 'Kelas Kuliah',
+    ],
+    [
+    'value' => 'getkomponenevaluasikelas',
+    'label' => 'Kompon Enevaluasi Kelas',
+    ],
+    [
+    'value' => 'getlistperkuliahanmahasiswa',
+    'label' => 'List Perkuliahan Mahasiswa',
+    ],
+    [
+    'value' => 'getpeserkelaskuliah',
+    'label' => 'Peserta Kelas Kuliah',
+    ],
+    [
+    'value' => 'getlistkurikulum',
+    'label' => 'List Kurikulum',
+    ],
+    [
+    'value' => 'getlistmataKuliah',
+    'label' => 'List Mata Kuliah',
+    ],
+    [
+    'value' => 'getmatkulkurikulum',
+    'label' => 'Matkul Kurikulum',
+    ],
+    [
+    'value' => 'getperiodeperkuliahan',
+    'label' => 'Periode Perkuliahan',
+    ],
+    [
+    'value' => 'getjenisaktivitasmahasiswa',
+    'label' => 'Jenis Aktivitas Mahasiswa',
+    ],
     ];
     @endphp
+
     <div class="datatables">
         <div class="card">
             <div class="card-body">
@@ -267,7 +340,7 @@
             responsive: true,
             autoWidth: false,
             dom: "lBfrtip", // urutan: length menu → buttons → filter → ...
-            pageLength: 50,
+            pageLength: 70,
             lengthMenu: [
                 [10, 25, 50, 100, -1],
                 [10, 25, 50, 100, "All"],

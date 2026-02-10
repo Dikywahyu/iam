@@ -134,7 +134,12 @@ class ListBimbingMahasiswaController extends Controller
             }
         }
 
-        return response()->json(['message' => "Selesai! $totalSynced data berhasil disinkronkan."], 200);
+        return response()->json([
+            'error_code' => $response['error_code'],
+            'status' => 'success',
+            'message' => "Berhasil sinkronisasi $totalSynced data kelas kuliah.",
+            'total' => $totalSynced
+        ], 200);
     }
     /**
      * Display a listing of the resource.

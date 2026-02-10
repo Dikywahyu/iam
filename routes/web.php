@@ -206,61 +206,61 @@ Route::middleware(['auth'])->group(function () {
     Route::group(['prefix' => 'campus', 'as' => 'campus.'], function () {
 
 
-        Route::get('/data-krs/get', [KRSMahasiswaController::class, 'krsmahasiswa'])->name('getkrsmahasiswa');
+        Route::get('/getkrsmahasiswa', [KRSMahasiswaController::class, 'krsmahasiswa'])->name('getkrsmahasiswa');
         Route::resource('data-krs', KRSMahasiswaController::class);
 
-        Route::get('/ativitas-mahasiswa/get', [ListAktivitasMahasiswaController::class, 'listaktivitasmahasiswa'])->name('getlistaktivitasmahasiswa');
+        Route::get('/getlistaktivitasmahasiswa', [ListAktivitasMahasiswaController::class, 'listaktivitasmahasiswa'])->name('getlistaktivitasmahasiswa');
         Route::resource('ativitas-mahasiswa', ListAktivitasMahasiswaController::class);
 
-        Route::get('/anggota-ativitas-mahasiswa/get', [ListAnggotaAktivitasMahasiswaController::class, 'listanggotaaktivitasmahasiswa'])->name('getlistanggotaaktivitasmahasiswa');
+        Route::get('/getlistanggotaaktivitasmahasiswa', [ListAnggotaAktivitasMahasiswaController::class, 'listanggotaaktivitasmahasiswa'])->name('getlistanggotaaktivitasmahasiswa');
         Route::resource('anggota-ativitas-mahasiswa', ListAnggotaAktivitasMahasiswaController::class);
 
-        Route::get('/bimbing-mahasiswa/get', [ListBimbingMahasiswaController::class, 'listbimbingmahasiswa'])->name('getlistbimbingmahasiswa');
+        Route::get('/getlistbimbingmahasiswa', [ListBimbingMahasiswaController::class, 'listbimbingmahasiswa'])->name('getlistbimbingmahasiswa');
         Route::resource('bimbing-mahasiswa', ListBimbingMahasiswaController::class);
 
-        Route::get('/mahasiswa-lulus-do/get', [ListMahasiswaLulusDOController::class, 'listmahasiswalulusdo'])->name('getlistmahasiswalulusdo');
+        Route::get('/getlistmahasiswalulusdo', [ListMahasiswaLulusDOController::class, 'listmahasiswalulusdo'])->name('getlistmahasiswalulusdo');
         Route::resource('mahasiswa-lulus-do', ListMahasiswaLulusDOController::class);
 
-        Route::get('/prestasi-mahasiswa/get', [ListPrestasiMahasiswaController::class, 'prestasimahasiswa'])->name('getprestasimahasiswa');
+        Route::get('/getprestasimahasiswa', [ListPrestasiMahasiswaController::class, 'prestasimahasiswa'])->name('getprestasimahasiswa');
         Route::resource('prestasi-mahasiswa', ListPrestasiMahasiswaController::class);
 
-        Route::get('/uji-mahasiswa/get', [ListUjiMahasiswaController::class, 'listujimahasiswa'])->name('getlistujimahasiswa');
+        Route::get('/getlistujimahasiswa', [ListUjiMahasiswaController::class, 'listujimahasiswa'])->name('getlistujimahasiswa');
         Route::resource('uji-mahasiswa', ListUjiMahasiswaController::class);
 
-        Route::get('/riwayat-pendidikan-mahasiswa/get', [RiwayatPendidikanMahasiswaController::class, 'riwayatpendidikanmahasiswa'])->name('getriwayatpendidikanmahasiswa');
+        Route::get('/getriwayatpendidikanmahasiswa', [RiwayatPendidikanMahasiswaController::class, 'riwayatpendidikanmahasiswa'])->name('getriwayatpendidikanmahasiswa');
         Route::resource('riwayat-pendidikan-mahasiswa', RiwayatPendidikanMahasiswaController::class);
 
-        Route::get('/transkrip-mahasiswa/get', [TranskripMahasiswaController::class, 'transkripmahasiswa'])->name('gettranskripmahasiswa');
+        Route::get('/gettranskripmahasiswa', [TranskripMahasiswaController::class, 'transkripmahasiswa'])->name('gettranskripmahasiswa');
         Route::resource('transkrip-mahasiswa', TranskripMahasiswaController::class);
 
 
 
-        Route::get('/kelasKuliah/get', [KelasKuliahController::class, 'kelaskuliah'])->name('getkelaskuliah');
+        Route::get('/getkelaskuliah', [KelasKuliahController::class, 'kelaskuliah'])->name('getkelaskuliah');
         Route::resource('kelasKuliah', KelasKuliahController::class);
 
-        Route::get('/komponen-evaluasiK-kelas/get', [KomponenEvaluasiKelasController::class, 'komponenevaluasikelas'])->name('getkomponenevaluasikelas');
+        Route::get('/getkomponenevaluasikelas', [KomponenEvaluasiKelasController::class, 'komponenevaluasikelas'])->name('getkomponenevaluasikelas');
         Route::resource('komponen-evaluasiK-kelas', KomponenEvaluasiKelasController::class);
 
-        Route::get('/list-perkuliahan-mahasiswa/get', [ListPerkuliahanMahasiswaController::class, 'listperkuliahanmahasiswa'])->name('getlistperkuliahanmahasiswa');
+        Route::get('/getlistperkuliahanmahasiswa', [ListPerkuliahanMahasiswaController::class, 'listperkuliahanmahasiswa'])->name('getlistperkuliahanmahasiswa');
         Route::resource('list-perkuliahan-mahasiswa', ListPerkuliahanMahasiswaController::class);
 
-        Route::get('/peserta-kelas-kuliah/get', [PesertaKelaskuliahController::class, 'peserkelaskuliah'])->name('getpeserkelaskuliah');
+        Route::get('/getpeserkelaskuliah', [PesertaKelaskuliahController::class, 'peserkelaskuliah'])->name('getpeserkelaskuliah');
         Route::resource('peserta-kelas-kuliah', PesertaKelaskuliahController::class);
 
 
-        Route::get('/list-kurikulum/get', [ListKurikulumController::class, 'listkurikulum'])->name('getlistkurikulum');
+        Route::get('/getlistkurikulum', [ListKurikulumController::class, 'listkurikulum'])->name('getlistkurikulum');
         Route::resource('list-kurikulum', ListKurikulumController::class);
 
-        Route::get('/list-mataKuliah/get', [ListMataKuliahController::class, 'listmataKuliah'])->name('getlistmataKuliah');
+        Route::get('/getlistmataKuliah', [ListMataKuliahController::class, 'listmataKuliah'])->name('getlistmataKuliah');
         Route::resource('list-mataKuliah', ListMataKuliahController::class);
 
-        Route::get('/matkul-kurikulum/get', [MatkulKurikulumController::class, 'matkulkurikulum'])->name('getmatkulkurikulum');
+        Route::get('/getmatkulkurikulum', [MatkulKurikulumController::class, 'matkulkurikulum'])->name('getmatkulkurikulum');
         Route::resource('matkul-kurikulum', MatkulKurikulumController::class);
 
-        Route::get('/periode-perkuliahan/get', [PeriodePerkuliahanController::class, 'periodeperkuliahan'])->name('getperiodeperkuliahan');
+        Route::get('/getperiodeperkuliahan', [PeriodePerkuliahanController::class, 'periodeperkuliahan'])->name('getperiodeperkuliahan');
         Route::resource('periode-perkuliahan', PeriodePerkuliahanController::class);
 
-        Route::get('/jenis-aktivitas-mahasiswa/get', [JenisAktivitasMahasiswaController::class, 'jenisaktivitasmahasiswa'])->name('getjenisaktivitasmahasiswa');
+        Route::get('/getjenisaktivitasmahasiswa', [JenisAktivitasMahasiswaController::class, 'jenisaktivitasmahasiswa'])->name('getjenisaktivitasmahasiswa');
         Route::resource('jenis-aktivitas-mahasiswa', JenisAktivitasMahasiswaController::class);
     });
 });

@@ -29,8 +29,8 @@ return new class extends Migration
             $table->decimal('sks_simulasi', 5, 2)->default(0);
 
             // Karakteristik Mata Kuliah
-            $table->string('id_jenis_mata_kuliah', 2); // Contoh: "A" (Wajib)
-            $table->string('nama_jenis_mata_kuliah', 50);
+            $table->string('id_jenis_mata_kuliah', 2)->nullable(); // Contoh: "A" (Wajib)
+            $table->string('nama_jenis_mata_kuliah', 50)->nullable();
             $table->string('id_kelompok_mata_kuliah')->nullable();
             $table->text('metode_kuliah')->nullable();
 

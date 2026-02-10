@@ -180,7 +180,23 @@
                                     data-id-prodi="${row.id_prodi}" 
                                     data-nama-prodi="${row.nama_program_studi}">
                                     <i class="ti ti-user-plus"></i> Set Dosen
-                                </button>`;
+                                </button>
+                                <button class="btn btn-sm btn-danger  btn-kurikulum" 
+                                    data-id-prodi="${row.id_prodi}" 
+                                    data-nama-prodi="${row.nama_program_studi}">
+                                    <i class="ti ti-note"></i> Matakuliah
+                                </button><br>
+                                <button class="btn btn-sm btn-primary mt-2 btn-kurikulum" 
+                                    data-id-prodi="${row.id_prodi}" 
+                                    data-nama-prodi="${row.nama_program_studi}">
+                                    <i class="ti ti-search"></i> Kurikulum
+                                </button> 
+                                <button class="btn btn-sm btn-warning mt-2 btn-kurikulum" 
+                                    data-id-prodi="${row.id_prodi}" 
+                                    data-nama-prodi="${row.nama_program_studi}">
+                                    <i class="ti ti-search"></i> Mahasiswa
+                                </button> 
+                                `;
                     }
                 },
                 {

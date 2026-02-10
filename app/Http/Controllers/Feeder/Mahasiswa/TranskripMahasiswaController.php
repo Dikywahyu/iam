@@ -155,8 +155,9 @@ class TranskripMahasiswaController extends Controller
         }
 
         return response()->json([
+            'error_code' => $response['error_code'],
             'status' => 'success',
-            'message' => "Selesai! Berhasil sinkronisasi $totalSynced baris transkrip nilai.",
+            'message' => "Berhasil sinkronisasi $totalSynced data kelas kuliah.",
             'total' => $totalSynced
         ], 200);
     }

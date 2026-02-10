@@ -29,7 +29,7 @@ return new class extends Migration
 
             // Detail Beban SKS Kurikulum
             $table->decimal('sks_mata_kuliah', 5, 2);
-            $table->decimal('sks_tatap_muka', 5, 2)->default(0);
+            $table->decimal('sks_tatap_muka', 5, 2)->default(0)->nullable();
             $table->decimal('sks_praktek', 5, 2)->default(0);
             $table->decimal('sks_praktek_lapangan', 5, 2)->default(0);
             $table->decimal('sks_simulasi', 5, 2)->default(0);
