@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('password');
             $table->rememberToken();
             $table->string('profile_photo')->nullable();
+            $table->unsignedBigInteger('referral_code')->nullable();
+            $table->unsignedBigInteger('admission_path_id')->nullable();
             $table->timestamps();
         });
 

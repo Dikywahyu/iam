@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "66f85380c9b0715942eac8321b55fc1b",
+    "content-hash": "2f19d2435ee7b5bffabbda97d6053b55",
     "packages": [
         {
             "name": "barryvdh/laravel-dompdf",

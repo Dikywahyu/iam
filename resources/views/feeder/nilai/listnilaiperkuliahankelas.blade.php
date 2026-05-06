@@ -1,1 +1,0 @@
-<!-- View: feeder.nilai.listnilaiperkuliahankelas -->
