@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,18 +26,8 @@ class AppServiceProvider extends ServiceProvider
 
         // DAFTARKAN PATH MIGRATIONS KHUSUS UNTUK SISTEM GAJI
         // Ini memberitahu Laravel bahwa ada file migrasi tambahan di subfolder 'gaji'
-        $this->loadMigrationsFrom(database_path('migrations/Feeder'));
-        $this->loadMigrationsFrom(database_path('migrations/Feeder/nilai'));
-        $this->loadMigrationsFrom(database_path('migrations/Feeder/dosen'));
-        $this->loadMigrationsFrom(database_path('migrations/Feeder/kelas'));
-        $this->loadMigrationsFrom(database_path('migrations/Feeder/referensi'));
-        $this->loadMigrationsFrom(database_path('migrations/Feeder/Periode'));
-        $this->loadMigrationsFrom(database_path('migrations/Feeder/Mahasiswa'));
-        $this->loadMigrationsFrom(database_path('migrations/Feeder/MataKuliah'));
-        $this->loadMigrationsFrom(database_path('migrations/Gaji'));
-        $this->loadMigrationsFrom(database_path('migrations/Liputan'));
-        $this->loadMigrationsFrom(database_path('migrations/Tasks'));
-        $this->loadMigrationsFrom(database_path('migrations/Sarpras'));
-        $this->loadMigrationsFrom(database_path('migrations/Surat'));
+        Gate::before(function ($user, $ability) {
+            return $user->hasRole('Super Admin') ? true : null;
+        });
     }
 }
