@@ -75,23 +75,32 @@
 </div>
 
 <div class="modal fade" id="RolePermissionModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable modal-lg">
-        <div class="modal-content">
-            <form id="rolePermissionForm">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-info p-3 sticky-top">
+                <h5 class="modal-title text-white fw-bold fs-4">
+                    <i class="ti ti-settings me-2"></i>Hak Akses Role
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="rolePermissionForm" class="d-flex flex-column h-100">
                 @csrf
                 <input type="hidden" id="permission_role_id">
-                <div class="modal-header">
-                    <h5 class="modal-title">Edit Permission untuk Role</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div id="permissionList" class="row">
-                        {{-- Daftar permission akan di-load via JS --}}
+                <div class="modal-body p-3 bg-light">
+                    {{-- Alert kecil agar user paham --}}
+                    <div class="alert alert-light-info text-info border-0 mb-3 py-2 px-3 sm-small">
+                        <i class="ti ti-info-circle me-1"></i> Pilih izin akses untuk role ini.
+                    </div>
+                    
+                    {{-- Baris utama untuk Grid 2-3 Kolom --}}
+                    <div id="permissionList" class="row g-2">
+                        {{-- Data dimuat via JS --}}
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">Simpan</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                <div class="modal-footer bg-white p-3 shadow-sm sticky-bottom">
+                    <button type="submit" class="btn btn-info text-white w-100 py-2 fw-semibold">
+                        <i class="ti ti-check me-1"></i> Simpan Perubahan
+                    </button>
                 </div>
             </form>
         </div>
