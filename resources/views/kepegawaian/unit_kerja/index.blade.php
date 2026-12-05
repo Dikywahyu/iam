@@ -158,6 +158,7 @@
         <form id="form-unit-kerja">
             @csrf
             <input type="hidden" name="id" id="input_unit_id">
+            <input type="hidden" name="_structured_items" value="1">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modal-title">Tambah Unit Kerja</h5>
@@ -175,44 +176,74 @@
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Penanggung Jawab (Bisa pilih lebih dari 1)</label>
+                        <label class="form-label fw-semibold">Penanggung Jawab / Pimpinan Unit (Bisa pilih lebih dari 1)</label>
                         <select class="form-select select2" name="penanggung_jawab[]" id="input_penanggung_jawab" multiple="multiple" style="width: 100%;" required>
                         </select>
-                        <small class="text-muted">User yang dipilih akan otomatis menerima notifikasi pengajuan cuti/perizinan dari unit ini.</small>
+                        <small class="text-muted">User yang dipilih akan tampil sebagai pimpinan pada dokumen SOTK dan menerima notifikasi unit.</small>
                     </div>
 
                     <hr class="my-3">
-                    <h6 class="fw-bold text-primary mb-3"><i class="ti ti-file-description me-1"></i>Uraian Tata Kelola & OTK Unit Kerja</h6>
+                    <h6 class="fw-bold text-primary mb-3"><i class="ti ti-file-description me-1"></i>Uraian Tata Kelola & SOTK Unit Kerja</h6>
 
-                    <div class="row g-3">
+                    <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">1. Deskripsi</label>
-                            <textarea class="form-control" name="deskripsi" id="input_deskripsi" rows="3" placeholder="Gambaran umum dan peran unit kerja..."></textarea>
+                            <textarea class="form-control" name="deskripsi" id="input_deskripsi" rows="3" placeholder="Gambaran umum, posisi organisasi, dan peran unit kerja..."></textarea>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">2. Azas Peraturan (Pertor)</label>
-                            <textarea class="form-control" name="azas_peraturan" id="input_azas_peraturan" rows="3" placeholder="Nomor/uraian Peraturan Rektor (Pertor) atau dasar hukum..."></textarea>
+                            <textarea class="form-control" name="azas_peraturan" id="input_azas_peraturan" rows="3" placeholder="Contoh: Statuta No. 001/YLPTU/X/2026 atau Pertor terkait..."></textarea>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">3. Tugas</label>
-                            <textarea class="form-control" name="tugas" id="input_tugas" rows="4" placeholder="Rincian tugas pokok unit kerja..."></textarea>
+                            <textarea class="form-control" name="tugas" id="input_tugas" rows="3" placeholder="Rincian tugas pokok unit kerja..."></textarea>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">4. Fungsi</label>
-                            <textarea class="form-control" name="fungsi" id="input_fungsi" rows="4" placeholder="Rincian fungsi penyelenggaraan unit kerja..."></textarea>
+                            <label class="form-label fw-semibold">7. Hubungan Kerja Umum (Atasan / Badan Penyelenggara)</label>
+                            <textarea class="form-control" name="hubungan_kerja" id="input_hubungan_kerja" rows="3" placeholder="Contoh: YLPT-UI atau Rektorat..."></textarea>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">5. Wewenang</label>
-                            <textarea class="form-control" name="wewenang" id="input_wewenang" rows="3" placeholder="Kewenangan pengambilan keputusan atau eksekusi..."></textarea>
+                    </div>
+
+                    {{-- 4. Fungsi + Hubungan Kerja per Fungsi --}}
+                    <div class="border rounded p-3 mb-3 bg-light-subtle">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">4. Fungsi & Hubungan Kerja per Fungsi</h6>
+                                <small class="text-muted">Setiap butir fungsi dapat dihubungkan dengan satu atau lebih Unit/Satuan Kerja.</small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-primary btn-add-sotk-row" data-group="fungsi">
+                                <i class="ti ti-plus me-1"></i>Tambah Fungsi
+                            </button>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">6. Tanggung Jawab</label>
-                            <textarea class="form-control" name="tanggung_jawab" id="input_tanggung_jawab" rows="3" placeholder="Pertanggungjawaban kinerja dan pelaporan unit..."></textarea>
+                        <div id="repeater-fungsi" class="d-flex flex-column gap-2"></div>
+                    </div>
+
+                    {{-- 5. Wewenang + Hubungan Kerja --}}
+                    <div class="border rounded p-3 mb-3 bg-light-subtle">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">5. Wewenang & Hubungan Kerja</h6>
+                                <small class="text-muted">Kewenangan unit beserta satuan kerja terkait.</small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-add-sotk-row" data-group="wewenang">
+                                <i class="ti ti-plus me-1"></i>Tambah Wewenang
+                            </button>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">7. Hubungan Kerja</label>
-                            <textarea class="form-control" name="hubungan_kerja" id="input_hubungan_kerja" rows="3" placeholder="Garis koordinasi internal/eksternal antar unit kerja..."></textarea>
+                        <div id="repeater-wewenang" class="d-flex flex-column gap-2"></div>
+                    </div>
+
+                    {{-- 6. Tanggung Jawab + Hubungan Kerja --}}
+                    <div class="border rounded p-3 bg-light-subtle">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">6. Tanggung Jawab & Hubungan Kerja</h6>
+                                <small class="text-muted">Pertanggungjawaban unit beserta satuan/pihak penerima laporan.</small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-add-sotk-row" data-group="tanggung_jawab">
+                                <i class="ti ti-plus me-1"></i>Tambah Tanggung Jawab
+                            </button>
                         </div>
+                        <div id="repeater-tanggung_jawab" class="d-flex flex-column gap-2"></div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -242,6 +273,9 @@
                 <div class="row g-3" id="detail-unit-fields"></div>
             </div>
             <div class="modal-footer">
+                <a href="#" target="_blank" class="btn btn-success" id="btn-detail-to-print">
+                    <i class="ti ti-printer me-1"></i> Cetak SOTK
+                </a>
                 <button type="button" class="btn btn-warning text-dark" id="btn-detail-to-edit">
                     <i class="ti ti-edit me-1"></i> Edit Unit Kerja
                 </button>
@@ -393,16 +427,30 @@
                     data: null,
                     responsivePriority: 5,
                     render: function(data) {
-                        const filledCount = unitFieldsMeta.filter(f => (data[f.key] || '').trim() !== '').length;
+                        const items = data.items || [];
+                        const checks = [
+                            (data.deskripsi || '').trim() !== '',
+                            (data.azas_peraturan || '').trim() !== '',
+                            (data.tugas || '').trim() !== '',
+                            items.some(i => i.kategori === 'fungsi') || (data.fungsi || '').trim() !== '',
+                            items.some(i => i.kategori === 'wewenang') || (data.wewenang || '').trim() !== '',
+                            items.some(i => i.kategori === 'tanggung_jawab') || (data.tanggung_jawab || '').trim() !== '',
+                            (data.hubungan_kerja || '').trim() !== '',
+                        ];
+                        const filledCount = checks.filter(Boolean).length;
                         const badgeClass = filledCount === 7
                             ? 'bg-success-subtle text-success'
                             : (filledCount > 0 ? 'bg-info-subtle text-info' : 'bg-secondary-subtle text-secondary');
+                        const printUrl = "{{ route('kepegawaian.unit_kerja.cetak_sotk', ':id') }}".replace(':id', data.id);
                         return `
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <div class="d-flex align-items-center gap-1 flex-wrap">
                                 <span class="badge ${badgeClass} fw-semibold">${filledCount}/7 Terisi</span>
                                 <button type="button" class="btn btn-xs btn-outline-primary btn-detail" data-id="${data.id}">
                                     <i class="ti ti-eye me-1"></i>Detail
                                 </button>
+                                <a href="${printUrl}" target="_blank" class="btn btn-xs btn-outline-success" title="Cetak Dokumen SOTK">
+                                    <i class="ti ti-printer me-1"></i>Cetak
+                                </a>
                             </div>`;
                     }
                 },
@@ -414,6 +462,7 @@
                     searchable: false,
                     className: 'text-center',
                     render: function(data) {
+                        const printUrl = "{{ route('kepegawaian.unit_kerja.cetak_sotk', ':id') }}".replace(':id', data.id);
                         return `
                         <div class="dropdown dropstart">
                             <a href="javascript:void(0)" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
@@ -424,6 +473,11 @@
                                     <button type="button" class="dropdown-item d-flex align-items-center gap-3 btn-detail" data-id="${data.id}">
                                         <i class="fs-4 ti ti-file-description text-primary"></i> Detail Tata Kelola
                                     </button>
+                                </li>
+                                <li>
+                                    <a href="${printUrl}" target="_blank" class="dropdown-item d-flex align-items-center gap-3 text-success">
+                                        <i class="fs-4 ti ti-printer"></i> Cetak SOTK & PK
+                                    </a>
                                 </li>
                                 <li>
                                     <button type="button" class="dropdown-item d-flex align-items-center gap-3 btn-anggota" 
@@ -576,6 +630,128 @@
             });
         }
 
+        let allUnitsList = [];
+        let sotkRowCounter = 0;
+
+        function ensureUnitsLoaded(callback) {
+            if (allUnitsList.length > 0) {
+                if (callback) callback();
+                return;
+            }
+            $.get("{{ route('kepegawaian.unit_kerja.units') }}", function(res) {
+                allUnitsList = res.data || [];
+                if (callback) callback();
+            });
+        }
+
+        function renumberSotkGroup(group) {
+            $(`#repeater-${group} .sotk-row-item`).each(function(idx) {
+                $(this).find('.sotk-row-num').text(idx + 1);
+            });
+        }
+
+        function addSotkRow(group, itemData = null) {
+            const container = $(`#repeater-${group}`);
+            const idx = sotkRowCounter++;
+            const inputGroupName = `${group}_items`;
+            const uraianVal = itemData?.uraian || '';
+            const otherVal = itemData?.hubungan_kerja_lainnya || '';
+            const selectedUnitIds = (itemData?.related_unit_ids || []).map(String);
+
+            const placeholderMap = {
+                fungsi: 'Uraian fungsi unit kerja...',
+                wewenang: 'Uraian wewenang unit kerja...',
+                tanggung_jawab: 'Uraian tanggung jawab unit kerja...',
+            };
+
+            const unitOptions = allUnitsList.map(u => {
+                const label = u.kode_unit ? `${u.nama_unit} (${u.kode_unit})` : u.nama_unit;
+                const selected = selectedUnitIds.includes(String(u.id)) ? 'selected' : '';
+                return `<option value="${u.id}" ${selected}>${escapeHtml(label)}</option>`;
+            }).join('');
+
+            const rowHtml = $(`
+                <div class="card border shadow-none mb-0 sotk-row-item">
+                    <div class="card-body p-2">
+                        <div class="row g-2 align-items-start">
+                            <div class="col-auto d-flex align-items-center pt-1">
+                                <span class="badge bg-primary-subtle text-primary fw-bold sotk-row-num">1</span>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label fs-1 fw-semibold mb-1">Uraian</label>
+                                <textarea class="form-control form-control-sm" name="${inputGroupName}[${idx}][uraian]" rows="2" placeholder="${placeholderMap[group] || ''}">${escapeHtml(uraianVal)}</textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fs-1 fw-semibold mb-1">Hubungan Kerja (Unit / Satker Internal)</label>
+                                <select class="form-select form-select-sm sotk-unit-select" name="${inputGroupName}[${idx}][related_unit_ids][]" multiple="multiple" style="width: 100%;">
+                                    ${unitOptions}
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fs-1 fw-semibold mb-1">Satker / Pihak Lain</label>
+                                <input type="text" class="form-control form-control-sm" name="${inputGroupName}[${idx}][hubungan_kerja_lainnya]" value="${escapeHtml(otherVal)}" placeholder="YLPT-UI, Senat...">
+                            </div>
+                            <div class="col-auto d-flex align-items-center pt-4">
+                                <button type="button" class="btn btn-sm btn-light-danger text-danger btn-remove-sotk-row" title="Hapus baris">
+                                    <i class="ti ti-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `);
+
+            container.append(rowHtml);
+            rowHtml.find('.sotk-unit-select').select2({
+                theme: 'bootstrap-5',
+                dropdownParent: $('#modal-unit-kerja'),
+                placeholder: 'Pilih unit terkait...',
+                allowClear: true,
+                width: '100%'
+            });
+            renumberSotkGroup(group);
+        }
+
+        $(document).on('click', '.btn-add-sotk-row', function() {
+            const group = $(this).data('group');
+            ensureUnitsLoaded(() => addSotkRow(group));
+        });
+
+        $(document).on('click', '.btn-remove-sotk-row', function() {
+            const row = $(this).closest('.sotk-row-item');
+            const container = row.parent();
+            const group = container.attr('id').replace('repeater-', '');
+            row.find('.sotk-unit-select').select2('destroy');
+            row.remove();
+            renumberSotkGroup(group);
+        });
+
+        function populateRepeater(group, unit) {
+            const container = $(`#repeater-${group}`);
+            container.find('.sotk-unit-select').each(function() {
+                if ($(this).hasClass('select2-hidden-accessible')) {
+                    $(this).select2('destroy');
+                }
+            });
+            container.empty();
+
+            const structured = (unit?.items || []).filter(i => i.kategori === group);
+            if (structured.length > 0) {
+                structured.forEach(item => addSotkRow(group, item));
+                return;
+            }
+
+            // Fallback jika unit lama baru memiliki teks biasa di kolom fungsi/wewenang/tanggung_jawab
+            const legacyText = (unit?.[group] || '').trim();
+            if (legacyText !== '') {
+                legacyText.split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(line => {
+                    addSotkRow(group, { uraian: line, related_unit_ids: [], hubungan_kerja_lainnya: '' });
+                });
+            } else {
+                addSotkRow(group);
+            }
+        }
+
         // 4. Tombol Tambah Unit Kerja
         $('#btn-add').click(function() {
             $('#form-unit-kerja')[0].reset();
@@ -583,6 +759,9 @@
             $('#modal-title').text('Tambah Unit Kerja');
             $('#input_penanggung_jawab').val(null).trigger('change');
             loadUserSelectOptions([]);
+            ensureUnitsLoaded(() => {
+                ['fungsi', 'wewenang', 'tanggung_jawab'].forEach(g => populateRepeater(g, null));
+            });
             $('#modal-unit-kerja').modal('show');
         });
 
@@ -594,11 +773,14 @@
             $('#input_unit_id').val(unit.id);
             $('#input_nama_unit').val(unit.nama_unit || '');
             $('#input_kode_unit').val(unit.kode_unit || '');
-            unitFieldsMeta.forEach(f => {
-                $(`#input_${f.key}`).val(unit[f.key] || '');
+            ['deskripsi', 'azas_peraturan', 'tugas', 'hubungan_kerja'].forEach(key => {
+                $(`#input_${key}`).val(unit[key] || '');
             });
 
             loadUserSelectOptions(pjIds);
+            ensureUnitsLoaded(() => {
+                ['fungsi', 'wewenang', 'tanggung_jawab'].forEach(g => populateRepeater(g, unit));
+            });
             $('#modal-unit-kerja').modal('show');
         }
 
@@ -607,6 +789,59 @@
             const unit = unitCache[$(this).data('id')];
             openEditModal(unit);
         });
+
+        function renderSotkItemsTable(title, unit, group) {
+            const items = (unit.items || []).filter(i => i.kategori === group);
+            let rows = [];
+            if (items.length > 0) {
+                rows = items.map(i => ({
+                    uraian: i.uraian,
+                    hubungan: i.hubungan_kerja_label || '-'
+                }));
+            } else if ((unit[group] || '').trim() !== '') {
+                rows = unit[group].split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(line => ({
+                    uraian: line,
+                    hubungan: unit.hubungan_kerja || '-'
+                }));
+            }
+
+            if (rows.length === 0) {
+                return `
+                    <div class="col-12">
+                        <div class="unit-detail-block">
+                            <div class="fw-bold text-primary fs-3 mb-2">${title}</div>
+                            <div class="text-muted fst-italic fs-2">Belum diisi.</div>
+                        </div>
+                    </div>`;
+            }
+
+            const trs = rows.map((r, idx) => `
+                <tr>
+                    <td class="text-center fw-semibold" style="width: 45px;">${idx + 1}</td>
+                    <td style="white-space: pre-line;">${escapeHtml(r.uraian)}</td>
+                    <td style="width: 28%;"><span class="badge bg-info-subtle text-info text-wrap text-start">${escapeHtml(r.hubungan)}</span></td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="col-12">
+                    <div class="unit-detail-block">
+                        <div class="fw-bold text-primary fs-3 mb-2">${title}</div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered bg-white mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width: 45px;">No</th>
+                                        <th>Uraian</th>
+                                        <th style="width: 28%;">Hubungan Kerja (Unit / Satker)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${trs}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>`;
+        }
 
         // 5b. Tombol Detail Tata Kelola Unit Kerja
         let detailUnitId = null;
@@ -617,6 +852,7 @@
             detailUnitId = unit.id;
             $('#detail-nama-unit').text(unit.nama_unit || '-');
             $('#detail-kode-unit').text(unit.kode_unit ? `Kode: ${unit.kode_unit}` : 'Tanpa Kode');
+            $('#btn-detail-to-print').attr('href', "{{ route('kepegawaian.unit_kerja.cetak_sotk', ':id') }}".replace(':id', unit.id));
 
             const pjList = unit.penanggung_jawab || [];
             if (pjList.length > 0) {
@@ -627,7 +863,14 @@
                 $('#detail-pj-badges').html('<span class="badge bg-warning-subtle text-warning">Belum ada penanggung jawab</span>');
             }
 
-            const detailHtml = unitFieldsMeta.map(f => {
+            const textFields = [
+                { key: 'deskripsi', label: '1. Deskripsi', col: 'col-md-6' },
+                { key: 'azas_peraturan', label: '2. Azas Peraturan (Pertor)', col: 'col-md-6' },
+                { key: 'tugas', label: '3. Tugas', col: 'col-md-6' },
+                { key: 'hubungan_kerja', label: '7. Hubungan Kerja Umum', col: 'col-md-6' },
+            ];
+
+            let detailHtml = textFields.map(f => {
                 const rawVal = (unit[f.key] || '').trim();
                 const body = rawVal
                     ? `<div class="unit-detail-content text-body">${escapeHtml(rawVal)}</div>`
@@ -640,6 +883,10 @@
                         </div>
                     </div>`;
             }).join('');
+
+            detailHtml += renderSotkItemsTable('4. Fungsi & Hubungan Kerja', unit, 'fungsi');
+            detailHtml += renderSotkItemsTable('5. Wewenang & Hubungan Kerja', unit, 'wewenang');
+            detailHtml += renderSotkItemsTable('6. Tanggung Jawab & Hubungan Kerja', unit, 'tanggung_jawab');
 
             $('#detail-unit-fields').html(detailHtml);
             $('#modal-detail-unit').modal('show');

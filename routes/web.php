@@ -332,11 +332,13 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [UnitKerjaController::class, 'index'])->name('index');
             Route::get('/data', [UnitKerjaController::class, 'getData'])->name('data');
             Route::get('/users-list', [UnitKerjaController::class, 'getUsers'])->name('users'); // Untuk list select2 user/pj
+            Route::get('/units-list', [UnitKerjaController::class, 'getUnitsList'])->name('units'); // Untuk relasi hubungan kerja antar unit
             Route::post('/store', [UnitKerjaController::class, 'storeOrUpdate'])->name('store');
             Route::delete('/{id}', [UnitKerjaController::class, 'destroy'])->name('destroy');
             
             // Endpoint untuk menampilkan daftar karyawan berdasarkan unit_kerja_id (Sesuai pembahasan sebelumnya)
             Route::get('/{id}/karyawan', [UnitKerjaController::class, 'getKaryawanByUnit'])->name('karyawan');
+            Route::get('/{id}/cetak-sotk', [UnitKerjaController::class, 'cetakSotk'])->name('cetak_sotk');
         });
         
         Route::prefix('komponen-gaji')->name('komponen_gaji.')->group(function () {

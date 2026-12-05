@@ -46,6 +46,36 @@ class UnitKerja extends Model
         return $this->hasMany(Karyawan::class, 'unit_kerja_id', 'id');
     }
 
+    // Butir terstruktur Fungsi, Wewenang & Tanggung Jawab beserta relasi hubungan kerja
+    public function items()
+    {
+        return $this->hasMany(UnitKerjaItem::class, 'unit_kerja_id')->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function fungsiItems()
+    {
+        return $this->hasMany(UnitKerjaItem::class, 'unit_kerja_id')
+            ->where('kategori', 'fungsi')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    public function wewenangItems()
+    {
+        return $this->hasMany(UnitKerjaItem::class, 'unit_kerja_id')
+            ->where('kategori', 'wewenang')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    public function tanggungJawabItems()
+    {
+        return $this->hasMany(UnitKerjaItem::class, 'unit_kerja_id')
+            ->where('kategori', 'tanggung_jawab')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
     // --- RELASI MODUL PROGRAM KERJA REKTOR ---
 
     // Program Rektor di mana unit ini menjadi koordinator utama
