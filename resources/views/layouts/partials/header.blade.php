@@ -665,10 +665,17 @@
                     <span class="hide-menu">{{ $category }}</span>
                 </li>
                 @foreach($items as $menu)
-                <li class="sidebar-item">
-                    <a class="sidebar-link" href="{{ $menu['url'] }}">
-                        <span><iconify-icon icon="{{ $menu['icon'] }}"></iconify-icon></span>
-                        <span class="hide-menu">{{ $menu['title'] }}</span>
+                @php $menu = (array) $menu; @endphp
+                <li class="sidebar-item {{ ($menu['active'] ?? false) ? 'selected' : '' }}">
+                    <a class="sidebar-link {{ $menu['class'] ?? '' }} {{ ($menu['active'] ?? false) ? 'active' : '' }}" href="{{ $menu['url'] ?? '#' }}">
+                        <span>
+                            @if(str_contains($menu['icon'] ?? '', ':'))
+                                <iconify-icon icon="{{ $menu['icon'] }}"></iconify-icon>
+                            @else
+                                <i class="{{ $menu['icon'] ?? 'ti ti-circle' }}"></i>
+                            @endif
+                        </span>
+                        <span class="hide-menu">{{ $menu['title'] ?? 'Untitled' }}</span>
                     </a>
                 </li>
                 @endforeach

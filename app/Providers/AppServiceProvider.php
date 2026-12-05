@@ -53,7 +53,8 @@ class AppServiceProvider extends ServiceProvider
                     'icon' => 'solar:home-line-duotone',
                     'url' => url('/dashboard'),
                     'category' => 'Home',
-                    'apps_menu' => true
+                    'apps_menu' => true,
+                    'active' => request()->is('/') || request()->is('dashboard*')
                 ],
                  
                 // MENU MODUL PROGRAM KERJA REKTOR 
@@ -248,7 +249,10 @@ class AppServiceProvider extends ServiceProvider
                     'url' => route('apps.activities.index'), // Mengarah ke route name apps.activities.index
                     'category' => 'Presensi & Kegiatan',
                     'apps_menu' => true,
-                    'active' => request()->is('apps/activities*'),
+                    'active' => request()->is('apps/activities*')
+                        || request()->is('apps/sessions*')
+                        || request()->is('apps/activity-reports*')
+                        || request()->is('apps/attendances*'),
                     'permission' => 'activity-list'
                 ], 
             
@@ -270,7 +274,7 @@ class AppServiceProvider extends ServiceProvider
                     'url' => route('admin.users.data'),
                     'category' => 'Administrator',
                     'apps_menu' => true,
-                    'active' => request()->is('admin/users/data'),
+                    'active' => request()->is('admin/users*'),
                     'permission' => 'user-list' // <-- Nama permission Spatie / Gate Anda
                 ],
                 [
@@ -313,7 +317,7 @@ class AppServiceProvider extends ServiceProvider
             ];
         
             // FILTER MENU BERDASARKAN CAN / PERMISSION USER LOGGED IN
-            $menus = array_filter($rawMenus, function ($menu) {
+            $menus = array_values(array_filter($rawMenus, function ($menu) {
                 // Jika menu tidak mendefinisikan key 'permission', tampilkan untuk semua user terautentikasi
                 if (!isset($menu['permission'])) {
                     return true;
@@ -321,7 +325,20 @@ class AppServiceProvider extends ServiceProvider
         
                 // Jika user memiliki permission yang sesuai, loloskan menu ini
                 return auth()->check() && auth()->user()->can($menu['permission']);
-            });
+            }));
+
+            // Fallback pencocokan URL jika belum ada menu yang ditandai aktif
+            $hasActiveMenu = collect($menus)->contains(fn ($m) => !empty($m['active']));
+            if (!$hasActiveMenu) {
+                $currentPath = trim(request()->path(), '/');
+                $menus = array_map(function ($menu) use ($currentPath) {
+                    $menuPath = trim((string) parse_url($menu['url'] ?? '', PHP_URL_PATH), '/');
+                    if ($menuPath !== '' && ($currentPath === $menuPath || str_starts_with($currentPath, $menuPath . '/'))) {
+                        $menu['active'] = true;
+                    }
+                    return $menu;
+                }, $menus);
+            }
         
             // Kirim data menu yang sudah difilter ke view
             $view->with('menus', $menus);
