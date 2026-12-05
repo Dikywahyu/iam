@@ -5,6 +5,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ApiClientController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\TutorialController;
 use App\Http\Controllers\Admin\PassportClientController;
 
 use App\Http\Controllers\Kanban\KanbanController;
@@ -586,6 +587,8 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified', '2fa'])->name('dashboard');
+
+Route::middleware(['auth'])->get('/tutorial', [TutorialController::class, 'index'])->name('tutorial.index');
 
 // Route untuk Tampilan (Halaman Kosong)
 Route::view('/admin/users/data', 'admin.users.index')->name('admin.users.data');

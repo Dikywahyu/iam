@@ -32,7 +32,7 @@ Aplikasi portal terpadu berbasis **Laravel 12** (PHP `^8.2`) yang berfungsi seba
 | **IAM & SSO** | Login, Google OAuth, 2FA, Manajemen User, Role, Permission, OAuth2 API Client, Sinkronisasi Role SIAKAD | `/auth/login`, `/admin/users/data`, `/admin/roles`, `/admin/permissions`, `/admin/api-clients` |
 | **Program Kerja Rektor** | Dashboard Eksekutif, Kanban Progres Unit, Program Kerja & Target Unit, Rencana Aksi, Realisasi & Bukti Akreditasi, Disposisi Pimpinan, Renstra, Pilar/IKU, Master Referensi, AMIA, OBE/CPL | `/rektor/dashboard`, `/rektor/monitoring/kanban-unit`, `/rektor/program-kerja`, `/rektor/amia/audit-mutu`, `/rektor/obe/ketercapaian-cpl` |
 | **Kepegawaian (HRIS)** | Data Karyawan, Unit Kerja & Penanggung Jawab, Jabatan Fungsional, Absensi, Cuti, Perizinan, Penggajian & Portal Slip Gaji | `/kepegawaian/karyawan`, `/kepegawaian/unit-kerja`, `/kepegawaian/absensi`, `/kepegawaian/rekap-gaji`, `/portal-gaji` |
-| **Apps & Utilitas** | Kegiatan & Sesi Presensi QR, Berita Acara Digital, Validasi & Stempel QR PDF, Short Link, Kanban Board Umum | `/apps/activities`, `/apps/activity-reports`, `/document-validations`, `/short-links`, `/kanban` |
+| **Apps & Utilitas** | Kegiatan & Sesi Presensi QR, Berita Acara Digital, Validasi & Stempel QR PDF, Short Link, Kanban Board Umum, Panduan Penggunaan (Tutorial per Role) | `/apps/activities`, `/apps/activity-reports`, `/document-validations`, `/short-links`, `/kanban`, `/tutorial` |
 
 ---
 
@@ -204,6 +204,11 @@ Terdapat 3 tab sesuai alur audit:
 ### E. Navigasi Sidebar (Left Menu)
 - **Pencarian Menu Cepat**: Kotak pencarian pada *left sidebar* (`aside.blade.php`) mendukung pencarian real-time berdasarkan nama menu maupun kategori, dilengkapi shortcut keyboard **`Ctrl + K`** / **`/`** dan **`Esc`** untuk reset.
 - **Tampilan Fokus Halaman Aktif**: Kategori menu yang memuat halaman sedang dibuka otomatis terbuka, disorot, dan digulir agar langsung terlihat; kategori lain diringkas rapi dan dapat dibuka/tutup dengan klik.
+
+### F. Panduan Penggunaan / Menu Tutorial Sesuai Role (`/tutorial`)
+- **Bahasa Sederhana untuk Pengguna Awam**: Menyajikan panduan langkah demi langkah bernomor, tips praktis, serta tombol pintas **"Buka Menu Ini"** (`TutorialController` + `resources/views/tutorial/index.blade.php`) pada kategori menu **Home → Panduan Penggunaan**.
+- **Visibilitas Ketat Berdasarkan Role & Status**: Kartu panduan otomatis disaring sesuai peran (*role*), hak akses (*permission*), status pegawai, dan status **Penanggung Jawab Unit Kerja** pengguna yang sedang login (`Super Admin` melihat seluruh panduan; pegawai melihat panduan cuti/izin/slip gaji; Penanggung Jawab Unit & `Kepegawaian` melihat panduan persetujuan; pimpinan/auditor/kaprodi melihat panduan Program Kerja, AMIA, dan OBE sesuai aksesnya).
+- **Pencarian & Filter Kategori Instan**: Dilengkapi kotak pencarian kata kunci real-time dan tombol filter kategori agar pengguna langsung menemukan panduan yang dibutuhkan.
 
 ---
 

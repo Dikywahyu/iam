@@ -56,6 +56,14 @@ class AppServiceProvider extends ServiceProvider
                     'apps_menu' => true,
                     'active' => request()->is('/') || request()->is('dashboard*')
                 ],
+                [
+                    'title' => 'Panduan Penggunaan',
+                    'icon' => 'solar:book-bookmark-line-duotone',
+                    'url' => route('tutorial.index'),
+                    'category' => 'Home',
+                    'apps_menu' => true,
+                    'active' => request()->is('tutorial*')
+                ],
                  
                 // MENU MODUL PROGRAM KERJA REKTOR 
                 [
