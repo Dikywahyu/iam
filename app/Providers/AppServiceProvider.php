@@ -1,0 +1,336 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\ServiceProvider;
+use Laravel\Passport\Passport;
+use Illuminate\Support\Facades\View;
+
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        //
+        \Carbon\Carbon::setLocale('id');
+        \App\Models\User::observe(\App\Observers\UserObserver::class);
+        
+        if ($this->app->runningInConsole()) {
+            // Daftarkan folder migrasi tambahan (Kanban)
+            $this->loadMigrationsFrom(database_path('migrations/kanban'));
+            $this->loadMigrationsFrom(database_path('migrations/apps'));
+            $this->loadMigrationsFrom(database_path('migrations/Kepegawaian'));
+            $this->loadMigrationsFrom(database_path('migrations/activity'));
+            $this->loadMigrationsFrom(database_path('migrations/Rektor'));
+        }
+        
+        $this->loadViewsFrom(base_path('vendor/laravel/passport/resources/views'), 'passport');
+        
+        // 1. DAFTARKAN MODEL KUSTOM DI SINI (Cukup Satu Kali Saja)
+        \Laravel\Passport\Passport::useClientModel(\App\Models\PassportClient::class);
+
+        // 2. IKAT RESPONSE INTERFACE PASSPORT
+        $this->app->bind(
+            \Laravel\Passport\Contracts\AuthorizationViewResponse::class,
+            \App\Http\Responses\SSOAuthorizeResponse::class
+        );
+
+        View::composer(['layouts.partials.*', 'layouts.parsial.*', 'layouts.partials.aside', 'layouts.partials.header'], function ($view) {
+            $rawMenus = [
+                [
+                    'title' => 'Dashboard',
+                    'icon' => 'solar:home-line-duotone',
+                    'url' => url('/dashboard'),
+                    'category' => 'Home',
+                    'apps_menu' => true
+                ],
+                 
+                // MENU MODUL PROGRAM KERJA REKTOR 
+                [
+                    'title' => 'Dashboard Rektorat',
+                    'icon' => 'solar:pie-chart-2-line-duotone',
+                    'url' => route('rektor.dashboard'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/dashboard*'),
+                    'permission' => 'rektor-dashboard-list'
+                ],
+                [
+                    'title' => 'Kanban Progres Unit',
+                    'icon' => 'solar:kanban-line-duotone',
+                    'url' => route('rektor.view.kanban'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/monitoring/kanban-unit*'),
+                    'permission' => 'rektor-kanban-list'
+                ],
+                [
+                    'title' => 'Program Kerja Rektor',
+                    'icon' => 'solar:target-line-duotone',
+                    'url' => route('rektor.view.programs'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/program-kerja*'),
+                    'permission' => 'rektor-program-list'
+                ],
+                [
+                    'title' => 'Realisasi & Bukti',
+                    'icon' => 'solar:file-check-line-duotone',
+                    'url' => route('rektor.view.realizations'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/monitoring/realisasi*'),
+                    'permission' => 'rektor-realisasi-list'
+                ],
+                [
+                    'title' => 'Disposisi Pimpinan',
+                    'icon' => 'solar:plain-line-duotone',
+                    'url' => route('rektor.view.dispositions'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/monitoring/disposisi*'),
+                    'permission' => 'rektor-disposisi-list'
+                ],
+                [
+                    'title' => 'Pilar Strategis & IKU',
+                    'icon' => 'solar:layers-minimalistic-line-duotone',
+                    'url' => route('rektor.view.pillars'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/master/pilar-iku*'),
+                    'permission' => 'rektor-pilar-list'
+                ],
+                [
+                    'title' => 'Periode Renstra',
+                    'icon' => 'solar:calendar-mark-line-duotone',
+                    'url' => route('rektor.view.renstra'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/master/periode-renstra*'),
+                    'permission' => 'rektor-renstra-list'
+                ],
+                [
+                    'title' => 'Master Referensi',
+                    'icon' => 'solar:tuning-2-line-duotone',
+                    'url' => route('rektor.view.references'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/master/referensi*'),
+                    'permission' => 'rektor-referensi-list'
+                ],
+                [
+                    'title' => 'Audit Mutu (AMIA)',
+                    'icon' => 'solar:shield-check-line-duotone',
+                    'url' => route('rektor.view.amia'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/amia*'),
+                    'permission' => 'rektor-amia-list'
+                ],
+                [
+                    'title' => 'Ketercapaian OBE & CPL',
+                    'icon' => 'solar:diploma-verified-line-duotone',
+                    'url' => route('rektor.view.obe'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/obe*'),
+                    'permission' => 'rektor-obe-list'
+                ],
+                
+                // --- CATEGORY: KEPEGAWAIAN ---
+                [
+                    'title' => 'Portal Slip Gaji',
+                    'icon' => 'solar:file-text-line-duotone',
+                    'url' => route('portal.slip.index'),
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('portal-gaji*'),
+                    'permission' => 'portal-slip-list' // Sesuaikan jika menggunakan permission khusus, atau hapus baris ini jika bebas diakses
+                ],
+                [
+                    'title' => 'Jabatan Fungsional',
+                    'icon' => 'ti ti-award',
+                    'url' => route('kepegawaian.jabatan_fungsional.index'),
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/jabatan-fungsional*'),
+                    'permission' => 'jabatan-fungsional-list' // Sesuaikan dengan permission Anda
+                ],
+                [
+                    'title' => 'Data Karyawan',
+                    'icon' => 'solar:user-id-line-duotone',
+                    'url' => route('kepegawaian.karyawan.index'), 
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/karyawan*'),
+                    'permission' => 'karyawan-list'
+                ],
+                [
+                    'title' => 'Pengajuan Cuti',
+                    'icon' => 'solar:suitcase-lines-line-duotone',
+                    'url' => route('kepegawaian.cuti.index'),
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/cuti*'),
+                    'permission' => 'cuti-list'
+                ],
+                [
+                    'title' => 'Perizinan',
+                    'icon' => 'solar:document-text-line-duotone',
+                    'url' => route('kepegawaian.perizinan.index'),
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/perizinan*'),
+                    'permission' => 'perizinan-list'
+                ],
+                [
+                    'title' => 'Unit Kerja',
+                    'icon' => 'solar:buildings-line-duotone', // atau menggunakan ikon tabler: ti ti-building
+                    'url' => route('kepegawaian.unit_kerja.index'),
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/unit-kerja*'),
+                    'permission' => 'unit-kerja-list'
+                ],
+                [
+                    'title' => 'Komponen Gaji',
+                    'icon' => 'solar:calculator-line-duotone',
+                    'url' => route('kepegawaian.komponen_gaji.index'), 
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/komponen-gaji*'),
+                    'permission' => 'komponen-gaji-list'
+                ],
+                [
+                    'title' => 'Periode Gaji',
+                    'icon' => 'solar:calendar-date-line-duotone',
+                    'url' => route('kepegawaian.periode_gaji.index'), 
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/periode-gaji*'),
+                    'permission' => 'periode-gaji-list'
+                ],
+                [
+                    'title' => 'Input Gaji Periode',
+                    'icon' => 'solar:file-text-line-duotone',
+                    'url' => route('kepegawaian.gaji_karyawan_periode.index'), 
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/gaji-karyawan-periode*'),
+                    'permission' => 'gaji-karyawan-periode-list'
+                ],
+                [
+                    'title' => 'Rekap & Slip Gaji',
+                    'icon' => 'solar:wallet-money-line-duotone',
+                    'url' => route('kepegawaian.rekap_gaji.index'), 
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/rekap-gaji*'),
+                    'permission' => 'rekap-gaji-list'
+                ],
+                
+                
+                // --- CATEGORY: PRESENSI & KEGIATAN ---
+                [
+                    'title' => 'Kegiatan & Sesi',
+                    'icon' => 'solar:calendar-mark-line-duotone',
+                    'url' => route('apps.activities.index'), // Mengarah ke route name apps.activities.index
+                    'category' => 'Presensi & Kegiatan',
+                    'apps_menu' => true,
+                    'active' => request()->is('apps/activities*'),
+                    'permission' => 'activity-list'
+                ], 
+            
+                // --- CATEGORY: MASTER DATA ---
+                [
+                    'title' => 'Tipe Kegiatan',
+                    'icon' => 'solar:widget-3-line-duotone',
+                    'url' => route('apps.activity-types.index'),
+                    'category' => 'Master Data',
+                    'apps_menu' => true,
+                    'active' => request()->is('apps/activity-types*'),
+                    'permission' => 'activity-type-list'
+                ],
+                
+                // --- CATEGORY: ADMINISTRATOR ---
+                [
+                    'title' => 'Manajemen User',
+                    'icon' => 'solar:users-group-two-rounded-line-duotone',
+                    'url' => route('admin.users.data'),
+                    'category' => 'Administrator',
+                    'apps_menu' => true,
+                    'active' => request()->is('admin/users/data'),
+                    'permission' => 'user-list' // <-- Nama permission Spatie / Gate Anda
+                ],
+                [
+                    'title' => 'User Roles',
+                    'icon' => 'solar:user-speak-line-duotone',
+                    'url' => url('/admin/roles'),
+                    'category' => 'Administrator',
+                    'apps_menu' => false,
+                    'active' => request()->is('admin/roles*'),
+                    'permission' => 'role-list' // <-- Hanya user dengan permission ini yang bisa melihat
+                ],
+                [
+                    'title' => 'Permissions',
+                    'icon' => 'solar:shield-keyhole-line-duotone',
+                    'url' => url('/admin/permissions'),
+                    'category' => 'Administrator',
+                    'apps_menu' => false,
+                    'active' => request()->is('admin/permissions*'),
+                    'permission' => 'role-list'
+                ],
+                [
+                    'title' => 'API Client',
+                    'icon' => 'solar:code-square-line-duotone',
+                    'url' => url('/admin/api-clients'),
+                    'category' => 'Administrator',
+                    'apps_menu' => false,
+                    'active' => request()->is('admin/api-clients*'),
+                    'permission' => 'api-list'
+                ],
+                [
+                    'title' => 'Clear Cache',
+                    'icon' => 'solar:refresh-square-line-duotone',
+                    'url' => 'javascript:void(0)', // Di-set kosong agar tidak pindah halaman
+                    'category' => 'Administrator',
+                    'apps_menu' => false,
+                    'active' => false,
+                    'permission' => 'api-list', // Hanya bisa diakses oleh level Admin/Super Admin
+                    'class' => 'btn-trigger-clear-cache' // Kita beri penanda class khusus untuk jQuery
+                ],
+            ];
+        
+            // FILTER MENU BERDASARKAN CAN / PERMISSION USER LOGGED IN
+            $menus = array_filter($rawMenus, function ($menu) {
+                // Jika menu tidak mendefinisikan key 'permission', tampilkan untuk semua user terautentikasi
+                if (!isset($menu['permission'])) {
+                    return true;
+                }
+        
+                // Jika user memiliki permission yang sesuai, loloskan menu ini
+                return auth()->check() && auth()->user()->can($menu['permission']);
+            });
+        
+            // Kirim data menu yang sudah difilter ke view
+            $view->with('menus', $menus);
+        });
+
+
+        config(['google2fa.view' => 'auth.2fa.index']);
+        Passport::tokensExpireIn(now()->addDays(15));
+        Passport::refreshTokensExpireIn(now()->addDays(30));
+        Passport::personalAccessTokensExpireIn(now()->addMonths(6));
+    }
+}
