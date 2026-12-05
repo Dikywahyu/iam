@@ -172,11 +172,23 @@ Terdapat 3 tab sesuai alur audit:
   - `POST /api/update-claimed-role` (via Passport token) atau `POST /api/v1/sync-role-siakad` (antar-server).
 - **Keamanan Akun**: Pengguna dapat mengaktifkan Google Authenticator **2FA** melalui `/auth/2fa/setup` atau login dengan **Google Socialite** (`/auth/google`).
 
-### B. Kepegawaian (HRIS) & Penggajian
-- **Unit Kerja (`/kepegawaian/unit-kerja`)**: Master struktur unit beserta relasi penanggung jawab dan daftar karyawan per unit.
-- **Data Karyawan (`/kepegawaian/karyawan`)**: CRUD pegawai, sinkronisasi API kepegawaian, ekspor Excel, serta detail pendidikan & keluarga.
-- **Absensi, Cuti & Perizinan**: Monitoring absensi (`/kepegawaian/absensi`), pengajuan & approval cuti (`/kepegawaian/cuti`), dan perizinan (`/kepegawaian/perizinan`).
-- **Penggajian & Portal Slip**: Atur komponen gaji (`/kepegawaian/komponen-gaji`), periode gaji (`/kepegawaian/periode-gaji`), input/import gaji periode (`/kepegawaian/gaji-karyawan-periode`), generate rekap & cetak slip (`/kepegawaian/rekap-gaji`), serta klaim/lihat slip oleh pegawai di `/portal-gaji`.
+### B. Kepegawaian (HRIS), SOTK Unit Kerja, Cuti/Izin & Penggajian
+- **Unit Kerja & Cetak SOTK (`/kepegawaian/unit-kerja`)**:
+  - Master struktur unit kerja dilengkapi relasi Penanggung Jawab, daftar anggota unit, serta **7 aspek Tata Kelola / OTK**: *Deskripsi*, *Azas Peraturan (Pertor)*, *Tugas*, *Fungsi*, *Wewenang*, *Tanggung Jawab*, dan *Hubungan Kerja*.
+  - Setiap butir **Fungsi**, **Wewenang**, dan **Tanggung Jawab** (`unit_kerja_items`) dapat dihubungkan langsung ke satu atau beberapa unit/satuan kerja internal (`unit_kerja_item_relasi`) maupun pihak eksternal (*YLPT-UI*, *Senat*, *LLDIKTI*, *Semua Satker*).
+  - Dilengkapi fitur **Cetak SOTK** (`/kepegawaian/unit-kerja/{id}/cetak-sotk`) berformat A4 siap cetak/PDF yang memuat dokumen SOTK lengkap serta **Tabel 1.1 Perjanjian Kinerja** dan **Tabel 1.2 Penetapan Kinerja** (terhubung ke target kinerja unit pada modul Program Kerja Rektor).
+- **Data Karyawan & Evaluasi (`/kepegawaian/karyawan`)**:
+  - CRUD pegawai, sinkronisasi API kepegawaian, ekspor Excel, rekap jam kerja & kehadiran, serta manajemen relasi (*Pendidikan*, *Keluarga*, *Jabatan Fungsional*).
+  - Menampilkan ringkasan **Cuti & Izin** tiap karyawan pada tabel utama (*jumlah kali/hari cuti*, *sisa kuota cuti tahunan*, *cuti tambahan*, dan *jumlah izin*) serta tab **Riwayat Cuti & Izin** pada modal *Detail & Manajemen Relasi*.
+  - Dilengkapi **2 Grafik Evaluasi Cuti & Izin** (mengikuti filter aktif): *Tren Bulanan Pengambilan Cuti & Izin* (Jan–Des) dan *Komposisi Jenis Cuti & Izin*.
+- **Cuti & Perizinan (`/kepegawaian/cuti` & `/kepegawaian/perizinan`)**:
+  - **Otorisasi Persetujuan Ketat**: Tab *Persetujuan Unit* hanya dapat diakses dan diproses (ACC/Tolak) oleh **Penanggung Jawab Unit Kerja** (khusus anggota unitnya) dan user ber-role **`Kepegawaian`** (seluruh unit kerja sebagai eskalasi bila PJ berhalangan).
+  - **Notifikasi Ganda & Notice Dashboard**: Setiap pengajuan, pembaruan, pembatalan, maupun hasil ACC/Tolak mengirimkan notifikasi ke **Penanggung Jawab Unit** dan **`Kepegawaian`** di kolom notifikasi (`?tab=approval`). Dashboard menampilkan **Notice Persetujuan Pending** bagi PJ/Kepegawaian serta **Ringkasan Kuota Cuti & Riwayat Izin** pribadi pegawai.
+  - **Aturan Role & Kuota Cuti** (konfigurasi terpusat di `config/kepegawaian.php` & `App\Services\Kepegawaian\CutiIzinService`):
+    - Hanya role pegawai yang terdaftar di `cuti.allowed_roles` yang dapat mengajukan cuti.
+    - **Cuti Tahunan**: kuota **12 hari/tahun** dengan batas maksimal **2 hari/bulan**.
+    - **Cuti Tambahan di Luar Kuota Tahunan**: *Cuti Hamil / Melahirkan* (maks. 90 hari), *Cuti Menemani Istri Hamil / Melahirkan* (maks. 3 hari), *Cuti Menikah* (maks. 3 hari), *Cuti Menikahkan / Khitanan / Baptis Anak* (maks. 2 hari), *Cuti Keluarga Meninggal Dunia* (maks. 3 hari), *Cuti Sakit*, *Cuti Ibadah*, dan *Cuti Alasan Penting*.
+- **Absensi & Penggajian**: Monitoring absensi (`/kepegawaian/absensi`), komponen gaji (`/kepegawaian/komponen-gaji`), periode gaji (`/kepegawaian/periode-gaji`), input/import gaji periode (`/kepegawaian/gaji-karyawan-periode`), generate rekap & cetak slip (`/kepegawaian/rekap-gaji`), serta klaim/lihat slip oleh pegawai di `/portal-gaji`.
 
 ### C. Kegiatan, Presensi QR & Berita Acara Digital
 - **Kegiatan & Sesi (`/apps/activities`)**: Buat agenda kegiatan dan sesi pertemuan. Setiap sesi menghasilkan layar QR Code (`/apps/sessions/{session}/qr-display`).
@@ -187,6 +199,10 @@ Terdapat 3 tab sesuai alur audit:
 - **Validasi Dokumen PDF (`/document-validations`)**: Unggah PDF, posisikan stempel QR secara interaktif (*drag-and-drop*), dan bagikan link verifikasi publik (`/verify/{short_code}`).
 - **Short Link & QR Generator (`/short-links`)**: Buat tautan pendek `domain.ac.id/s/{kode}` beserta QR Code instan.
 - **Kanban Kolaboratif (`/kanban`)**: Board tugas bebas dengan fitur *share board* dan manajemen anggota tim.
+
+### E. Navigasi Sidebar (Left Menu)
+- **Pencarian Menu Cepat**: Kotak pencarian pada *left sidebar* (`aside.blade.php`) mendukung pencarian real-time berdasarkan nama menu maupun kategori, dilengkapi shortcut keyboard **`Ctrl + K`** / **`/`** dan **`Esc`** untuk reset.
+- **Tampilan Fokus Halaman Aktif**: Kategori menu yang memuat halaman sedang dibuka otomatis terbuka, disorot, dan digulir agar langsung terlihat; kategori lain diringkas rapi dan dapat dibuka/tutup dengan klik.
 
 ---
 
@@ -244,4 +260,4 @@ git push -u origin main
    git reset origin/main
    git branch --set-upstream-to=origin/main main
    ```
-3. Untuk update otomatis saat `git push`, tambahkan workflow `.github/workflows/deploy.yml` menggunakan SSH Action (`appleboy/ssh-action`) yang menjalankan `git pull origin main`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, dan `php artisan optimize:clear`.
+3. Untuk update otomatis saat `git push`, tambahkan workflow `.github/workflows/deploy.yml` menggunakan SSH Action (`appleboy/ssh-action`) yang menjalankan `git pull origin main`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, dan `php artisan optimize:clear` *(gunakan `optimize:clear` alih-alih `view:cache` apabila direktori `vendor/laravel/passport/resources/views` tidak ada di vendor)*.

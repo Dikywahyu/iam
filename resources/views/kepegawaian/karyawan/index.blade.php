@@ -216,6 +216,36 @@
             </div>
         </div>
     </div>
+
+    <!-- Baris Grafik 3: Evaluasi Pengambilan Cuti & Izin -->
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="card-title fw-semibold mb-0">Evaluasi Tren Pengambilan Cuti &amp; Izin (<span id="eval-year-label">{{ date('Y') }}</span>)</h5>
+                            <small class="text-muted">Perbandingan jumlah pengajuan cuti, hari cuti, dan pengajuan izin per bulan</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-primary-subtle text-primary fw-semibold" id="eval-badge-cuti">Cuti: 0x (0 hr)</span>
+                            <span class="badge bg-info-subtle text-info fw-semibold" id="eval-badge-izin">Izin: 0x</span>
+                        </div>
+                    </div>
+                    <div id="chart-cuti-izin-bulanan"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h5 class="card-title fw-semibold mb-1">Komposisi Jenis Cuti &amp; Izin</h5>
+                    <small class="text-muted d-block mb-3">Distribusi kategori cuti &amp; izin berdasarkan filter karyawan aktif</small>
+                    <div id="chart-cuti-izin-jenis"></div>
+                </div>
+            </div>
+        </div>
+    </div>
     
     <!-- WIDGET ULANG TAHUN MINGGU INI -->
     <div class="row mb-4">
@@ -430,6 +460,7 @@
                             <th>Unit Kerja</th>
                             <th>Masa Kerja</th>
                             <th style="width: 175px;">Kehadiran & Jam Kerja</th> <!-- KOLOM BARU -->
+                            <th style="width: 185px;">Cuti &amp; Izin ({{ date('Y') }})</th>
                             <th style="width: 140px;">Tipe & Homebase</th>
                             <th>Telepon</th>
                             <th style="width: 130px;">Status</th>
@@ -648,6 +679,11 @@
                             <span>Jabatan Fungsional</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#tab-cuti-izin" role="tab">
+                            <span>Riwayat Cuti &amp; Izin</span>
+                        </a>
+                    </li>
                 </ul>
 
                 <!-- Tab Content -->
@@ -728,6 +764,70 @@
                             </table>
                         </div>
                     </div>
+
+                    <!-- TAB RIWAYAT CUTI & IZIN -->
+                    <div class="tab-pane fade" id="tab-cuti-izin" role="tabpanel">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3 col-6">
+                                <div class="p-3 rounded border bg-primary-subtle">
+                                    <div class="fs-2 text-primary fw-semibold">Cuti Diambil ({{ date('Y') }})</div>
+                                    <div class="fs-5 fw-bold text-primary" id="rel-cuti-taken">0x (0 hr)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="p-3 rounded border bg-success-subtle">
+                                    <div class="fs-2 text-success fw-semibold">Sisa Kuota Tahunan</div>
+                                    <div class="fs-5 fw-bold text-success" id="rel-cuti-sisa">12 / 12 hr</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="p-3 rounded border bg-warning-subtle">
+                                    <div class="fs-2 text-warning fw-semibold">Cuti Tambahan</div>
+                                    <div class="fs-5 fw-bold text-warning" id="rel-cuti-tambahan">0x (0 hr)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="p-3 rounded border bg-info-subtle">
+                                    <div class="fs-2 text-info fw-semibold">Izin Diambil ({{ date('Y') }})</div>
+                                    <div class="fs-5 fw-bold text-info" id="rel-izin-taken">0x</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-dark mb-2">Riwayat Pengajuan Cuti</h6>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered table-sm w-100" id="table-cuti-relasi-list">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID Cuti</th>
+                                        <th>Jenis Cuti</th>
+                                        <th>Tanggal</th>
+                                        <th class="text-center">Durasi</th>
+                                        <th class="text-center">Status</th>
+                                        <th>Diproses Oleh</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <h6 class="fw-bold text-dark mb-2">Riwayat Pengajuan Izin</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm w-100" id="table-izin-relasi-list">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID Izin</th>
+                                        <th>Jenis Izin</th>
+                                        <th>Tanggal &amp; Jam</th>
+                                        <th>Alasan</th>
+                                        <th class="text-center">Status</th>
+                                        <th>Diproses Oleh</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -770,7 +870,7 @@
             });
         }
 
-        let chartGender, chartNikah, chartAnak, chartPendidikan, chartJabfung;
+        let chartGender, chartNikah, chartAnak, chartPendidikan, chartJabfung, chartCutiIzinBulanan, chartCutiIzinJenis;
 
         // Fungsi Helper Mengambil Semua Parameter Filter Aktif
         function getFilterParams() {
@@ -965,6 +1065,43 @@
                         noData: { text: 'Tidak ada data' }
                     });
                     chartJabfung.render();
+
+                    // 6. Grafik Evaluasi Tren Bulanan Cuti & Izin
+                    if (res.cuti_izin_evaluasi) {
+                        const ev = res.cuti_izin_evaluasi;
+                        $('#eval-year-label').text(ev.tahun || new Date().getFullYear());
+                        $('#eval-badge-cuti').text(`Cuti: ${ev.total_cuti_kali || 0}x (${ev.total_cuti_hari || 0} hr)`);
+                        $('#eval-badge-izin').text(`Izin: ${ev.total_izin_kali || 0}x`);
+
+                        if (chartCutiIzinBulanan) chartCutiIzinBulanan.destroy();
+                        chartCutiIzinBulanan = new ApexCharts(document.querySelector("#chart-cuti-izin-bulanan"), {
+                            series: [
+                                { name: 'Pengajuan Cuti (Kali)', data: ev.cuti_bulanan_kali || [] },
+                                { name: 'Hari Cuti', data: ev.cuti_bulanan_hari || [] },
+                                { name: 'Pengajuan Izin (Kali)', data: ev.izin_bulanan_kali || [] }
+                            ],
+                            chart: { type: 'bar', height: 310, toolbar: { show: false } },
+                            plotOptions: { bar: { borderRadius: 4, columnWidth: '55%' } },
+                            dataLabels: { enabled: false },
+                            xaxis: { categories: ev.bulan_labels || [] },
+                            colors: ['#5d87ff', '#ffae1f', '#49beff'],
+                            legend: { position: 'top' },
+                            noData: { text: 'Belum ada data cuti & izin' }
+                        });
+                        chartCutiIzinBulanan.render();
+
+                        if (chartCutiIzinJenis) chartCutiIzinJenis.destroy();
+                        chartCutiIzinJenis = new ApexCharts(document.querySelector("#chart-cuti-izin-jenis"), {
+                            series: [{ name: 'Jumlah Pengajuan', data: ev.jenis_data || [] }],
+                            chart: { type: 'bar', height: 310, toolbar: { show: false } },
+                            plotOptions: { bar: { borderRadius: 4, horizontal: true, barHeight: '55%' } },
+                            xaxis: { categories: ev.jenis_labels || [] },
+                            colors: ['#fa896b'],
+                            dataLabels: { enabled: true },
+                            noData: { text: 'Belum ada data pengajuan' }
+                        });
+                        chartCutiIzinJenis.render();
+                    }
                 }
             });
         }
@@ -1208,7 +1345,29 @@
                         </div>`;
                     }
                 },
-                // 9. Tipe & Homebase
+                // 9. Rekap Cuti & Izin (Tahun Berjalan)
+                {
+                    data: 'rekap_cuti_izin',
+                    render: function(val) {
+                        if (!val) return '<span class="text-muted">-</span>';
+                        const sisaColor = val.sisa_kuota_cuti <= 2 ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success';
+                        const tambahanBadge = val.cuti_tambahan_kali > 0
+                            ? `<span class="badge bg-warning-subtle text-warning fs-1">Tambahan: ${val.cuti_tambahan_kali}x (${val.cuti_tambahan_hari} hr)</span>`
+                            : '';
+                        return `
+                            <div class="d-flex flex-column gap-1">
+                                <div class="fs-2">
+                                    <span class="badge bg-primary-subtle text-primary fw-semibold">Cuti: ${val.total_cuti_kali}x (${val.total_cuti_hari} hr)</span>
+                                    <span class="badge ${sisaColor} fw-semibold">Sisa: ${val.sisa_kuota_cuti}/${val.kuota_tahunan} hr</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <span class="badge bg-info-subtle text-info fw-semibold fs-1">Izin: ${val.total_izin_kali}x</span>
+                                    ${tambahanBadge}
+                                </div>
+                            </div>`;
+                    }
+                },
+                // 10. Tipe & Homebase
                 {
                     data: null,
                     render: function(data) {
@@ -1719,6 +1878,8 @@
             $('#table-pendidikan-list tbody').html('<tr><td colspan="5" class="text-center text-muted">Memuat data pendidikan...</td></tr>');
             $('#table-keluarga-list tbody').html('<tr><td colspan="5" class="text-center text-muted">Memuat data keluarga...</td></tr>');
             $('#table-jabfung-list tbody').html('<tr><td colspan="7" class="text-center text-muted">Memuat data jabatan fungsional...</td></tr>');
+            $('#table-cuti-relasi-list tbody').html('<tr><td colspan="6" class="text-center text-muted">Memuat riwayat cuti...</td></tr>');
+            $('#table-izin-relasi-list tbody').html('<tr><td colspan="6" class="text-center text-muted">Memuat riwayat izin...</td></tr>');
 
             $.ajax({
                 url: url,
@@ -1805,6 +1966,62 @@
                         htmlJabfung = '<tr><td colspan="7" class="text-center text-muted fst-italic">Belum ada riwayat jabatan fungsional tercatat.</td></tr>';
                     }
                     $('#table-jabfung-list tbody').html(htmlJabfung);
+
+                    // Ringkasan & Riwayat Cuti & Izin
+                    const sum = res.cuti_izin_summary;
+                    if (sum) {
+                        $('#rel-cuti-taken').text(`${sum.total_cuti_kali}x (${sum.total_cuti_hari} hr)`);
+                        $('#rel-cuti-sisa').text(`${sum.sisa_kuota_cuti} / ${sum.kuota_tahunan} hr`);
+                        $('#rel-cuti-tambahan').text(`${sum.cuti_tambahan_kali}x (${sum.cuti_tambahan_hari} hr)`);
+                        $('#rel-izin-taken').text(`${sum.total_izin_kali}x (${sum.izin_disetujui_kali} ACC)`);
+                    } else {
+                        $('#rel-cuti-taken').text('0x (0 hr)');
+                        $('#rel-cuti-sisa').text('12 / 12 hr');
+                        $('#rel-cuti-tambahan').text('0x (0 hr)');
+                        $('#rel-izin-taken').text('0x');
+                    }
+
+                    const statusBadgeFn = (st) => {
+                        if (st === 'Pending') return '<span class="badge bg-warning-subtle text-warning">Pending</span>';
+                        if (st === 'Disetujui') return '<span class="badge bg-success-subtle text-success">Disetujui</span>';
+                        return '<span class="badge bg-danger-subtle text-danger">Ditolak</span>';
+                    };
+
+                    let htmlCutiRel = '';
+                    if (res.cutis && res.cutis.length > 0) {
+                        res.cutis.forEach(c => {
+                            htmlCutiRel += `
+                            <tr>
+                                <td><code>${c.cuti_id}</code></td>
+                                <td>${c.jenis_cuti}</td>
+                                <td>${c.tanggal_format}</td>
+                                <td class="text-center">${c.jumlah_hari} Hari</td>
+                                <td class="text-center">${statusBadgeFn(c.status)}</td>
+                                <td>${c.approved_by || '-'}</td>
+                            </tr>`;
+                        });
+                    } else {
+                        htmlCutiRel = '<tr><td colspan="6" class="text-center text-muted fst-italic">Belum ada riwayat pengajuan cuti.</td></tr>';
+                    }
+                    $('#table-cuti-relasi-list tbody').html(htmlCutiRel);
+
+                    let htmlIzinRel = '';
+                    if (res.perizinans && res.perizinans.length > 0) {
+                        res.perizinans.forEach(iz => {
+                            htmlIzinRel += `
+                            <tr>
+                                <td><code>${iz.perizinan_id}</code></td>
+                                <td>${iz.jenis_izin}</td>
+                                <td>${iz.tanggal_format} <small class="text-muted">(${iz.jam_format})</small></td>
+                                <td>${iz.alasan || '-'}</td>
+                                <td class="text-center">${statusBadgeFn(iz.status)}</td>
+                                <td>${iz.approved_by || '-'}</td>
+                            </tr>`;
+                        });
+                    } else {
+                        htmlIzinRel = '<tr><td colspan="6" class="text-center text-muted fst-italic">Belum ada riwayat pengajuan izin.</td></tr>';
+                    }
+                    $('#table-izin-relasi-list tbody').html(htmlIzinRel);
                 },
                 error: function() {
                     Swal.fire({

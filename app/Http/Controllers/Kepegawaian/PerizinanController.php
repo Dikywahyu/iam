@@ -8,27 +8,53 @@ use App\Models\Kepegawaian\Perizinan;
 use App\Models\Kepegawaian\Karyawan;
 use App\Models\User;
 use App\Notifications\PengajuanIzinNotification;
+use App\Services\Kepegawaian\CutiIzinService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class PerizinanController extends Controller
 {
+    private function notifyApprovers(Karyawan $karyawan, string $title, string $message, string $type = 'info', ?int $excludeUserId = null): void
+    {
+        $unitPjs = $karyawan->unitKerja?->penanggungJawab ?? collect();
+        $kepegawaianUsers = User::whereHas('roles', fn ($q) => $q->whereRaw('LOWER(name) = ?', ['kepegawaian']))->get();
+
+        $recipients = $unitPjs->merge($kepegawaianUsers)->unique('id');
+        if ($excludeUserId !== null) {
+            $recipients = $recipients->where('id', '!=', $excludeUserId);
+        }
+
+        foreach ($recipients as $recipient) {
+            if ($recipient && isset($recipient->id)) {
+                $recipient->notify(new PengajuanIzinNotification([
+                    'title'   => $title,
+                    'message' => $message,
+                    'url'     => route('kepegawaian.perizinan.index', ['tab' => 'approval']),
+                    'type'    => $type,
+                ]));
+            }
+        }
+    }
+
     // Menampilkan halaman utama Perizinan
     public function index()
     {
         $user = Auth::user();
-    
-        // 1. Cek apakah user adalah admin sistem atau kepegawaian
-        $isSystemAdmin = $user->hasRole(['Super Admin', 'Kepegawaian']) || $user->level === 'admin';
-    
-        // 2. Cek apakah user yang login terdaftar sebagai penanggung jawab unit kerja
-        $isUnitPenanggungJawab = DB::table('unit_kerja_penanggung_jawab')
-            ->where('user_id', $user->id)
-            ->exists();
-    
-        $isAdmin = $isSystemAdmin || $isUnitPenanggungJawab;
-    
-        return view('kepegawaian.perizinan.index', compact('isAdmin'));
+        $isKepegawaian = CutiIzinService::hasKepegawaianRole($user);
+        $managedUnitIds = CutiIzinService::getManagedUnitIds($user);
+        $isUnitPenanggungJawab = !empty($managedUnitIds);
+        $isAdmin = $isKepegawaian || $isUnitPenanggungJawab;
+
+        $kepegawaianContacts = User::whereHas('roles', fn ($q) => $q->whereRaw('LOWER(name) = ?', ['kepegawaian']))
+            ->select('id', 'name', 'email', 'phone')
+            ->orderBy('name')
+            ->get();
+
+        return view('kepegawaian.perizinan.index', compact(
+            'isAdmin',
+            'isKepegawaian',
+            'isUnitPenanggungJawab',
+            'kepegawaianContacts'
+        ));
     }
 
     // Endpoint AJAX untuk mengambil data perizinan
@@ -36,15 +62,24 @@ class PerizinanController extends Controller
     {
         $user = Auth::user();
         $karyawan = Karyawan::where('user_id_login', $user->id)->first();
-        $isSystemAdmin = $user->hasRole(['super-admin', 'kepegawaian']) || $user->level === 'admin';
-        $isUnitPenanggungJawab = DB::table('unit_kerja_penanggung_jawab')->where('user_id', $user->id)->exists();
-        $isAdmin = $isSystemAdmin || $isUnitPenanggungJawab;
-        
-        $query = Perizinan::with('karyawan');
+        $isKepegawaian = CutiIzinService::hasKepegawaianRole($user);
+        $managedUnitIds = CutiIzinService::getManagedUnitIds($user);
+        $canApprove = $isKepegawaian || !empty($managedUnitIds);
 
-        // Filter tampilan data berdasarkan tab
-        if ($request->view_type === 'mine' || !$isAdmin) {
-            $query->where('user_id', $karyawan->user_id ?? '');
+        $query = Perizinan::with(['karyawan.unitKerja']);
+
+        if ($request->view_type === 'approval') {
+            if (!$canApprove) {
+                return response()->json(['data' => []]);
+            }
+
+            if (!$isKepegawaian) {
+                $query->whereHas('karyawan', fn ($q) => $q->whereIn('unit_kerja_id', $managedUnitIds));
+            }
+        } elseif ($request->view_type === 'mine' || !$canApprove) {
+            $query->where('user_id', $karyawan->user_id ?? '__NO_KARYAWAN__');
+        } elseif (!$isKepegawaian) {
+            $query->whereHas('karyawan', fn ($q) => $q->whereIn('unit_kerja_id', $managedUnitIds));
         }
 
         // Filter rentang tanggal izin
@@ -54,16 +89,17 @@ class PerizinanController extends Controller
 
         $perizinans = $query->latest()->get();
 
-        $perizinans->map(function($item) {
+        $perizinans->map(function ($item) {
             $item->tanggal_format = date('d-m-Y', strtotime($item->tanggal_izin));
             $item->jam_format = ($item->jam_mulai && $item->jam_selesai) ? "{$item->jam_mulai} - {$item->jam_selesai}" : '-';
-            $item->nama_karyawan = $item->karyawan ? $item->karyawan->first_name . ' ' . ($item->karyawan->last_name ?? '') : '-';
+            $item->nama_karyawan = $item->karyawan ? trim($item->karyawan->first_name . ' ' . ($item->karyawan->last_name ?? '')) : '-';
+            $item->nama_unit = $item->karyawan?->unitKerja?->nama_unit ?? ($item->karyawan?->unit_kerja ?? '-');
             return $item;
         });
 
         return response()->json(['data' => $perizinans]);
     }
-    
+
     // 1. STORE (Pengajuan Baru)
     public function store(Request $request)
     {
@@ -79,17 +115,11 @@ class PerizinanController extends Controller
         $karyawan = Karyawan::with('unitKerja.penanggungJawab')
             ->where('user_id_login', Auth::id())
             ->first();
-        
-        // Jika ternyata ID login disimpan di kolom user_id atau id_user, Anda bisa gunakan fallback:
-        // ->where(function ($q) {
-        //     $q->where('user_id_login', Auth::id())
-        //       ->orWhere('id_user', Auth::id());
-        // })
-        
+
         if (!$karyawan) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Data profil karyawan tidak ditemukan untuk akun login Anda. Hubungi admin kepegawaian.'.Auth::id()
+                'message' => 'Data profil karyawan tidak ditemukan untuk akun login Anda. Hubungi admin kepegawaian.'
             ], 404);
         }
 
@@ -98,8 +128,8 @@ class PerizinanController extends Controller
             $pathLampiran = $request->file('bukti_lampiran')->store('lampiran_izin', 'public');
         }
 
-        $perizinan = Perizinan::create([
-            'perizinan_id'   => 'IZ-' . date('Ymd') . rand(100, 999), 
+        Perizinan::create([
+            'perizinan_id'   => 'IZ-' . date('Ymd') . rand(100, 999),
             'user_id'        => $karyawan->user_id,
             'jenis_izin'     => $request->jenis_izin,
             'tanggal_izin'   => $request->tanggal_izin,
@@ -110,20 +140,16 @@ class PerizinanController extends Controller
             'status'         => 'Pending'
         ]);
 
-        // ================= NOTIFIKASI KE PENANGGUNG JAWAB =================
-        $daftarPenanggungJawab = $karyawan->unitKerja->penanggungJawab ?? collect();
+        $namaPengaju = trim($karyawan->first_name . ' ' . ($karyawan->last_name ?? ''));
+        $namaUnit = $karyawan->unitKerja?->nama_unit ?? ($karyawan->unit_kerja ?? 'Unit Kerja');
 
-        foreach ($daftarPenanggungJawab as $userPJ) {
-            if ($userPJ && isset($userPJ->id)) {
-                $userPJ->notify(new PengajuanIzinNotification([
-                    'title'   => 'Pengajuan Izin Baru',
-                    'message' => "{$karyawan->first_name} mengajukan {$request->jenis_izin} pada tanggal {$request->tanggal_izin}.",
-                    'url'     => route('kepegawaian.perizinan.index'),
-                    'type'    => 'info'
-                ]));
-            }
-        }
-        // ==================================================================
+        // Kirim notifikasi ke Penanggung Jawab Unit Kerja DAN User ber-role Kepegawaian
+        $this->notifyApprovers(
+            $karyawan,
+            'Pengajuan Izin Baru',
+            "{$namaPengaju} ({$namaUnit}) mengajukan {$request->jenis_izin} pada tanggal {$request->tanggal_izin}.",
+            'info'
+        );
 
         return response()->json(['status' => 'success', 'message' => 'Pengajuan izin berhasil dikirim!']);
     }
@@ -143,11 +169,11 @@ class PerizinanController extends Controller
         $karyawan = Karyawan::with('unitKerja.penanggungJawab')
             ->where('user_id_login', Auth::id())
             ->firstOrFail();
-        
+
         $perizinan = Perizinan::where('id', $id)
-                    ->where('user_id', $karyawan->user_id)
-                    ->where('status', 'Pending')
-                    ->firstOrFail();
+            ->where('user_id', $karyawan->user_id)
+            ->where('status', 'Pending')
+            ->firstOrFail();
 
         $dataUpdate = [
             'jenis_izin'   => $request->jenis_izin,
@@ -163,18 +189,16 @@ class PerizinanController extends Controller
 
         $perizinan->update($dataUpdate);
 
-        // Kirim Notifikasi Perubahan ke Penanggung Jawab
-        $daftarPenanggungJawab = $karyawan->unitKerja->penanggungJawab ?? collect();
-        foreach ($daftarPenanggungJawab as $userPJ) {
-            if ($userPJ && isset($userPJ->id)) {
-                $userPJ->notify(new PengajuanIzinNotification([
-                    'title'   => 'Perubahan Pengajuan Izin',
-                    'message' => "{$karyawan->first_name} memperbarui detail pengajuan izinnya.",
-                    'url'     => route('kepegawaian.perizinan.index'),
-                    'type'    => 'warning'
-                ]));
-            }
-        }
+        $namaPengaju = trim($karyawan->first_name . ' ' . ($karyawan->last_name ?? ''));
+        $namaUnit = $karyawan->unitKerja?->nama_unit ?? ($karyawan->unit_kerja ?? 'Unit Kerja');
+
+        // Kirim notifikasi perubahan ke Penanggung Jawab Unit Kerja DAN Kepegawaian
+        $this->notifyApprovers(
+            $karyawan,
+            'Perubahan Pengajuan Izin',
+            "{$namaPengaju} ({$namaUnit}) memperbarui detail pengajuan izinnya.",
+            'warning'
+        );
 
         return response()->json(['status' => 'success', 'message' => 'Pengajuan izin berhasil diperbarui!']);
     }
@@ -185,48 +209,51 @@ class PerizinanController extends Controller
         $karyawan = Karyawan::with('unitKerja.penanggungJawab')
             ->where('user_id_login', Auth::id())
             ->firstOrFail();
-            
+
         $perizinan = Perizinan::where('id', $id)
-                    ->where('user_id', $karyawan->user_id)
-                    ->where('status', 'Pending')
-                    ->firstOrFail();
-        
+            ->where('user_id', $karyawan->user_id)
+            ->where('status', 'Pending')
+            ->firstOrFail();
+
         $perizinan->delete();
 
-        // Kirim Notifikasi Pembatalan ke Penanggung Jawab
-        $daftarPenanggungJawab = $karyawan->unitKerja->penanggungJawab ?? collect();
-        foreach ($daftarPenanggungJawab as $userPJ) {
-            if ($userPJ && isset($userPJ->id)) {
-                $userPJ->notify(new PengajuanIzinNotification([
-                    'title'   => 'Pembatalan Pengajuan Izin',
-                    'message' => "{$karyawan->first_name} telah membatalkan pengajuan izinnya.",
-                    'url'     => route('kepegawaian.perizinan.index'),
-                    'type'    => 'danger'
-                ]));
-            }
-        }
+        $namaPengaju = trim($karyawan->first_name . ' ' . ($karyawan->last_name ?? ''));
+        $namaUnit = $karyawan->unitKerja?->nama_unit ?? ($karyawan->unit_kerja ?? 'Unit Kerja');
+
+        // Kirim notifikasi pembatalan ke Penanggung Jawab Unit Kerja DAN Kepegawaian
+        $this->notifyApprovers(
+            $karyawan,
+            'Pembatalan Pengajuan Izin',
+            "{$namaPengaju} ({$namaUnit}) telah membatalkan pengajuan izinnya.",
+            'danger'
+        );
 
         return response()->json(['status' => 'success', 'message' => 'Pengajuan izin dibatalkan!']);
     }
 
-    // 4. UPDATE STATUS / ACC (Ke User Pengaju)
+    // 4. UPDATE STATUS / ACC (Penanggung Jawab Unit Kerja atau Role Kepegawaian)
     public function updateStatus(Request $request, $id)
     {
         $request->validate(['status' => 'required|in:Disetujui,Ditolak']);
-        
-        $user = Auth::user();
-        $isSystemAdmin = $user->hasRole(['super-admin', 'kepegawaian']) || $user->level === 'admin';
-        $isUnitPenanggungJawab = DB::table('unit_kerja_penanggung_jawab')->where('user_id', $user->id)->exists();
 
-        if (!$isSystemAdmin && !$isUnitPenanggungJawab) {
-            return response()->json(['message' => 'Anda tidak memiliki akses.'], 403);
+        $user = Auth::user();
+        $perizinan = Perizinan::with('karyawan.unitKerja.penanggungJawab')->findOrFail($id);
+
+        $isKepegawaian = CutiIzinService::hasKepegawaianRole($user);
+        $managedUnitIds = CutiIzinService::getManagedUnitIds($user);
+        $targetUnitId = $perizinan->karyawan?->unit_kerja_id ? (int) $perizinan->karyawan->unit_kerja_id : null;
+        $isPjOfUnit = $targetUnitId !== null && in_array($targetUnitId, $managedUnitIds, true);
+
+        if (!$isKepegawaian && !$isPjOfUnit) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki akses. Persetujuan hanya dapat dilakukan oleh Penanggung Jawab Unit Kerja atau Kepegawaian.'
+            ], 403);
         }
-    
-        $perizinan = Perizinan::with('karyawan')->findOrFail($id);
-        
+
+        $roleTag = ($isKepegawaian && !$isPjOfUnit) ? ' (Kepegawaian)' : '';
         $perizinan->update([
             'status'      => $request->status,
-            'approved_by' => $user->name 
+            'approved_by' => $user->name . $roleTag,
         ]);
 
         // Kirim Notifikasi Status ke User Pengaju
@@ -237,13 +264,28 @@ class PerizinanController extends Controller
                 $badgeType = $request->status === 'Disetujui' ? 'success' : 'danger';
                 $userPengaju->notify(new PengajuanIzinNotification([
                     'title'   => 'Status Pengajuan Izin',
-                    'message' => "Pengajuan izin Anda telah {$request->status} oleh " . $user->name,
+                    'message' => "Pengajuan izin Anda telah {$request->status} oleh {$user->name}{$roleTag}.",
                     'url'     => route('kepegawaian.perizinan.index'),
                     'type'    => $badgeType
                 ]));
             }
         }
-    
+
+        // Beri tahu Penanggung Jawab Unit / Kepegawaian lain bahwa izin sudah dikonfirmasi
+        if ($karyawanPengaju) {
+            $namaPengaju = trim($karyawanPengaju->first_name . ' ' . ($karyawanPengaju->last_name ?? ''));
+            $namaUnit = $karyawanPengaju->unitKerja?->nama_unit ?? ($karyawanPengaju->unit_kerja ?? 'Unit Kerja');
+            $badgeType = $request->status === 'Disetujui' ? 'success' : 'danger';
+
+            $this->notifyApprovers(
+                $karyawanPengaju,
+                "Izin {$request->status}",
+                "Pengajuan izin {$namaPengaju} ({$namaUnit}) telah {$request->status} oleh {$user->name}{$roleTag}.",
+                $badgeType,
+                $user->id
+            );
+        }
+
         return response()->json(['status' => 'success', 'message' => 'Status pengajuan berhasil diperbarui!']);
     }
 }

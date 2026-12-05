@@ -7,10 +7,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Encryption\Encrypter;
 use App\Models\Kepegawaian\Absensi;
+use App\Models\Kepegawaian\Cuti;
 use App\Models\Kepegawaian\Karyawan; 
 use App\Models\Kepegawaian\KaryawanKeluarga;
 use App\Models\Kepegawaian\KaryawanPendidikan;
 use App\Models\Kepegawaian\KaryawanJabatanFungsional;
+use App\Models\Kepegawaian\Perizinan;
+use App\Services\Kepegawaian\CutiIzinService;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\DB;
@@ -333,6 +336,58 @@ class KaryawanController extends Controller
             '2 Anak'  => $anakPerKaryawan->where('jumlah_anak', 2)->count(),
             '3+ Anak' => $anakPerKaryawan->where('jumlah_anak', '>=', 3)->count(),
         ];
+
+        // 6. Evaluasi Pengambilan Cuti & Izin (Bulanan & Jenis) Tahun Berjalan
+        $evalYear = (int) $request->input('eval_year', date('Y'));
+        $filteredUserIds = (clone $baseQuery)->pluck('user_id')->filter()->unique()->values();
+
+        $cutiBulananKali = array_fill(1, 12, 0);
+        $cutiBulananHari = array_fill(1, 12, 0);
+        $izinBulananKali = array_fill(1, 12, 0);
+        $cutiJenisCounts = [];
+        $izinJenisCounts = [];
+
+        if ($filteredUserIds->isNotEmpty()) {
+            $cutisEval = Cuti::whereIn('user_id', $filteredUserIds)
+                ->whereYear('tanggal_mulai', $evalYear)
+                ->whereIn('status', ['Pending', 'Disetujui'])
+                ->get();
+
+            foreach ($cutisEval as $c) {
+                $m = (int) Carbon::parse($c->tanggal_mulai)->format('n');
+                $cutiBulananKali[$m] = ($cutiBulananKali[$m] ?? 0) + 1;
+                $cutiBulananHari[$m] = ($cutiBulananHari[$m] ?? 0) + (int) $c->jumlah_hari;
+                $jenis = $c->jenis_cuti ?: 'Lainnya';
+                $cutiJenisCounts[$jenis] = ($cutiJenisCounts[$jenis] ?? 0) + 1;
+            }
+
+            $izinsEval = Perizinan::whereIn('user_id', $filteredUserIds)
+                ->whereYear('tanggal_izin', $evalYear)
+                ->whereIn('status', ['Pending', 'Disetujui'])
+                ->get();
+
+            foreach ($izinsEval as $iz) {
+                $m = (int) Carbon::parse($iz->tanggal_izin)->format('n');
+                $izinBulananKali[$m] = ($izinBulananKali[$m] ?? 0) + 1;
+                $jenis = $iz->jenis_izin ?: 'Lainnya';
+                $izinJenisCounts[$jenis] = ($izinJenisCounts[$jenis] ?? 0) + 1;
+            }
+        }
+
+        $bulanLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        arsort($cutiJenisCounts);
+        arsort($izinJenisCounts);
+
+        $komposisiJenisLabels = [];
+        $komposisiJenisData = [];
+        foreach ($cutiJenisCounts as $label => $cnt) {
+            $komposisiJenisLabels[] = "[Cuti] {$label}";
+            $komposisiJenisData[] = $cnt;
+        }
+        foreach ($izinJenisCounts as $label => $cnt) {
+            $komposisiJenisLabels[] = "[Izin] {$label}";
+            $komposisiJenisData[] = $cnt;
+        }
     
         return response()->json([
             'total_pegawai' => $totalKaryawan,
@@ -355,6 +410,18 @@ class KaryawanController extends Controller
             'anak' => [
                 'labels' => array_keys($anakGroup),
                 'data'   => array_values($anakGroup)
+            ],
+            'cuti_izin_evaluasi' => [
+                'tahun'             => $evalYear,
+                'bulan_labels'      => $bulanLabels,
+                'cuti_bulanan_kali' => array_values($cutiBulananKali),
+                'cuti_bulanan_hari' => array_values($cutiBulananHari),
+                'izin_bulanan_kali' => array_values($izinBulananKali),
+                'jenis_labels'      => $komposisiJenisLabels,
+                'jenis_data'        => $komposisiJenisData,
+                'total_cuti_kali'   => array_sum($cutiBulananKali),
+                'total_cuti_hari'   => array_sum($cutiBulananHari),
+                'total_izin_kali'   => array_sum($izinBulananKali),
             ]
         ]);
     }
@@ -373,8 +440,9 @@ class KaryawanController extends Controller
         // Ambil seluruh user_id karyawan hasil filter untuk di-query ke absensis dalam 1x panggilan
         $userIds = $karyawans->pluck('user_id')->filter()->unique()->values();
         $absensiMeta = $this->getAbsensiMeta($userIds, $startDate, $endDate);
+        $cutiIzinMap = CutiIzinService::getBatchEmployeeSummaries($userIds);
 
-        $data = $karyawans->map(function ($emp) use ($absensiMeta) {
+        $data = $karyawans->map(function ($emp) use ($absensiMeta, $cutiIzinMap) {
             $arr = $emp->toArray();
             $userLogs = $absensiMeta['logs_by_user']->get($emp->user_id);
 
@@ -383,6 +451,7 @@ class KaryawanController extends Controller
                 $absensiMeta['hari_kerja'], 
                 $emp->type
             );
+            $arr['rekap_cuti_izin'] = $cutiIzinMap[$emp->user_id] ?? CutiIzinService::getEmployeeSummary((string) ($emp->user_id ?? '__NONE__'));
             return $arr;
         });
 
@@ -523,12 +592,34 @@ class KaryawanController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Data tidak ditemukan.'], 404);
         }
 
+        $cutis = $karyawan->user_id
+            ? Cuti::where('user_id', $karyawan->user_id)->latest()->get()->map(function ($c) {
+                $c->tanggal_format = date('d-m-Y', strtotime($c->tanggal_mulai)) . ' s/d ' . date('d-m-Y', strtotime($c->tanggal_selesai));
+                return $c;
+            })
+            : collect();
+
+        $perizinans = $karyawan->user_id
+            ? Perizinan::where('user_id', $karyawan->user_id)->latest()->get()->map(function ($p) {
+                $p->tanggal_format = date('d-m-Y', strtotime($p->tanggal_izin));
+                $p->jam_format = ($p->jam_mulai && $p->jam_selesai) ? "{$p->jam_mulai} - {$p->jam_selesai}" : '-';
+                return $p;
+            })
+            : collect();
+
+        $cutiIzinSummary = $karyawan->user_id
+            ? CutiIzinService::getEmployeeSummary($karyawan->user_id)
+            : null;
+
         return response()->json([
-            'status'     => 'success',
-            'pendidikan' => $karyawan->pendidikans,
-            'keluarga'   => $karyawan->keluargas,
-            'jabfung'    => $karyawan->riwayatJabatanFungsional,
-            'prodi'      => $karyawan->programStudi
+            'status'            => 'success',
+            'pendidikan'        => $karyawan->pendidikans,
+            'keluarga'          => $karyawan->keluargas,
+            'jabfung'           => $karyawan->riwayatJabatanFungsional,
+            'prodi'             => $karyawan->programStudi,
+            'cutis'             => $cutis,
+            'perizinans'        => $perizinans,
+            'cuti_izin_summary' => $cutiIzinSummary,
         ]);
     }
 

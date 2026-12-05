@@ -3,7 +3,14 @@
 @section('title', 'Dashboard Utama')
 
 @section('content')
-@if(!empty($cutiApprovalNotice['can_approve']) && ($cutiApprovalNotice['pending_count'] ?? 0) > 0)
+@php
+	$dn = $dashboardNotice ?? [];
+	$pendingCutiTotal = $dn['pending_cuti_count'] ?? 0;
+	$pendingIzinTotal = $dn['pending_izin_count'] ?? 0;
+	$ps = $dn['personal_summary'] ?? null;
+@endphp
+
+@if(!empty($dn['can_approve']) && ($pendingCutiTotal > 0 || $pendingIzinTotal > 0))
 <div class="row mb-4">
 	<div class="col-12">
 		<div class="card border border-warning shadow-sm mb-0" style="background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);">
@@ -11,42 +18,127 @@
 				<div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
 					<div class="d-flex align-items-start gap-3">
 						<div class="p-3 bg-warning-subtle text-warning rounded-circle flex-shrink-0">
-							<i class="ti ti-calendar-exclamation fs-6"></i>
+							<i class="ti ti-bell-exclamation fs-6"></i>
 						</div>
 						<div>
 							<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
 								<h5 class="fw-bold mb-0 text-dark">
-									Perhatian: {{ $cutiApprovalNotice['pending_count'] }} Pengajuan Cuti Menunggu Konfirmasi
+									Perhatian Persetujuan:
+									@if($pendingCutiTotal > 0) {{ $pendingCutiTotal }} Cuti @endif
+									@if($pendingCutiTotal > 0 && $pendingIzinTotal > 0) &amp; @endif
+									@if($pendingIzinTotal > 0) {{ $pendingIzinTotal }} Izin @endif
+									Menunggu Konfirmasi
 								</h5>
 								<span class="badge bg-warning text-dark fw-semibold">
-									{{ $cutiApprovalNotice['is_kepegawaian'] ? 'Akses Kepegawaian (Semua Unit)' : 'Penanggung Jawab Unit Kerja' }}
+									{{ !empty($dn['is_kepegawaian']) ? 'Akses Kepegawaian (Semua Unit)' : 'Penanggung Jawab Unit Kerja' }}
 								</span>
 							</div>
 							<p class="text-muted fs-2 mb-2">
-								@if($cutiApprovalNotice['is_kepegawaian'])
-									Terdapat pengajuan cuti berstatus <strong>Pending</strong> yang membutuhkan tindak lanjut persetujuan dari Penanggung Jawab unit atau Kepegawaian.
+								@if(!empty($dn['is_kepegawaian']))
+									Terdapat pengajuan berstatus <strong>Pending</strong> yang membutuhkan tindak lanjut persetujuan dari Penanggung Jawab unit atau Kepegawaian.
 								@else
-									Terdapat pengajuan cuti dari anggota unit kerja Anda. Apabila Anda berhalangan melakukan konfirmasi, silakan hubungi bagian <strong>Kepegawaian</strong> untuk proses ACC.
+									Terdapat pengajuan dari anggota unit kerja Anda. Apabila Anda berhalangan melakukan konfirmasi, silakan hubungi bagian <strong>Kepegawaian</strong> untuk proses ACC.
 								@endif
 							</p>
 							<div class="d-flex flex-wrap gap-2">
-								@foreach($cutiApprovalNotice['pending_items'] as $pendingCuti)
+								@foreach(($dn['pending_cuti_items'] ?? collect()) as $pendingCuti)
 									@php
 										$pKaryawan = $pendingCuti->karyawan;
 										$pNama = $pKaryawan ? trim($pKaryawan->first_name . ' ' . ($pKaryawan->last_name ?? '')) : '-';
 										$pUnit = $pKaryawan?->unitKerja?->nama_unit ?? ($pKaryawan?->unit_kerja ?? '-');
 									@endphp
 									<span class="badge bg-white text-dark border fw-normal px-2 py-1">
-										<strong>{{ $pNama }}</strong> ({{ $pUnit }}) &bull; {{ $pendingCuti->jenis_cuti }} ({{ $pendingCuti->jumlah_hari }} hari)
+										<strong class="text-primary">[Cuti]</strong> <strong>{{ $pNama }}</strong> ({{ $pUnit }}) &bull; {{ $pendingCuti->jenis_cuti }} ({{ $pendingCuti->jumlah_hari }} hr)
+									</span>
+								@endforeach
+								@foreach(($dn['pending_izin_items'] ?? collect()) as $pendingIzin)
+									@php
+										$iKaryawan = $pendingIzin->karyawan;
+										$iNama = $iKaryawan ? trim($iKaryawan->first_name . ' ' . ($iKaryawan->last_name ?? '')) : '-';
+										$iUnit = $iKaryawan?->unitKerja?->nama_unit ?? ($iKaryawan?->unit_kerja ?? '-');
+									@endphp
+									<span class="badge bg-white text-dark border fw-normal px-2 py-1">
+										<strong class="text-info">[Izin]</strong> <strong>{{ $iNama }}</strong> ({{ $iUnit }}) &bull; {{ $pendingIzin->jenis_izin }}
 									</span>
 								@endforeach
 							</div>
 						</div>
 					</div>
-					<div class="flex-shrink-0">
+					<div class="d-flex flex-wrap gap-2 flex-shrink-0">
+						@if($pendingCutiTotal > 0)
 						<a href="{{ route('kepegawaian.cuti.index', ['tab' => 'approval']) }}" class="btn btn-warning text-dark fw-semibold d-flex align-items-center gap-2">
 							<i class="ti ti-checks fs-4"></i>
-							<span>Proses Persetujuan Cuti</span>
+							<span>ACC Cuti ({{ $pendingCutiTotal }})</span>
+						</a>
+						@endif
+						@if($pendingIzinTotal > 0)
+						<a href="{{ route('kepegawaian.perizinan.index', ['tab' => 'approval']) }}" class="btn btn-info text-white fw-semibold d-flex align-items-center gap-2">
+							<i class="ti ti-checklist fs-4"></i>
+							<span>ACC Izin ({{ $pendingIzinTotal }})</span>
+						</a>
+						@endif
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+@endif
+
+@if($ps && (($ps['total_cuti_kali'] ?? 0) > 0 || ($ps['total_izin_kali'] ?? 0) > 0 || !empty($dn['can_request_cuti'])))
+<div class="row mb-4">
+	<div class="col-12">
+		<div class="card border {{ ($ps['total_cuti_kali'] ?? 0) > 0 ? 'border-info' : 'border-light-subtle' }} shadow-sm mb-0" style="background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);">
+			<div class="card-body p-4">
+				<div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+					<div class="d-flex align-items-start gap-3">
+						<div class="p-3 bg-info-subtle text-info rounded-circle flex-shrink-0">
+							<i class="ti ti-calendar-stats fs-6"></i>
+						</div>
+						<div>
+							<h5 class="fw-bold mb-1 text-dark">
+								Informasi Kuota Cuti &amp; Riwayat Izin Anda (Tahun {{ $ps['tahun'] }})
+							</h5>
+							@if(($ps['total_cuti_kali'] ?? 0) > 0)
+								<p class="text-dark fs-2 mb-2">
+									Anda tercatat pernah mengambil cuti sebanyak <strong>{{ $ps['total_cuti_kali'] }}x ({{ $ps['total_cuti_hari'] }} hari)</strong>
+									@if(($ps['cuti_tambahan_kali'] ?? 0) > 0)
+										[termasuk {{ $ps['cuti_tambahan_kali'] }}x cuti tambahan di luar kuota]
+									@endif
+									dan mengajukan izin sebanyak <strong>{{ $ps['total_izin_kali'] }}x</strong>.
+									Sisa kuota Cuti Tahunan Anda: <strong class="{{ $ps['sisa_kuota_cuti'] <= 2 ? 'text-danger' : 'text-success' }}">{{ $ps['sisa_kuota_cuti'] }} / {{ $ps['kuota_tahunan'] }} hari</strong>
+									(maks. {{ $ps['batas_bulanan'] }} hari/bulan; sisa bulan ini: <strong>{{ $ps['sisa_kuota_bulan_ini'] }} hari</strong>).
+								</p>
+							@else
+								<p class="text-muted fs-2 mb-2">
+									Kuota Cuti Tahunan Anda tahun {{ $ps['tahun'] }} masih utuh <strong>{{ $ps['sisa_kuota_cuti'] }} / {{ $ps['kuota_tahunan'] }} hari</strong> (maks. {{ $ps['batas_bulanan'] }} hari/bulan),
+									dan tercatat <strong>{{ $ps['total_izin_kali'] }}x</strong> pengajuan izin tahun ini.
+								</p>
+							@endif
+							<div class="d-flex flex-wrap gap-2">
+								<span class="badge bg-primary-subtle text-primary px-3 py-1">
+									Cuti Diambil: <strong>{{ $ps['total_cuti_kali'] }}x</strong> ({{ $ps['total_cuti_hari'] }} hari)
+								</span>
+								<span class="badge bg-success-subtle text-success px-3 py-1">
+									Sisa Kuota Cuti Tahunan: <strong>{{ $ps['sisa_kuota_cuti'] }} / {{ $ps['kuota_tahunan'] }} hari</strong>
+								</span>
+								<span class="badge bg-warning-subtle text-warning px-3 py-1">
+									Terpakai Bulan Ini: <strong>{{ $ps['cuti_tahunan_bulan_ini'] }} / {{ $ps['batas_bulanan'] }} hari</strong>
+								</span>
+								<span class="badge bg-info-subtle text-info px-3 py-1">
+									Sudah Izin: <strong>{{ $ps['total_izin_kali'] }}x</strong> ({{ $ps['izin_disetujui_kali'] }} disetujui, {{ $ps['izin_pending_kali'] }} pending)
+								</span>
+							</div>
+						</div>
+					</div>
+					<div class="d-flex gap-2 flex-shrink-0">
+						@if(!empty($dn['can_request_cuti']))
+						<a href="{{ route('kepegawaian.cuti.index') }}" class="btn btn-sm btn-outline-primary fw-semibold">
+							<i class="ti ti-calendar-plus me-1"></i> Menu Cuti
+						</a>
+						@endif
+						<a href="{{ route('kepegawaian.perizinan.index') }}" class="btn btn-sm btn-outline-info fw-semibold">
+							<i class="ti ti-file-text me-1"></i> Menu Perizinan
 						</a>
 					</div>
 				</div>

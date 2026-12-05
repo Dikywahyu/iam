@@ -346,8 +346,8 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('dashboard', function ($view) {
             $user = auth()->user();
-            $cutiApprovalNotice = \App\Http\Controllers\Kepegawaian\CutiController::getPendingApprovalSummary($user);
-            $view->with('cutiApprovalNotice', $cutiApprovalNotice);
+            $dashboardNotice = \App\Services\Kepegawaian\CutiIzinService::getDashboardNoticeData($user);
+            $view->with('dashboardNotice', $dashboardNotice);
         });
 
 

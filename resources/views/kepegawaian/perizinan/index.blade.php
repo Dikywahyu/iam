@@ -55,12 +55,16 @@
         </div>
     </div>
 
+    @php
+        $openApprovalTab = $isAdmin && request('tab') === 'approval';
+    @endphp
+
     <!-- NAV TABS -->
     <div class="card border-0 shadow-sm mb-4 bg-white">
         <div class="card-body py-2 px-3">
             <ul class="nav nav-pills custom-nav-pills justify-content-start gap-2 my-2" id="pills-tab" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-pill transition-all" 
+                    <button class="nav-link {{ !$openApprovalTab ? 'active' : '' }} d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-pill transition-all" 
                             id="pills-mandiri-tab" data-bs-toggle="pill" data-bs-target="#pills-mandiri" type="button" role="tab">
                         <i class="ti ti-user fs-5 text-primary"></i> 
                         <span>Izin Saya</span>
@@ -71,7 +75,7 @@
     
                 @if($isAdmin)
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-pill transition-all text-dark" 
+                    <button class="nav-link {{ $openApprovalTab ? 'active' : '' }} d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-pill transition-all text-dark" 
                             id="pills-approval-tab" data-bs-toggle="pill" data-bs-target="#pills-approval" type="button" role="tab">
                         <i class="ti ti-users fs-5 text-primary"></i> 
                         <span>Persetujuan Unit</span>
@@ -86,7 +90,7 @@
 
     <div class="tab-content" id="pills-tabContent">
         <!-- TAB 1: MANDIRI -->
-        <div class="tab-pane fade show active" id="pills-mandiri" role="tabpanel" tabindex="0">
+        <div class="tab-pane fade {{ !$openApprovalTab ? 'show active' : '' }}" id="pills-mandiri" role="tabpanel" tabindex="0">
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <div class="mb-3 d-flex justify-content-between align-items-center">
@@ -117,12 +121,25 @@
 
         <!-- TAB 2: APPROVAL -->
         @if($isAdmin)
-        <div class="tab-pane fade" id="pills-approval" role="tabpanel" tabindex="0">
+        <div class="tab-pane fade {{ $openApprovalTab ? 'show active' : '' }}" id="pills-approval" role="tabpanel" tabindex="0">
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <div class="mb-3">
-                        <h5 class="card-title fw-semibold mb-0">Persetujuan Izin Bawahan / Unit Kerja</h5>
-                        <p class="text-muted fs-2">Kelola dan tinjau pengajuan izin yang masuk dari anggota unit Anda.</p>
+                        <h5 class="card-title fw-semibold mb-1">Persetujuan Izin Unit Kerja</h5>
+                        <p class="text-muted fs-2 mb-2">Kelola dan tinjau pengajuan izin yang masuk sesuai kewenangan Anda.</p>
+
+                        <div class="alert alert-light-info border border-info-subtle text-dark mb-0 py-2 px-3 fs-2">
+                            @if(!empty($isKepegawaian))
+                                <i class="ti ti-shield-check text-info me-1"></i>
+                                <strong>Mode Role Kepegawaian:</strong> Anda dapat melihat dan memberikan ACC/Tolak untuk pengajuan izin dari <strong>seluruh unit kerja</strong> (termasuk saat Penanggung Jawab unit berhalangan).
+                            @else
+                                <i class="ti ti-info-circle text-info me-1"></i>
+                                <strong>Mode Penanggung Jawab Unit:</strong> Anda hanya melihat pengajuan izin anggota unit kerja yang Anda ampu. Jika Anda berhalangan memberikan konfirmasi, silakan hubungi bagian <strong>Kepegawaian</strong> untuk proses ACC
+                                @if(!empty($kepegawaianContacts) && $kepegawaianContacts->isNotEmpty())
+                                    ({{ $kepegawaianContacts->map(fn($k) => $k->name . ($k->phone ? ' - ' . $k->phone : ''))->implode(', ') }}).
+                                @endif
+                            @endif
+                        </div>
                     </div>
 
                     <!-- Banner Alert Otomatis Jika Ada Pending -->
@@ -139,11 +156,13 @@
                                 <tr>
                                     <th>ID Izin</th>
                                     <th>Nama Pegawai</th>
+                                    <th>Unit Kerja</th>
                                     <th>Jenis Izin</th>
                                     <th>Tanggal</th>
                                     <th>Jam</th>
                                     <th>Status</th>
-                                    <th class="text-center" width="20%">Aksi</th>
+                                    <th>Diproses Oleh</th>
+                                    <th class="text-center" width="16%">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -227,6 +246,9 @@
                     <div class="col-sm-4 text-muted fw-medium">Nama Pegawai</div>
                     <div class="col-sm-8 fw-semibold text-dark" id="det-nama">-</div>
 
+                    <div class="col-sm-4 text-muted fw-medium">Unit Kerja</div>
+                    <div class="col-sm-8" id="det-unit">-</div>
+
                     <div class="col-sm-4 text-muted fw-medium">ID Izin</div>
                     <div class="col-sm-8"><span class="badge bg-secondary-subtle text-secondary font-monospace" id="det-id">-</span></div>
 
@@ -242,6 +264,9 @@
 
                     <div class="col-sm-4 text-muted fw-medium">Status</div>
                     <div class="col-sm-8" id="det-status">-</div>
+
+                    <div class="col-sm-4 text-muted fw-medium">Diproses Oleh</div>
+                    <div class="col-sm-8" id="det-approved-by">-</div>
 
                     <div class="col-12"><hr class="my-1 text-muted opacity-25"></div>
 
@@ -352,6 +377,7 @@
                         : `<span class="fw-bold">${val}</span>`
                 },
                 { data: 'nama_karyawan', render: val => `<span class="fw-medium">${val}</span>` },
+                { data: 'nama_unit', render: val => `<span class="badge bg-light text-dark border">${val || '-'}</span>` },
                 { data: 'jenis_izin' },
                 { data: 'tanggal_format' },
                 { data: 'jam_format' },
@@ -363,6 +389,7 @@
                             ? '<span class="badge bg-success-subtle text-success"><i class="ti ti-check me-1"></i>Disetujui</span>' 
                             : '<span class="badge bg-danger-subtle text-danger"><i class="ti ti-x me-1"></i>Ditolak</span>')
                 },
+                { data: 'approved_by', render: val => val ? `<span class="text-muted fs-2">${escapeHtml(val)}</span>` : '<span class="text-muted">-</span>' },
                 { 
                     data: null, orderable: false, className: 'text-center',
                     render: function(data) {
@@ -377,11 +404,13 @@
                             data-id="${data.id}" 
                             data-izin_id="${data.perizinan_id}" 
                             data-nama="${escapeHtml(data.nama_karyawan)}" 
+                            data-unit="${escapeHtml(data.nama_unit || '-')}"
                             data-jenis="${escapeHtml(data.jenis_izin)}" 
                             data-tanggal="${data.tanggal_format}" 
                             data-jam="${data.jam_format}" 
                             data-alasan="${escapeHtml(data.alasan)}" 
                             data-lampiran="${lampiranPath}" 
+                            data-approved_by="${escapeHtml(data.approved_by || '-')}"
                             data-status="${data.status}">
                             ${btnLabel}
                         </button>`;
@@ -460,11 +489,13 @@
             let lampiranUrl = btn.data('lampiran');
         
             $('#det-nama').text(btn.data('nama'));
+            $('#det-unit').text(btn.data('unit') || '-');
             $('#det-id').text(btn.data('izin_id'));
             $('#det-jenis').text(btn.data('jenis'));
             $('#det-tanggal').text(btn.data('tanggal'));
             $('#det-jam').text(btn.data('jam'));
             $('#det-alasan').text(btn.data('alasan'));
+            $('#det-approved-by').text(btn.data('approved_by') || '-');
         
             if (lampiranUrl && lampiranUrl !== '-') {
                 let isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(lampiranUrl);
@@ -532,6 +563,9 @@
                             Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message, timer: 2000, showConfirmButton: false });
                             tableApproval.ajax.reload(null, false);
                             tableMandiri.ajax.reload(null, false);
+                        },
+                        error: function(xhr) {
+                            Swal.fire('Gagal', xhr.responseJSON?.message || 'Tidak dapat memproses status pengajuan.', 'error');
                         }
                     });
                 }

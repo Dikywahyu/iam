@@ -81,13 +81,63 @@
     <div class="tab-content" id="pills-tabContent">
         <!-- TAB 1: CUTI MILIK SENDIRI -->
         <div class="tab-pane fade {{ !$openApprovalTab ? 'show active' : '' }}" id="pills-mandiri" role="tabpanel" aria-labelledby="pills-mandiri-tab" tabindex="0">
+            @if(!empty($personalSummary))
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm h-100 bg-primary-subtle mb-0">
+                        <div class="card-body p-3">
+                            <span class="fs-2 text-primary fw-semibold d-block">Kuota Cuti Tahunan</span>
+                            <h4 class="fw-bold text-primary mb-0" id="sum-sisa-kuota">{{ $personalSummary['sisa_kuota_cuti'] }} / {{ $personalSummary['kuota_tahunan'] }} Hari</h4>
+                            <small class="text-muted fs-1">Terpakai tahun ini: <span id="sum-terpakai-tahun">{{ $personalSummary['cuti_tahunan_hari'] }}</span> hari</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm h-100 bg-warning-subtle mb-0">
+                        <div class="card-body p-3">
+                            <span class="fs-2 text-warning fw-semibold d-block">Batas Bulanan (Tahunan)</span>
+                            <h4 class="fw-bold text-warning mb-0"><span id="sum-bulan-ini">{{ $personalSummary['cuti_tahunan_bulan_ini'] }}</span> / {{ $personalSummary['batas_bulanan'] }} Hari</h4>
+                            <small class="text-muted fs-1">Sisa bulan ini: <span id="sum-sisa-bulan">{{ $personalSummary['sisa_kuota_bulan_ini'] }}</span> hari</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm h-100 bg-success-subtle mb-0">
+                        <div class="card-body p-3">
+                            <span class="fs-2 text-success fw-semibold d-block">Cuti Tambahan (Non-Kuota)</span>
+                            <h4 class="fw-bold text-success mb-0"><span id="sum-tambahan-kali">{{ $personalSummary['cuti_tambahan_kali'] }}</span>x (<span id="sum-tambahan-hari">{{ $personalSummary['cuti_tambahan_hari'] }}</span> hr)</h4>
+                            <small class="text-muted fs-1">Hamil, menikah, ibadah, dll.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm h-100 bg-info-subtle mb-0">
+                        <div class="card-body p-3">
+                            <span class="fs-2 text-info fw-semibold d-block">Riwayat Izin Tahun Ini</span>
+                            <h4 class="fw-bold text-info mb-0">{{ $personalSummary['total_izin_kali'] }}x Izin</h4>
+                            <small class="text-muted fs-1">{{ $personalSummary['izin_disetujui_kali'] }} disetujui, {{ $personalSummary['izin_pending_kali'] }} pending</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            @if(empty($canRequestCuti))
+            <div class="alert alert-danger border-danger mb-3" role="alert">
+                <i class="ti ti-lock me-1"></i>
+                <strong>Akses Pengajuan Cuti Dibatasi:</strong> Role akun Anda tidak termasuk dalam daftar role yang diperbolehkan mengajukan cuti pegawai.
+            </div>
+            @endif
+
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <div class="mb-3 d-flex justify-content-between align-items-center">
                         <h5 class="card-title fw-semibold mb-0">Daftar Pengajuan Cuti Saya</h5>
+                        @if(!empty($canRequestCuti))
                         <button class="btn btn-primary d-flex align-items-center gap-2" id="btn-tambah-cuti">
                             <i class="ti ti-plus fs-4"></i> Ajukan Cuti
                         </button>
+                        @endif
                     </div>
 
                     <div class="table-responsive">
@@ -173,11 +223,16 @@
                         <label class="form-label fw-semibold">Jenis Cuti</label>
                         <select class="form-select" name="jenis_cuti" id="jenis_cuti" required>
                             <option value="">-- Pilih Jenis Cuti --</option>
-                            <option value="Cuti Tahunan">Cuti Tahunan</option>
-                            <option value="Cuti Sakit">Cuti Sakit</option>
-                            <option value="Cuti Melahirkan">Cuti Melahirkan</option>
-                            <option value="Cuti Alasan Penting">Cuti Alasan Penting</option>
+                            @foreach(($cutiTypes ?? []) as $typeKey => $typeMeta)
+                                <option value="{{ $typeKey }}"
+                                    data-desc="{{ $typeMeta['description'] ?? '' }}"
+                                    data-annual="{{ !empty($typeMeta['counts_toward_annual_quota']) ? '1' : '0' }}"
+                                    data-max="{{ $typeMeta['max_days_per_request'] ?? '' }}">
+                                    {{ $typeMeta['label'] ?? $typeKey }}{{ empty($typeMeta['counts_toward_annual_quota']) ? ' (Di Luar Kuota Tahunan)' : ' (Kuota Tahunan)' }}
+                                </option>
+                            @endforeach
                         </select>
+                        <small class="text-muted d-block mt-1" id="jenis-cuti-hint">Pilih jenis cuti untuk melihat ketentuan batas harinya.</small>
                     </div>
                     <div class="row">
                         <div class="col-md-4 mb-3">
@@ -276,6 +331,16 @@
             }
         });
 
+        function refreshQuotaWidgets(summary) {
+            if (!summary) return;
+            $('#sum-sisa-kuota').text(`${summary.sisa_kuota_cuti} / ${summary.kuota_tahunan} Hari`);
+            $('#sum-terpakai-tahun').text(summary.cuti_tahunan_hari);
+            $('#sum-bulan-ini').text(summary.cuti_tahunan_bulan_ini);
+            $('#sum-sisa-bulan').text(summary.sisa_kuota_bulan_ini);
+            $('#sum-tambahan-kali').text(summary.cuti_tambahan_kali);
+            $('#sum-tambahan-hari').text(summary.cuti_tambahan_hari);
+        }
+
         // 1. Inisialisasi DataTable: Tabel Cuti Saya (Mandiri)
         var tableMandiri = $('#table-cuti-mandiri').DataTable({
             responsive: true,
@@ -284,7 +349,11 @@
             ajax: {
                 url: "{{ route('kepegawaian.cuti.data') }}",
                 type: "GET",
-                data: { view_type: 'mine' }
+                data: { view_type: 'mine' },
+                dataSrc: function(res) {
+                    if (res.summary) refreshQuotaWidgets(res.summary);
+                    return res.data || [];
+                }
             },
             columns: [
                 { data: 'cuti_id', render: val => `<span class="fw-bold">${val}</span>` },
@@ -405,11 +474,19 @@
             }
         });
 
+        function updateJenisCutiHint() {
+            const opt = $('#jenis_cuti option:selected');
+            const desc = opt.data('desc');
+            $('#jenis-cuti-hint').text(desc || 'Pilih jenis cuti untuk melihat ketentuan batas harinya.');
+        }
+        $('#jenis_cuti').on('change', updateJenisCutiHint);
+
         // Buka Modal Tambah Cuti
         $('#btn-tambah-cuti').click(function() {
             $('#form-cuti')[0].reset();
             $('#cuti_id').val('');
             $('#modal-cuti-title').text('Form Pengajuan Cuti');
+            updateJenisCutiHint();
             $('#modal-cuti').modal('show');
         });
 
@@ -423,6 +500,7 @@
             $('#jumlah_hari').val(btn.data('hari'));
             $('#alasan').val(btn.data('alasan'));
             $('#modal-cuti-title').text('Edit Pengajuan Cuti');
+            updateJenisCutiHint();
             $('#modal-cuti').modal('show');
         });
 
@@ -445,7 +523,11 @@
                     if (typeof tableApproval !== 'undefined') tableApproval.ajax.reload(null, false);
                 },
                 error: function(xhr) {
-                    Swal.fire('Gagal', xhr.responseJSON?.message || 'Periksa kembali inputan anda.', 'error');
+                    let msg = xhr.responseJSON?.message || 'Periksa kembali inputan anda.';
+                    if (xhr.responseJSON?.errors) {
+                        msg = Object.values(xhr.responseJSON.errors).flat().join('<br>');
+                    }
+                    Swal.fire({ title: 'Gagal', html: msg, icon: 'error' });
                 }
             });
         });

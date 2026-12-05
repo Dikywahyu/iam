@@ -8,68 +8,12 @@ use App\Models\Kepegawaian\Cuti;
 use App\Models\Kepegawaian\Karyawan;
 use App\Models\User;
 use App\Notifications\PengajuanCutiNotification;
+use App\Services\Kepegawaian\CutiIzinService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class CutiController extends Controller
 {
-    public static function hasKepegawaianRole(?User $user): bool
-    {
-        if (!$user) {
-            return false;
-        }
-
-        return $user->getRoleNames()
-            ->contains(fn ($role) => strtolower((string) $role) === 'kepegawaian');
-    }
-
-    public static function getManagedUnitIds(?User $user): array
-    {
-        if (!$user) {
-            return [];
-        }
-
-        return $user->unitKerjaYangDipegang()
-            ->pluck('unit_kerjas.id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
-    }
-
-    public static function getPendingApprovalSummary(?User $user): array
-    {
-        $isKepegawaian = self::hasKepegawaianRole($user);
-        $managedUnitIds = self::getManagedUnitIds($user);
-        $isUnitPj = !empty($managedUnitIds);
-        $canApprove = $isKepegawaian || $isUnitPj;
-
-        if (!$canApprove) {
-            return [
-                'can_approve'    => false,
-                'is_kepegawaian' => false,
-                'is_unit_pj'     => false,
-                'pending_count'  => 0,
-                'pending_items'  => collect(),
-            ];
-        }
-
-        $query = Cuti::with(['karyawan.unitKerja'])
-            ->where('status', 'Pending');
-
-        if (!$isKepegawaian) {
-            $query->whereHas('karyawan', fn ($q) => $q->whereIn('unit_kerja_id', $managedUnitIds));
-        }
-
-        $pendingCount = (clone $query)->count();
-        $pendingItems = $query->latest()->limit(5)->get();
-
-        return [
-            'can_approve'    => true,
-            'is_kepegawaian' => $isKepegawaian,
-            'is_unit_pj'     => $isUnitPj,
-            'pending_count'  => $pendingCount,
-            'pending_items'  => $pendingItems,
-        ];
-    }
-
     private function notifyApprovers(Karyawan $karyawan, string $title, string $message, string $type = 'info', ?int $excludeUserId = null): void
     {
         $unitPjs = $karyawan->unitKerja?->penanggungJawab ?? collect();
@@ -96,10 +40,19 @@ class CutiController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $isKepegawaian = self::hasKepegawaianRole($user);
-        $managedUnitIds = self::getManagedUnitIds($user);
+        $isKepegawaian = CutiIzinService::hasKepegawaianRole($user);
+        $managedUnitIds = CutiIzinService::getManagedUnitIds($user);
         $isUnitPenanggungJawab = !empty($managedUnitIds);
         $isAdmin = $isKepegawaian || $isUnitPenanggungJawab;
+
+        $canRequestCuti = CutiIzinService::canUserRequestCuti($user);
+        $cutiTypes = CutiIzinService::getCutiTypes();
+        $allowedRoles = config('kepegawaian.cuti.allowed_roles', []);
+
+        $karyawan = Karyawan::where('user_id_login', $user->id)->first();
+        $personalSummary = $karyawan
+            ? CutiIzinService::getEmployeeSummary($karyawan->user_id)
+            : null;
 
         $kepegawaianContacts = User::whereHas('roles', fn ($q) => $q->whereRaw('LOWER(name) = ?', ['kepegawaian']))
             ->select('id', 'name', 'email', 'phone')
@@ -110,6 +63,10 @@ class CutiController extends Controller
             'isAdmin',
             'isKepegawaian',
             'isUnitPenanggungJawab',
+            'canRequestCuti',
+            'cutiTypes',
+            'allowedRoles',
+            'personalSummary',
             'kepegawaianContacts'
         ));
     }
@@ -119,8 +76,8 @@ class CutiController extends Controller
     {
         $user = Auth::user();
         $karyawan = Karyawan::where('user_id_login', $user->id)->first();
-        $isKepegawaian = self::hasKepegawaianRole($user);
-        $managedUnitIds = self::getManagedUnitIds($user);
+        $isKepegawaian = CutiIzinService::hasKepegawaianRole($user);
+        $managedUnitIds = CutiIzinService::getManagedUnitIds($user);
         $canApprove = $isKepegawaian || !empty($managedUnitIds);
 
         $query = Cuti::with(['karyawan.unitKerja']);
@@ -130,8 +87,6 @@ class CutiController extends Controller
                 return response()->json(['data' => []]);
             }
 
-            // Penanggung jawab unit hanya melihat pengajuan cuti anggota unit kerjanya;
-            // Role Kepegawaian melihat seluruh unit kerja (untuk eskalasi / fallback ACC).
             if (!$isKepegawaian) {
                 $query->whereHas('karyawan', fn ($q) => $q->whereIn('unit_kerja_id', $managedUnitIds));
             }
@@ -151,17 +106,35 @@ class CutiController extends Controller
             $item->tanggal_format = date('d-m-Y', strtotime($item->tanggal_mulai)) . ' s/d ' . date('d-m-Y', strtotime($item->tanggal_selesai));
             $item->nama_karyawan = $item->karyawan ? trim($item->karyawan->first_name . ' ' . ($item->karyawan->last_name ?? '')) : '-';
             $item->nama_unit = $item->karyawan?->unitKerja?->nama_unit ?? ($item->karyawan?->unit_kerja ?? '-');
+            $item->is_annual_quota = CutiIzinService::isAnnualQuotaType((string) $item->jenis_cuti);
             return $item;
         });
 
-        return response()->json(['data' => $cutis]);
+        $summary = ($request->view_type === 'mine' && $karyawan)
+            ? CutiIzinService::getEmployeeSummary($karyawan->user_id)
+            : null;
+
+        return response()->json([
+            'data'    => $cutis,
+            'summary' => $summary,
+        ]);
     }
 
     // 1. STORE (Pengajuan Baru)
     public function store(Request $request)
     {
+        $user = Auth::user();
+        if (!CutiIzinService::canUserRequestCuti($user)) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Role akun Anda tidak termasuk dalam daftar role yang diperbolehkan mengajukan cuti.'
+            ], 403);
+        }
+
+        $allowedTypeKeys = array_keys(CutiIzinService::getCutiTypes());
+
         $request->validate([
-            'jenis_cuti'      => 'required|string',
+            'jenis_cuti'      => ['required', 'string', Rule::in($allowedTypeKeys)],
             'tanggal_mulai'   => 'required|date',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
             'jumlah_hari'     => 'required|integer|min:1',
@@ -169,7 +142,7 @@ class CutiController extends Controller
         ]);
 
         $karyawan = Karyawan::with('unitKerja.penanggungJawab')
-            ->where('user_id_login', Auth::id())
+            ->where('user_id_login', $user->id)
             ->first();
 
         if (!$karyawan) {
@@ -177,6 +150,21 @@ class CutiController extends Controller
                 'status'  => 'error',
                 'message' => 'Data profil karyawan tidak ditemukan untuk akun login Anda. Hubungi admin kepegawaian.'
             ], 404);
+        }
+
+        $quotaError = CutiIzinService::validateCutiQuota(
+            $karyawan->user_id,
+            $request->jenis_cuti,
+            $request->tanggal_mulai,
+            $request->tanggal_selesai,
+            (int) $request->jumlah_hari
+        );
+
+        if ($quotaError) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $quotaError,
+            ], 422);
         }
 
         Cuti::create([
@@ -201,14 +189,28 @@ class CutiController extends Controller
             'info'
         );
 
-        return response()->json(['status' => 'success', 'message' => 'Pengajuan cuti berhasil dikirim!']);
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Pengajuan cuti berhasil dikirim!',
+            'summary' => CutiIzinService::getEmployeeSummary($karyawan->user_id),
+        ]);
     }
 
     // 2. UPDATE (Perubahan Cuti)
     public function update(Request $request, $id)
     {
+        $user = Auth::user();
+        if (!CutiIzinService::canUserRequestCuti($user)) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Role akun Anda tidak diperbolehkan mengajukan atau mengubah cuti.'
+            ], 403);
+        }
+
+        $allowedTypeKeys = array_keys(CutiIzinService::getCutiTypes());
+
         $request->validate([
-            'jenis_cuti'      => 'required|string',
+            'jenis_cuti'      => ['required', 'string', Rule::in($allowedTypeKeys)],
             'tanggal_mulai'   => 'required|date',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
             'jumlah_hari'     => 'required|integer|min:1',
@@ -216,13 +218,29 @@ class CutiController extends Controller
         ]);
 
         $karyawan = Karyawan::with('unitKerja.penanggungJawab')
-            ->where('user_id_login', Auth::id())
+            ->where('user_id_login', $user->id)
             ->firstOrFail();
 
         $cuti = Cuti::where('id', $id)
             ->where('user_id', $karyawan->user_id)
             ->where('status', 'Pending')
             ->firstOrFail();
+
+        $quotaError = CutiIzinService::validateCutiQuota(
+            $karyawan->user_id,
+            $request->jenis_cuti,
+            $request->tanggal_mulai,
+            $request->tanggal_selesai,
+            (int) $request->jumlah_hari,
+            (int) $cuti->id
+        );
+
+        if ($quotaError) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $quotaError,
+            ], 422);
+        }
 
         $cuti->update($request->only(['jenis_cuti', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_hari', 'alasan']));
 
@@ -237,7 +255,11 @@ class CutiController extends Controller
             'warning'
         );
 
-        return response()->json(['status' => 'success', 'message' => 'Pengajuan cuti berhasil diperbarui!']);
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Pengajuan cuti berhasil diperbarui!',
+            'summary' => CutiIzinService::getEmployeeSummary($karyawan->user_id),
+        ]);
     }
 
     // 3. DESTROY (Pembatalan Cuti)
@@ -265,7 +287,11 @@ class CutiController extends Controller
             'danger'
         );
 
-        return response()->json(['status' => 'success', 'message' => 'Pengajuan cuti dibatalkan!']);
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Pengajuan cuti dibatalkan!',
+            'summary' => CutiIzinService::getEmployeeSummary($karyawan->user_id),
+        ]);
     }
 
     // 4. UPDATE STATUS / ACC (Penanggung Jawab Unit Kerja atau Role Kepegawaian)
@@ -276,8 +302,8 @@ class CutiController extends Controller
         $user = Auth::user();
         $cuti = Cuti::with('karyawan.unitKerja.penanggungJawab')->findOrFail($id);
 
-        $isKepegawaian = self::hasKepegawaianRole($user);
-        $managedUnitIds = self::getManagedUnitIds($user);
+        $isKepegawaian = CutiIzinService::hasKepegawaianRole($user);
+        $managedUnitIds = CutiIzinService::getManagedUnitIds($user);
         $targetUnitId = $cuti->karyawan?->unit_kerja_id ? (int) $cuti->karyawan->unit_kerja_id : null;
         $isPjOfUnit = $targetUnitId !== null && in_array($targetUnitId, $managedUnitIds, true);
 
