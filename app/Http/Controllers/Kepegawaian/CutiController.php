@@ -8,30 +8,110 @@ use App\Models\Kepegawaian\Cuti;
 use App\Models\Kepegawaian\Karyawan;
 use App\Models\User;
 use App\Notifications\PengajuanCutiNotification;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class CutiController extends Controller
 {
+    public static function hasKepegawaianRole(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return $user->getRoleNames()
+            ->contains(fn ($role) => strtolower((string) $role) === 'kepegawaian');
+    }
+
+    public static function getManagedUnitIds(?User $user): array
+    {
+        if (!$user) {
+            return [];
+        }
+
+        return $user->unitKerjaYangDipegang()
+            ->pluck('unit_kerjas.id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    public static function getPendingApprovalSummary(?User $user): array
+    {
+        $isKepegawaian = self::hasKepegawaianRole($user);
+        $managedUnitIds = self::getManagedUnitIds($user);
+        $isUnitPj = !empty($managedUnitIds);
+        $canApprove = $isKepegawaian || $isUnitPj;
+
+        if (!$canApprove) {
+            return [
+                'can_approve'    => false,
+                'is_kepegawaian' => false,
+                'is_unit_pj'     => false,
+                'pending_count'  => 0,
+                'pending_items'  => collect(),
+            ];
+        }
+
+        $query = Cuti::with(['karyawan.unitKerja'])
+            ->where('status', 'Pending');
+
+        if (!$isKepegawaian) {
+            $query->whereHas('karyawan', fn ($q) => $q->whereIn('unit_kerja_id', $managedUnitIds));
+        }
+
+        $pendingCount = (clone $query)->count();
+        $pendingItems = $query->latest()->limit(5)->get();
+
+        return [
+            'can_approve'    => true,
+            'is_kepegawaian' => $isKepegawaian,
+            'is_unit_pj'     => $isUnitPj,
+            'pending_count'  => $pendingCount,
+            'pending_items'  => $pendingItems,
+        ];
+    }
+
+    private function notifyApprovers(Karyawan $karyawan, string $title, string $message, string $type = 'info', ?int $excludeUserId = null): void
+    {
+        $unitPjs = $karyawan->unitKerja?->penanggungJawab ?? collect();
+        $kepegawaianUsers = User::whereHas('roles', fn ($q) => $q->whereRaw('LOWER(name) = ?', ['kepegawaian']))->get();
+
+        $recipients = $unitPjs->merge($kepegawaianUsers)->unique('id');
+        if ($excludeUserId !== null) {
+            $recipients = $recipients->where('id', '!=', $excludeUserId);
+        }
+
+        foreach ($recipients as $recipient) {
+            if ($recipient && isset($recipient->id)) {
+                $recipient->notify(new PengajuanCutiNotification([
+                    'title'   => $title,
+                    'message' => $message,
+                    'url'     => route('kepegawaian.cuti.index', ['tab' => 'approval']),
+                    'type'    => $type,
+                ]));
+            }
+        }
+    }
+
     // Menampilkan halaman utama Cuti
     public function index()
     {
         $user = Auth::user();
-    
-        // 1. Cek apakah user adalah admin sistem atau kepegawaian
-        $isSystemAdmin = $user->hasRole(['Super Admin', 'Kepegawaian']) || $user->level === 'admin';
-    
-        // 2. Cek apakah user yang login terdaftar sebagai penanggung jawab di tabel pivot unit_kerja_penanggung_jawab
-        // Kita bisa mengeceknya langsung melalui relasi atau query ke tabel pivot
-        $isUnitPenanggungJawab = \DB::table('unit_kerja_penanggung_jawab')
-            ->where('user_id', $user->id)
-            ->exists();
-    
-        // Gabungkan: Seseorang dianggap memiliki hak akses approval jika dia Admin Sistem ATAU Penanggung Jawab Unit
-        $isAdmin = $isSystemAdmin || $isUnitPenanggungJawab;
-    
-        return view('kepegawaian.cuti.index', compact('isAdmin'));
+        $isKepegawaian = self::hasKepegawaianRole($user);
+        $managedUnitIds = self::getManagedUnitIds($user);
+        $isUnitPenanggungJawab = !empty($managedUnitIds);
+        $isAdmin = $isKepegawaian || $isUnitPenanggungJawab;
+
+        $kepegawaianContacts = User::whereHas('roles', fn ($q) => $q->whereRaw('LOWER(name) = ?', ['kepegawaian']))
+            ->select('id', 'name', 'email', 'phone')
+            ->orderBy('name')
+            ->get();
+
+        return view('kepegawaian.cuti.index', compact(
+            'isAdmin',
+            'isKepegawaian',
+            'isUnitPenanggungJawab',
+            'kepegawaianContacts'
+        ));
     }
 
     // Endpoint AJAX untuk mengambil data cuti yang sudah di-filter
@@ -39,38 +119,44 @@ class CutiController extends Controller
     {
         $user = Auth::user();
         $karyawan = Karyawan::where('user_id_login', $user->id)->first();
-        $isAdmin = $user->hasRole(['super-admin', 'kepegawaian']) || $user->level === 'admin';
-        
-        $query = Cuti::with('karyawan');
+        $isKepegawaian = self::hasKepegawaianRole($user);
+        $managedUnitIds = self::getManagedUnitIds($user);
+        $canApprove = $isKepegawaian || !empty($managedUnitIds);
 
-        // FILTER 1: Berdasarkan Peran & Kepemilikan Data
-        if ($isAdmin) {
-            // Jika admin dan memilih filter "Hanya Punya Saya"
-            if ($request->view_type === 'mine' && $karyawan) {
-                $query->where('user_id', $karyawan->user_id);
+        $query = Cuti::with(['karyawan.unitKerja']);
+
+        if ($request->view_type === 'approval') {
+            if (!$canApprove) {
+                return response()->json(['data' => []]);
             }
-        } else {
-            // Karyawan biasa HANYA bisa melihat datanya sendiri
-            $query->where('user_id', $karyawan->user_id ?? '');
+
+            // Penanggung jawab unit hanya melihat pengajuan cuti anggota unit kerjanya;
+            // Role Kepegawaian melihat seluruh unit kerja (untuk eskalasi / fallback ACC).
+            if (!$isKepegawaian) {
+                $query->whereHas('karyawan', fn ($q) => $q->whereIn('unit_kerja_id', $managedUnitIds));
+            }
+        } elseif ($request->view_type === 'mine' || !$canApprove) {
+            $query->where('user_id', $karyawan->user_id ?? '__NO_KARYAWAN__');
+        } elseif (!$isKepegawaian) {
+            $query->whereHas('karyawan', fn ($q) => $q->whereIn('unit_kerja_id', $managedUnitIds));
         }
 
-        // FILTER 2: Berdasarkan Rentang Waktu (Tanggal Mulai)
         if ($request->filled('start_date') && $request->filled('end_date')) {
             $query->whereBetween('tanggal_mulai', [$request->start_date, $request->end_date]);
         }
 
         $cutis = $query->latest()->get();
 
-        // Format tanggal agar rapi saat dikirim ke frontend AJAX
-        $cutis->map(function($item) {
+        $cutis->map(function ($item) {
             $item->tanggal_format = date('d-m-Y', strtotime($item->tanggal_mulai)) . ' s/d ' . date('d-m-Y', strtotime($item->tanggal_selesai));
-            $item->nama_karyawan = $item->karyawan ? $item->karyawan->first_name . ' ' . ($item->karyawan->last_name ?? '') : '-';
+            $item->nama_karyawan = $item->karyawan ? trim($item->karyawan->first_name . ' ' . ($item->karyawan->last_name ?? '')) : '-';
+            $item->nama_unit = $item->karyawan?->unitKerja?->nama_unit ?? ($item->karyawan?->unit_kerja ?? '-');
             return $item;
         });
 
         return response()->json(['data' => $cutis]);
     }
-    
+
     // 1. STORE (Pengajuan Baru)
     public function store(Request $request)
     {
@@ -84,10 +170,17 @@ class CutiController extends Controller
 
         $karyawan = Karyawan::with('unitKerja.penanggungJawab')
             ->where('user_id_login', Auth::id())
-            ->firstOrFail();
+            ->first();
 
-        $cuti = Cuti::create([
-            'cuti_id'         => 'CT-' . date('Ymd') . rand(100, 999), 
+        if (!$karyawan) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Data profil karyawan tidak ditemukan untuk akun login Anda. Hubungi admin kepegawaian.'
+            ], 404);
+        }
+
+        Cuti::create([
+            'cuti_id'         => 'CT-' . date('Ymd') . rand(100, 999),
             'user_id'         => $karyawan->user_id,
             'jenis_cuti'      => $request->jenis_cuti,
             'tanggal_mulai'   => $request->tanggal_mulai,
@@ -97,20 +190,16 @@ class CutiController extends Controller
             'status'          => 'Pending'
         ]);
 
-        // ================= NOTIFIKASI KE PENANGGUNG JAWAB =================
-        $daftarPenanggungJawab = $karyawan->unitKerja->penanggungJawab ?? collect();
+        $namaPengaju = trim($karyawan->first_name . ' ' . ($karyawan->last_name ?? ''));
+        $namaUnit = $karyawan->unitKerja?->nama_unit ?? ($karyawan->unit_kerja ?? 'Unit Kerja');
 
-        foreach ($daftarPenanggungJawab as $userPJ) {
-            if ($userPJ && isset($userPJ->id)) {
-                $userPJ->notify(new PengajuanCutiNotification([
-                    'title'   => 'Pengajuan Cuti Baru',
-                    'message' => "{$karyawan->first_name} mengajukan {$request->jenis_cuti} selama {$request->jumlah_hari} hari.",
-                    'url'     => route('kepegawaian.cuti.index'),
-                    'type'    => 'info'
-                ]));
-            }
-        }
-        // ==================================================================
+        // Kirim notifikasi ke Penanggung Jawab Unit Kerja DAN User ber-role Kepegawaian
+        $this->notifyApprovers(
+            $karyawan,
+            'Pengajuan Cuti Baru',
+            "{$namaPengaju} ({$namaUnit}) mengajukan {$request->jenis_cuti} selama {$request->jumlah_hari} hari.",
+            'info'
+        );
 
         return response()->json(['status' => 'success', 'message' => 'Pengajuan cuti berhasil dikirim!']);
     }
@@ -129,26 +218,24 @@ class CutiController extends Controller
         $karyawan = Karyawan::with('unitKerja.penanggungJawab')
             ->where('user_id_login', Auth::id())
             ->firstOrFail();
-        
+
         $cuti = Cuti::where('id', $id)
-                    ->where('user_id', $karyawan->user_id)
-                    ->where('status', 'Pending')
-                    ->firstOrFail();
+            ->where('user_id', $karyawan->user_id)
+            ->where('status', 'Pending')
+            ->firstOrFail();
 
         $cuti->update($request->only(['jenis_cuti', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_hari', 'alasan']));
 
-        // Kirim Notifikasi Perubahan ke Penanggung Jawab
-        $daftarPenanggungJawab = $karyawan->unitKerja->penanggungJawab ?? collect();
-        foreach ($daftarPenanggungJawab as $userPJ) {
-            if ($userPJ && isset($userPJ->id)) {
-                $userPJ->notify(new PengajuanCutiNotification([
-                    'title'   => 'Perubahan Pengajuan Cuti',
-                    'message' => "{$karyawan->first_name} memperbarui detail pengajuan cutinya.",
-                    'url'     => route('kepegawaian.cuti.index'),
-                    'type'    => 'warning'
-                ]));
-            }
-        }
+        $namaPengaju = trim($karyawan->first_name . ' ' . ($karyawan->last_name ?? ''));
+        $namaUnit = $karyawan->unitKerja?->nama_unit ?? ($karyawan->unit_kerja ?? 'Unit Kerja');
+
+        // Kirim notifikasi perubahan ke Penanggung Jawab Unit Kerja DAN Kepegawaian
+        $this->notifyApprovers(
+            $karyawan,
+            'Perubahan Pengajuan Cuti',
+            "{$namaPengaju} ({$namaUnit}) memperbarui detail pengajuan cutinya.",
+            'warning'
+        );
 
         return response()->json(['status' => 'success', 'message' => 'Pengajuan cuti berhasil diperbarui!']);
     }
@@ -159,44 +246,51 @@ class CutiController extends Controller
         $karyawan = Karyawan::with('unitKerja.penanggungJawab')
             ->where('user_id_login', Auth::id())
             ->firstOrFail();
-            
+
         $cuti = Cuti::where('id', $id)
-                    ->where('user_id', $karyawan->user_id)
-                    ->where('status', 'Pending')
-                    ->firstOrFail();
-        
+            ->where('user_id', $karyawan->user_id)
+            ->where('status', 'Pending')
+            ->firstOrFail();
+
         $cuti->delete();
 
-        // Kirim Notifikasi Pembatalan ke Penanggung Jawab
-        $daftarPenanggungJawab = $karyawan->unitKerja->penanggungJawab ?? collect();
-        foreach ($daftarPenanggungJawab as $userPJ) {
-            if ($userPJ && isset($userPJ->id)) {
-                $userPJ->notify(new PengajuanCutiNotification([
-                    'title'   => 'Pembatalan Pengajuan Cuti',
-                    'message' => "{$karyawan->first_name} telah membatalkan pengajuan cutinya.",
-                    'url'     => route('kepegawaian.cuti.index'),
-                    'type'    => 'danger'
-                ]));
-            }
-        }
+        $namaPengaju = trim($karyawan->first_name . ' ' . ($karyawan->last_name ?? ''));
+        $namaUnit = $karyawan->unitKerja?->nama_unit ?? ($karyawan->unit_kerja ?? 'Unit Kerja');
+
+        // Kirim notifikasi pembatalan ke Penanggung Jawab Unit Kerja DAN Kepegawaian
+        $this->notifyApprovers(
+            $karyawan,
+            'Pembatalan Pengajuan Cuti',
+            "{$namaPengaju} ({$namaUnit}) telah membatalkan pengajuan cutinya.",
+            'danger'
+        );
 
         return response()->json(['status' => 'success', 'message' => 'Pengajuan cuti dibatalkan!']);
     }
 
-    // 4. UPDATE STATUS / ACC (Ke User Pengaju)
+    // 4. UPDATE STATUS / ACC (Penanggung Jawab Unit Kerja atau Role Kepegawaian)
     public function updateStatus(Request $request, $id)
     {
         $request->validate(['status' => 'required|in:Disetujui,Ditolak']);
-        
-        if (!Auth::user()->hasRole(['super-admin', 'kepegawaian']) && Auth::user()->level !== 'admin') {
-            return response()->json(['message' => 'Anda tidak memiliki akses.'], 403);
+
+        $user = Auth::user();
+        $cuti = Cuti::with('karyawan.unitKerja.penanggungJawab')->findOrFail($id);
+
+        $isKepegawaian = self::hasKepegawaianRole($user);
+        $managedUnitIds = self::getManagedUnitIds($user);
+        $targetUnitId = $cuti->karyawan?->unit_kerja_id ? (int) $cuti->karyawan->unit_kerja_id : null;
+        $isPjOfUnit = $targetUnitId !== null && in_array($targetUnitId, $managedUnitIds, true);
+
+        if (!$isKepegawaian && !$isPjOfUnit) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki akses. Persetujuan hanya dapat dilakukan oleh Penanggung Jawab Unit Kerja atau Kepegawaian.'
+            ], 403);
         }
-    
-        $cuti = Cuti::with('karyawan')->findOrFail($id);
-        
+
+        $roleTag = ($isKepegawaian && !$isPjOfUnit) ? ' (Kepegawaian)' : '';
         $cuti->update([
             'status'      => $request->status,
-            'approved_by' => Auth::user()->name 
+            'approved_by' => $user->name . $roleTag,
         ]);
 
         // Kirim Notifikasi Status ke User Pengaju
@@ -207,13 +301,28 @@ class CutiController extends Controller
                 $badgeType = $request->status === 'Disetujui' ? 'success' : 'danger';
                 $userPengaju->notify(new PengajuanCutiNotification([
                     'title'   => 'Status Pengajuan Cuti',
-                    'message' => "Pengajuan cuti Anda telah {$request->status} oleh " . Auth::user()->name,
+                    'message' => "Pengajuan cuti Anda telah {$request->status} oleh {$user->name}{$roleTag}.",
                     'url'     => route('kepegawaian.cuti.index'),
                     'type'    => $badgeType
                 ]));
             }
         }
-    
+
+        // Beri tahu Penanggung Jawab Unit / Kepegawaian lain bahwa pengajuan sudah dikonfirmasi
+        if ($karyawanPengaju) {
+            $namaPengaju = trim($karyawanPengaju->first_name . ' ' . ($karyawanPengaju->last_name ?? ''));
+            $namaUnit = $karyawanPengaju->unitKerja?->nama_unit ?? ($karyawanPengaju->unit_kerja ?? 'Unit Kerja');
+            $badgeType = $request->status === 'Disetujui' ? 'success' : 'danger';
+
+            $this->notifyApprovers(
+                $karyawanPengaju,
+                "Cuti {$request->status}",
+                "Pengajuan cuti {$namaPengaju} ({$namaUnit}) telah {$request->status} oleh {$user->name}{$roleTag}.",
+                $badgeType,
+                $user->id
+            );
+        }
+
         return response()->json(['status' => 'success', 'message' => 'Status pengajuan berhasil diperbarui!']);
     }
 }

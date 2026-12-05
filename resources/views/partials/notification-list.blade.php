@@ -1,17 +1,21 @@
 @forelse(auth()->user()->unreadNotifications as $notification)
-<a href="{{ $notification->data['url'] }}" class="py-6 px-7 d-flex align-items-center dropdown-item">
-    <span class="me-3">
-        @php
-        $imgUrl = $notification->data['image'] ?? 'user-1.jpg';
-        if (!filter_var($imgUrl, FILTER_VALIDATE_URL)) {
+@php
+    $imgUrl = $notification->data['image'] ?? 'dist/assets/images/profile/user-1.jpg';
+    if (!filter_var($imgUrl, FILTER_VALIDATE_URL)) {
         $imgUrl = asset($imgUrl);
-        }
-        @endphp
-        <img src="{{ $imgUrl }}" alt="user" class="rounded-circle" width="48" height="48" />
+    }
+    $notifType = $notification->data['type'] ?? 'info';
+@endphp
+<a href="{{ $notification->data['url'] ?? '#' }}" class="py-6 px-7 d-flex align-items-start dropdown-item border-bottom">
+    <span class="me-3 flex-shrink-0">
+        <img src="{{ $imgUrl }}" alt="user" class="rounded-circle" width="44" height="44" style="object-fit: cover;" />
     </span>
     <div class="w-100">
-        <h6 class="mb-1 fw-semibold lh-base">{{ $notification->data['title'] }}</h6>
-        <span class="fs-2 d-block text-body-secondary">{{ $notification->data['message'] }}</span>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+            <h6 class="mb-0 fw-semibold lh-base">{{ $notification->data['title'] ?? 'Notifikasi' }}</h6>
+            <span class="badge bg-{{ $notifType }}-subtle text-{{ $notifType }} fs-1 text-capitalize">{{ $notifType }}</span>
+        </div>
+        <span class="fs-2 d-block text-body-secondary text-wrap">{{ $notification->data['message'] ?? '-' }}</span>
         <small class="text-muted fs-1">{{ $notification->created_at->diffForHumans() }}</small>
     </div>
 </a>

@@ -3,6 +3,59 @@
 @section('title', 'Dashboard Utama')
 
 @section('content')
+@if(!empty($cutiApprovalNotice['can_approve']) && ($cutiApprovalNotice['pending_count'] ?? 0) > 0)
+<div class="row mb-4">
+	<div class="col-12">
+		<div class="card border border-warning shadow-sm mb-0" style="background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);">
+			<div class="card-body p-4">
+				<div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+					<div class="d-flex align-items-start gap-3">
+						<div class="p-3 bg-warning-subtle text-warning rounded-circle flex-shrink-0">
+							<i class="ti ti-calendar-exclamation fs-6"></i>
+						</div>
+						<div>
+							<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+								<h5 class="fw-bold mb-0 text-dark">
+									Perhatian: {{ $cutiApprovalNotice['pending_count'] }} Pengajuan Cuti Menunggu Konfirmasi
+								</h5>
+								<span class="badge bg-warning text-dark fw-semibold">
+									{{ $cutiApprovalNotice['is_kepegawaian'] ? 'Akses Kepegawaian (Semua Unit)' : 'Penanggung Jawab Unit Kerja' }}
+								</span>
+							</div>
+							<p class="text-muted fs-2 mb-2">
+								@if($cutiApprovalNotice['is_kepegawaian'])
+									Terdapat pengajuan cuti berstatus <strong>Pending</strong> yang membutuhkan tindak lanjut persetujuan dari Penanggung Jawab unit atau Kepegawaian.
+								@else
+									Terdapat pengajuan cuti dari anggota unit kerja Anda. Apabila Anda berhalangan melakukan konfirmasi, silakan hubungi bagian <strong>Kepegawaian</strong> untuk proses ACC.
+								@endif
+							</p>
+							<div class="d-flex flex-wrap gap-2">
+								@foreach($cutiApprovalNotice['pending_items'] as $pendingCuti)
+									@php
+										$pKaryawan = $pendingCuti->karyawan;
+										$pNama = $pKaryawan ? trim($pKaryawan->first_name . ' ' . ($pKaryawan->last_name ?? '')) : '-';
+										$pUnit = $pKaryawan?->unitKerja?->nama_unit ?? ($pKaryawan?->unit_kerja ?? '-');
+									@endphp
+									<span class="badge bg-white text-dark border fw-normal px-2 py-1">
+										<strong>{{ $pNama }}</strong> ({{ $pUnit }}) &bull; {{ $pendingCuti->jenis_cuti }} ({{ $pendingCuti->jumlah_hari }} hari)
+									</span>
+								@endforeach
+							</div>
+						</div>
+					</div>
+					<div class="flex-shrink-0">
+						<a href="{{ route('kepegawaian.cuti.index', ['tab' => 'approval']) }}" class="btn btn-warning text-dark fw-semibold d-flex align-items-center gap-2">
+							<i class="ti ti-checks fs-4"></i>
+							<span>Proses Persetujuan Cuti</span>
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+@endif
+
 <div class="row">
 	<div class="col-lg-12 col-xl-8 d-flex align-items-stretch">
 		<div class="card w-100 bg-primary-subtle overflow-hidden shadow-none">

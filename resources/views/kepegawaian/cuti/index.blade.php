@@ -40,17 +40,21 @@
         </div>
     </div>
 
+    @php
+        $openApprovalTab = $isAdmin && request('tab') === 'approval';
+    @endphp
+
     <!-- NAV TABS UNTUK MEMISAHKAN TABEL -->
     <div class="card border-0 shadow-sm mb-4 bg-white">
         <div class="card-body py-2 px-3">
             <ul class="nav nav-pills custom-nav-pills justify-content-start gap-2 my-2" id="pills-tab" role="tablist">
                 <!-- TAB 1: CUTI SAYA -->
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-pill transition-all" 
+                    <button class="nav-link {{ !$openApprovalTab ? 'active' : '' }} d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-pill transition-all" 
                             id="pills-mandiri-tab" 
                             data-bs-toggle="pill" 
                             data-bs-target="#pills-mandiri" 
-                            type="button" role="tab" aria-controls="pills-mandiri" aria-selected="true">
+                            type="button" role="tab" aria-controls="pills-mandiri" aria-selected="{{ !$openApprovalTab ? 'true' : 'false' }}">
                         <i class="ti ti-user fs-5 text-primary"></i> 
                         <span>Cuti Saya</span>
                     </button>
@@ -59,15 +63,14 @@
                 <!-- TAB 2: PERSETUJUAN / APPROVAL -->
                 @if($isAdmin)
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-pill transition-all text-dark" 
+                    <button class="nav-link {{ $openApprovalTab ? 'active' : '' }} d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-pill transition-all text-dark" 
                             id="pills-approval-tab" 
                             data-bs-toggle="pill" 
                             data-bs-target="#pills-approval" 
-                            type="button" role="tab" aria-controls="pills-approval" aria-selected="false">
+                            type="button" role="tab" aria-controls="pills-approval" aria-selected="{{ $openApprovalTab ? 'true' : 'false' }}">
                         <i class="ti ti-users fs-5 text-primary"></i> 
                         <span>Persetujuan Unit</span>
-                        <!-- Optional: Badge counter jika ingin menampilkan jumlah pending secara dinamis -->
-                        <!-- <span class="badge bg-danger rounded-pill ms-1" id="pending-approval-count">0</span> -->
+                        <span class="badge bg-danger rounded-pill ms-1 d-none" id="pending-approval-count">0</span>
                     </button>
                 </li>
                 @endif
@@ -77,7 +80,7 @@
 
     <div class="tab-content" id="pills-tabContent">
         <!-- TAB 1: CUTI MILIK SENDIRI -->
-        <div class="tab-pane fade show active" id="pills-mandiri" role="tabpanel" aria-labelledby="pills-mandiri-tab" tabindex="0">
+        <div class="tab-pane fade {{ !$openApprovalTab ? 'show active' : '' }}" id="pills-mandiri" role="tabpanel" aria-labelledby="pills-mandiri-tab" tabindex="0">
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <div class="mb-3 d-flex justify-content-between align-items-center">
@@ -106,14 +109,27 @@
             </div>
         </div>
 
-        <!-- TAB 2: PERSETUJUAN / APPROVAL (KHUSUS PENANGGUNG JAWAB/ADMIN) -->
+        <!-- TAB 2: PERSETUJUAN / APPROVAL (KHUSUS PENANGGUNG JAWAB UNIT / KEPEGAWAIAN) -->
         @if($isAdmin)
-        <div class="tab-pane fade" id="pills-approval" role="tabpanel" aria-labelledby="pills-approval-tab" tabindex="0">
+        <div class="tab-pane fade {{ $openApprovalTab ? 'show active' : '' }}" id="pills-approval" role="tabpanel" aria-labelledby="pills-approval-tab" tabindex="0">
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <div class="mb-3">
-                        <h5 class="card-title fw-semibold mb-0">Persetujuan Cuti Bawahan / Unit Kerja</h5>
-                        <p class="text-muted fs-2">Kelola dan tinjau pengajuan cuti yang masuk dari anggota unit Anda.</p>
+                        <h5 class="card-title fw-semibold mb-1">Persetujuan Cuti Unit Kerja</h5>
+                        <p class="text-muted fs-2 mb-2">Kelola dan tinjau pengajuan cuti yang masuk sesuai kewenangan Anda.</p>
+
+                        <div class="alert alert-light-info border border-info-subtle text-dark mb-0 py-2 px-3 fs-2">
+                            @if(!empty($isKepegawaian))
+                                <i class="ti ti-shield-check text-info me-1"></i>
+                                <strong>Mode Role Kepegawaian:</strong> Anda dapat melihat dan memberikan ACC/Tolak untuk pengajuan cuti dari <strong>seluruh unit kerja</strong> (termasuk saat Penanggung Jawab unit berhalangan).
+                            @else
+                                <i class="ti ti-info-circle text-info me-1"></i>
+                                <strong>Mode Penanggung Jawab Unit:</strong> Anda hanya melihat pengajuan cuti anggota unit kerja yang Anda ampu. Jika Anda berhalangan memberikan konfirmasi, silakan hubungi bagian <strong>Kepegawaian</strong> untuk proses ACC
+                                @if(!empty($kepegawaianContacts) && $kepegawaianContacts->isNotEmpty())
+                                    ({{ $kepegawaianContacts->map(fn($k) => $k->name . ($k->phone ? ' - ' . $k->phone : ''))->implode(', ') }}).
+                                @endif
+                            @endif
+                        </div>
                     </div>
 
                     <div class="table-responsive">
@@ -122,11 +138,13 @@
                                 <tr>
                                     <th>ID Cuti</th>
                                     <th>Nama Pegawai</th>
+                                    <th>Unit Kerja</th>
                                     <th>Jenis Cuti</th>
                                     <th>Tanggal Cuti</th>
                                     <th>Jumlah Hari</th>
                                     <th>Status</th>
-                                    <th class="text-center" width="20%">Aksi</th>
+                                    <th>Diproses Oleh</th>
+                                    <th class="text-center" width="16%">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -204,6 +222,10 @@
                         <td id="det-nama"></td>
                     </tr>
                     <tr>
+                        <td class="fw-semibold text-muted">Unit Kerja</td>
+                        <td id="det-unit"></td>
+                    </tr>
+                    <tr>
                         <td class="fw-semibold text-muted">ID Cuti</td>
                         <td id="det-id"></td>
                     </tr>
@@ -230,6 +252,10 @@
                     <tr>
                         <td class="fw-semibold text-muted">Status</td>
                         <td id="det-status"></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold text-muted">Diproses Oleh</td>
+                        <td id="det-approved-by"></td>
                     </tr>
                 </table>
             </div>
@@ -293,6 +319,7 @@
 
         // 2. Inisialisasi DataTable: Tabel Persetujuan Bawahan (Approval)
         @if($isAdmin)
+        var approvalCache = {};
         var tableApproval = $('#table-cuti-approval').DataTable({
             responsive: true,
             processing: true,
@@ -300,11 +327,27 @@
             ajax: {
                 url: "{{ route('kepegawaian.cuti.data') }}",
                 type: "GET",
-                data: { view_type: 'approval' } // Pastikan endpoint controller Anda mendukung filter 'approval' / semua pegawai unit
+                data: { view_type: 'approval' },
+                dataSrc: function(res) {
+                    const rows = res.data || [];
+                    approvalCache = {};
+                    let pendingTotal = 0;
+                    rows.forEach(item => {
+                        approvalCache[item.id] = item;
+                        if (item.status === 'Pending') pendingTotal++;
+                    });
+                    if (pendingTotal > 0) {
+                        $('#pending-approval-count').text(pendingTotal).removeClass('d-none');
+                    } else {
+                        $('#pending-approval-count').addClass('d-none');
+                    }
+                    return rows;
+                }
             },
             columns: [
                 { data: 'cuti_id', render: val => `<span class="fw-bold">${val}</span>` },
                 { data: 'nama_karyawan' },
+                { data: 'nama_unit', render: val => `<span class="badge bg-light text-dark border">${val || '-'}</span>` },
                 { data: 'jenis_cuti' },
                 { data: 'tanggal_format' },
                 { data: 'jumlah_hari', render: val => `${val} Hari` },
@@ -316,28 +359,24 @@
                         return '<span class="badge bg-danger-subtle text-danger">Ditolak</span>';
                     }
                 },
+                { data: 'approved_by', render: val => val ? `<span class="text-muted fs-2">${val}</span>` : '<span class="text-muted">-</span>' },
                 { 
                     data: null,
                     orderable: false,
                     className: 'text-center',
                     render: function(data) {
-                        let action = `<button class="btn btn-sm btn-info text-white btn-detail" 
-                            data-id="${data.id}" 
-                            data-cuti_id="${data.cuti_id}"
-                            data-nama="${data.nama_karyawan}" 
-                            data-jenis="${data.jenis_cuti}" 
-                            data-mulai="${data.tanggal_mulai}" 
-                            data-selesai="${data.tanggal_selesai}" 
-                            data-hari="${data.jumlah_hari}" 
-                            data-alasan="${data.alasan}" 
-                            data-status="${data.status}">
+                        return `<button class="btn btn-sm btn-info text-white btn-detail" data-id="${data.id}">
                             <i class="ti ti-eye"></i> Detail & Review
                         </button>`;
-                        return action;
                     }
                 }
             ],
             language: { search: "Cari:", lengthMenu: "Tampilkan _MENU_ data", emptyTable: "Tidak ada pengajuan cuti masuk." }
+        });
+
+        $('button[data-bs-toggle="pill"]').on('shown.bs.tab', function () {
+            if (tableApproval) tableApproval.columns.adjust();
+            if (tableMandiri) tableMandiri.columns.adjust();
         });
         @endif
 
@@ -403,9 +442,10 @@
                     $('#modal-cuti').modal('hide');
                     Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message, timer: 2000, showConfirmButton: false });
                     tableMandiri.ajax.reload(null, false);
+                    if (typeof tableApproval !== 'undefined') tableApproval.ajax.reload(null, false);
                 },
                 error: function(xhr) {
-                    Swal.fire('Gagal', xhr.responseJSON.message || 'Periksa kembali inputan anda.', 'error');
+                    Swal.fire('Gagal', xhr.responseJSON?.message || 'Periksa kembali inputan anda.', 'error');
                 }
             });
         });
@@ -423,6 +463,7 @@
                         success: function(res) {
                             Swal.fire({ icon: 'success', title: 'Terhapus', text: res.message, timer: 2000, showConfirmButton: false });
                             tableMandiri.ajax.reload(null, false);
+                            if (typeof tableApproval !== 'undefined') tableApproval.ajax.reload(null, false);
                         }
                     });
                 }
@@ -431,17 +472,21 @@
 
         // Klik Tombol Detail & Review Pengajuan Bawahan
         $(document).on('click', '.btn-detail', function() {
-            let btn = $(this);
-            let id = btn.data('id');
-            let status = btn.data('status');
+            let id = $(this).data('id');
+            let item = (typeof approvalCache !== 'undefined' && approvalCache[id]) ? approvalCache[id] : null;
+            if (!item) return;
 
-            $('#det-nama').text(btn.data('nama'));
-            $('#det-id').text(btn.data('cuti_id'));
-            $('#det-jenis').text(btn.data('jenis'));
-            $('#det-mulai').text(btn.data('mulai'));
-            $('#det-selesai').text(btn.data('selesai'));
-            $('#det-hari').text(btn.data('hari') + ' Hari');
-            $('#det-alasan').text(btn.data('alasan'));
+            let status = item.status;
+
+            $('#det-nama').text(item.nama_karyawan || '-');
+            $('#det-unit').text(item.nama_unit || '-');
+            $('#det-id').text(item.cuti_id || '-');
+            $('#det-jenis').text(item.jenis_cuti || '-');
+            $('#det-mulai').text(item.tanggal_mulai || '-');
+            $('#det-selesai').text(item.tanggal_selesai || '-');
+            $('#det-hari').text((item.jumlah_hari || 0) + ' Hari');
+            $('#det-alasan').text(item.alasan || '-');
+            $('#det-approved-by').text(item.approved_by || '-');
             
             let badgeStatus = '';
             if(status === 'Pending') badgeStatus = '<span class="badge bg-warning-subtle text-warning">Pending</span>';
@@ -476,7 +521,11 @@
                         success: function(res) {
                             $('#modal-detail-cuti').modal('hide');
                             Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message, timer: 2000, showConfirmButton: false });
-                            tableApproval.ajax.reload(null, false);
+                            if (typeof tableApproval !== 'undefined') tableApproval.ajax.reload(null, false);
+                            tableMandiri.ajax.reload(null, false);
+                        },
+                        error: function(xhr) {
+                            Swal.fire('Gagal', xhr.responseJSON?.message || 'Tidak dapat memproses status pengajuan.', 'error');
                         }
                     });
                 }

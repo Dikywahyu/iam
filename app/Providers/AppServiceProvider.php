@@ -344,6 +344,12 @@ class AppServiceProvider extends ServiceProvider
             $view->with('menus', $menus);
         });
 
+        View::composer('dashboard', function ($view) {
+            $user = auth()->user();
+            $cutiApprovalNotice = \App\Http\Controllers\Kepegawaian\CutiController::getPendingApprovalSummary($user);
+            $view->with('cutiApprovalNotice', $cutiApprovalNotice);
+        });
+
 
         config(['google2fa.view' => 'auth.2fa.index']);
         Passport::tokensExpireIn(now()->addDays(15));
