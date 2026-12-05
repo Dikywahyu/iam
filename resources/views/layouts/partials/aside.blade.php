@@ -56,7 +56,6 @@
                             <span class="hide-menu text-uppercase fw-bold fs-2">{{ $categoryLabel }}</span>
                         </span>
                         <span class="category-meta d-flex align-items-center gap-1 hide-menu">
-                            <span class="badge rounded-pill {{ $isCategoryActive ? 'bg-primary-subtle text-primary' : 'bg-light text-muted' }} fs-1 px-2">{{ $items->count() }}</span>
                             <i class="ti ti-chevron-down category-chevron"></i>
                         </span>
                     </li>
