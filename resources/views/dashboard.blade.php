@@ -86,61 +86,98 @@
 @endif
 
 @if($ps && (($ps['total_cuti_kali'] ?? 0) > 0 || ($ps['total_izin_kali'] ?? 0) > 0 || !empty($dn['can_request_cuti'])))
-<div class="row mb-4">
-	<div class="col-12">
-		<div class="card border {{ ($ps['total_cuti_kali'] ?? 0) > 0 ? 'border-info' : 'border-light-subtle' }} shadow-sm mb-0" style="background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);">
-			<div class="card-body p-4">
-				<div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-					<div class="d-flex align-items-start gap-3">
-						<div class="p-3 bg-info-subtle text-info rounded-circle flex-shrink-0">
-							<i class="ti ti-calendar-stats fs-6"></i>
-						</div>
-						<div>
-							<h5 class="fw-bold mb-1 text-dark">
-								Informasi Kuota Cuti &amp; Riwayat Izin Anda (Tahun {{ $ps['tahun'] }})
-							</h5>
-							@if(($ps['total_cuti_kali'] ?? 0) > 0)
-								<p class="text-dark fs-2 mb-2">
-									Anda tercatat pernah mengambil cuti sebanyak <strong>{{ $ps['total_cuti_kali'] }}x ({{ $ps['total_cuti_hari'] }} hari)</strong>
-									@if(($ps['cuti_tambahan_kali'] ?? 0) > 0)
-										[termasuk {{ $ps['cuti_tambahan_kali'] }}x cuti tambahan di luar kuota]
-									@endif
-									dan mengajukan izin sebanyak <strong>{{ $ps['total_izin_kali'] }}x</strong>.
-									Sisa kuota Cuti Tahunan Anda: <strong class="{{ $ps['sisa_kuota_cuti'] <= 2 ? 'text-danger' : 'text-success' }}">{{ $ps['sisa_kuota_cuti'] }} / {{ $ps['kuota_tahunan'] }} hari</strong>
-									(maks. {{ $ps['batas_bulanan'] }} hari/bulan; sisa bulan ini: <strong>{{ $ps['sisa_kuota_bulan_ini'] }} hari</strong>).
-								</p>
-							@else
-								<p class="text-muted fs-2 mb-2">
-									Kuota Cuti Tahunan Anda tahun {{ $ps['tahun'] }} masih utuh <strong>{{ $ps['sisa_kuota_cuti'] }} / {{ $ps['kuota_tahunan'] }} hari</strong> (maks. {{ $ps['batas_bulanan'] }} hari/bulan),
-									dan tercatat <strong>{{ $ps['total_izin_kali'] }}x</strong> pengajuan izin tahun ini.
-								</p>
-							@endif
-							<div class="d-flex flex-wrap gap-2">
-								<span class="badge bg-primary-subtle text-primary px-3 py-1">
-									Cuti Diambil: <strong>{{ $ps['total_cuti_kali'] }}x</strong> ({{ $ps['total_cuti_hari'] }} hari)
-								</span>
-								<span class="badge bg-success-subtle text-success px-3 py-1">
-									Sisa Kuota Cuti Tahunan: <strong>{{ $ps['sisa_kuota_cuti'] }} / {{ $ps['kuota_tahunan'] }} hari</strong>
-								</span>
-								<span class="badge bg-warning-subtle text-warning px-3 py-1">
-									Terpakai Bulan Ini: <strong>{{ $ps['cuti_tahunan_bulan_ini'] }} / {{ $ps['batas_bulanan'] }} hari</strong>
-								</span>
-								<span class="badge bg-info-subtle text-info px-3 py-1">
-									Sudah Izin: <strong>{{ $ps['total_izin_kali'] }}x</strong> ({{ $ps['izin_disetujui_kali'] }} disetujui, {{ $ps['izin_pending_kali'] }} pending)
-								</span>
-							</div>
-						</div>
-					</div>
-					<div class="d-flex gap-2 flex-shrink-0">
-						@if(!empty($dn['can_request_cuti']))
-						<a href="{{ route('kepegawaian.cuti.index') }}" class="btn btn-sm btn-outline-primary fw-semibold">
-							<i class="ti ti-calendar-plus me-1"></i> Menu Cuti
-						</a>
-						@endif
-						<a href="{{ route('kepegawaian.perizinan.index') }}" class="btn btn-sm btn-outline-info fw-semibold">
-							<i class="ti ti-file-text me-1"></i> Menu Perizinan
-						</a>
-					</div>
+@php
+	$kuotaPct = ($ps['kuota_tahunan'] ?? 12) > 0
+		? min(100, round((($ps['sisa_kuota_cuti'] ?? 0) / $ps['kuota_tahunan']) * 100))
+		: 0;
+@endphp
+<div class="row g-3 mb-4">
+	<div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2">
+		<div class="d-flex align-items-center gap-2">
+			<span class="badge bg-primary rounded-circle p-2 d-inline-flex align-items-center justify-content-center">
+				<i class="ti ti-calendar-stats fs-4 text-white"></i>
+			</span>
+			<div>
+				<h6 class="fw-bold mb-0 text-dark">Kuota Cuti &amp; Riwayat Izin ({{ $ps['tahun'] }})</h6>
+				@if(($ps['total_cuti_kali'] ?? 0) > 0)
+					<small class="text-muted">Pernah mengambil cuti <strong>{{ $ps['total_cuti_kali'] }}x</strong> &bull; Sisa kuota tahunan <strong>{{ $ps['sisa_kuota_cuti'] }} hari</strong> &bull; Izin <strong>{{ $ps['total_izin_kali'] }}x</strong></small>
+				@else
+					<small class="text-muted">Ringkasan jatah cuti tahunan &amp; pengajuan izin Anda</small>
+				@endif
+			</div>
+		</div>
+		<div class="d-flex gap-2">
+			@if(!empty($dn['can_request_cuti']))
+			<a href="{{ route('kepegawaian.cuti.index') }}" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
+				<i class="ti ti-calendar-plus me-1"></i> Cuti
+			</a>
+			@endif
+			<a href="{{ route('kepegawaian.perizinan.index') }}" class="btn btn-sm btn-info text-white rounded-pill px-3 fw-semibold">
+				<i class="ti ti-file-text me-1"></i> Izin
+			</a>
+		</div>
+	</div>
+
+	{{-- Card 1: Total Cuti Diambil --}}
+	<div class="col-6 col-xl-3">
+		<div class="card border-0 shadow-sm h-100 mb-0 text-white overflow-hidden" style="background: linear-gradient(135deg, #5d87ff 0%, #3b66f5 100%);">
+			<div class="card-body p-3 position-relative">
+				<div class="d-flex justify-content-between align-items-start mb-2">
+					<span class="fs-2 fw-semibold opacity-75 text-uppercase">Cuti Diambil</span>
+					<span class="p-2 rounded-3" style="background: rgba(255,255,255,0.2);"><i class="ti ti-luggage fs-5"></i></span>
+				</div>
+				<h3 class="fw-bold text-white mb-1">{{ $ps['total_cuti_kali'] }}x <span class="fs-3 fw-normal opacity-75">({{ $ps['total_cuti_hari'] }} hr)</span></h3>
+				<div class="fs-1 opacity-75">
+					Tambahan non-kuota: <strong>{{ $ps['cuti_tambahan_kali'] }}x</strong>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{{-- Card 2: Sisa Kuota Tahunan --}}
+	<div class="col-6 col-xl-3">
+		<div class="card border-0 shadow-sm h-100 mb-0 text-white overflow-hidden" style="background: linear-gradient(135deg, #13deb9 0%, #0ea584 100%);">
+			<div class="card-body p-3 position-relative">
+				<div class="d-flex justify-content-between align-items-start mb-2">
+					<span class="fs-2 fw-semibold opacity-75 text-uppercase">Sisa Kuota Cuti</span>
+					<span class="p-2 rounded-3" style="background: rgba(255,255,255,0.2);"><i class="ti ti-calendar-check fs-5"></i></span>
+				</div>
+				<h3 class="fw-bold text-white mb-1">{{ $ps['sisa_kuota_cuti'] }} <span class="fs-3 fw-normal opacity-75">/ {{ $ps['kuota_tahunan'] }} Hari</span></h3>
+				<div class="progress mt-2 mb-1" style="height: 5px; background: rgba(255,255,255,0.28);">
+					<div class="progress-bar bg-white" style="width: {{ $kuotaPct }}%;"></div>
+				</div>
+				<div class="fs-1 opacity-75">Terpakai tahun ini: <strong>{{ $ps['cuti_tahunan_hari'] }} hr</strong></div>
+			</div>
+		</div>
+	</div>
+
+	{{-- Card 3: Batas Bulanan --}}
+	<div class="col-6 col-xl-3">
+		<div class="card border-0 shadow-sm h-100 mb-0 text-white overflow-hidden" style="background: linear-gradient(135deg, #ffae1f 0%, #f5820d 100%);">
+			<div class="card-body p-3 position-relative">
+				<div class="d-flex justify-content-between align-items-start mb-2">
+					<span class="fs-2 fw-semibold opacity-75 text-uppercase">Kuota Bulan Ini</span>
+					<span class="p-2 rounded-3" style="background: rgba(255,255,255,0.2);"><i class="ti ti-calendar-time fs-5"></i></span>
+				</div>
+				<h3 class="fw-bold text-white mb-1">{{ $ps['cuti_tahunan_bulan_ini'] }} <span class="fs-3 fw-normal opacity-75">/ {{ $ps['batas_bulanan'] }} Hari</span></h3>
+				<div class="fs-1 opacity-75">
+					Sisa jatah bulan ini: <strong>{{ $ps['sisa_kuota_bulan_ini'] }} hr</strong>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{{-- Card 4: Riwayat Izin --}}
+	<div class="col-6 col-xl-3">
+		<div class="card border-0 shadow-sm h-100 mb-0 text-white overflow-hidden" style="background: linear-gradient(135deg, #49beff 0%, #0284c7 100%);">
+			<div class="card-body p-3 position-relative">
+				<div class="d-flex justify-content-between align-items-start mb-2">
+					<span class="fs-2 fw-semibold opacity-75 text-uppercase">Sudah Izin</span>
+					<span class="p-2 rounded-3" style="background: rgba(255,255,255,0.2);"><i class="ti ti-clock-check fs-5"></i></span>
+				</div>
+				<h3 class="fw-bold text-white mb-1">{{ $ps['total_izin_kali'] }}x <span class="fs-3 fw-normal opacity-75">Izin</span></h3>
+				<div class="fs-1 opacity-75">
+					{{ $ps['izin_disetujui_kali'] }} Disetujui &bull; {{ $ps['izin_pending_kali'] }} Pending
 				</div>
 			</div>
 		</div>

@@ -16,6 +16,7 @@ use App\Http\Controllers\Kepegawaian\{
     PortalSlipController,
     ProfilKaryawanController,
     CutiController,
+    JenisCutiController,
     PerizinanController, 
     UnitKerjaController, 
     KomponenGajiController, 
@@ -387,6 +388,15 @@ Route::middleware(['auth'])->group(function () {
             
             // Approval Admin
             Route::post('/status/{id}', [CutiController::class, 'updateStatus'])->name('status');
+        });
+
+        // Route Master Jenis Cuti (Khusus Super Admin & Kepegawaian)
+        Route::middleware(['auth'])->prefix('jenis-cuti')->name('jenis_cuti.')->group(function () {
+            Route::get('/', [JenisCutiController::class, 'index'])->name('index');
+            Route::get('/data', [JenisCutiController::class, 'getData'])->name('data');
+            Route::post('/store', [JenisCutiController::class, 'storeOrUpdate'])->name('store');
+            Route::post('/{id}/toggle-active', [JenisCutiController::class, 'toggleActive'])->name('toggle');
+            Route::delete('/{id}', [JenisCutiController::class, 'destroy'])->name('destroy');
         });
         
         // Route untuk Perizinan 

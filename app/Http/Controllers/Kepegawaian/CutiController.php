@@ -207,16 +207,6 @@ class CutiController extends Controller
             ], 403);
         }
 
-        $allowedTypeKeys = array_keys(CutiIzinService::getCutiTypes());
-
-        $request->validate([
-            'jenis_cuti'      => ['required', 'string', Rule::in($allowedTypeKeys)],
-            'tanggal_mulai'   => 'required|date',
-            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
-            'jumlah_hari'     => 'required|integer|min:1',
-            'alasan'          => 'required|string'
-        ]);
-
         $karyawan = Karyawan::with('unitKerja.penanggungJawab')
             ->where('user_id_login', $user->id)
             ->firstOrFail();
@@ -225,6 +215,20 @@ class CutiController extends Controller
             ->where('user_id', $karyawan->user_id)
             ->where('status', 'Pending')
             ->firstOrFail();
+
+        $allowedTypeKeys = collect(array_keys(CutiIzinService::getCutiTypes()))
+            ->push($cuti->jenis_cuti)
+            ->unique()
+            ->values()
+            ->all();
+
+        $request->validate([
+            'jenis_cuti'      => ['required', 'string', Rule::in($allowedTypeKeys)],
+            'tanggal_mulai'   => 'required|date',
+            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
+            'jumlah_hari'     => 'required|integer|min:1',
+            'alasan'          => 'required|string'
+        ]);
 
         $quotaError = CutiIzinService::validateCutiQuota(
             $karyawan->user_id,

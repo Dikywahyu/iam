@@ -3,12 +3,14 @@
 namespace App\Services\Kepegawaian;
 
 use App\Models\Kepegawaian\Cuti;
+use App\Models\Kepegawaian\JenisCuti;
 use App\Models\Kepegawaian\Karyawan;
 use App\Models\Kepegawaian\Perizinan;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 class CutiIzinService
 {
@@ -20,6 +22,16 @@ class CutiIzinService
 
         return $user->getRoleNames()
             ->contains(fn ($role) => strtolower((string) $role) === 'kepegawaian');
+    }
+
+    public static function canManageJenisCuti(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return $user->getRoleNames()
+            ->contains(fn ($role) => in_array(strtolower((string) $role), ['super admin', 'super-admin', 'kepegawaian'], true));
     }
 
     public static function canUserRequestCuti(?User $user): bool
@@ -56,14 +68,100 @@ class CutiIzinService
             ->all();
     }
 
-    public static function getCutiTypes(): array
+    /**
+     * Memastikan tabel jenis_cutis terisi default dari config jika baru dimigrasi dan masih kosong.
+     */
+    public static function ensureDefaultJenisCutiSeeded(): bool
     {
+        try {
+            if (!Schema::hasTable('jenis_cutis')) {
+                return false;
+            }
+
+            if (JenisCuti::count() === 0) {
+                $defaults = config('kepegawaian.cuti.types', []);
+                $annualQuota = (int) config('kepegawaian.cuti.annual_quota_days', 12);
+                $monthlyLimit = (int) config('kepegawaian.cuti.annual_monthly_limit_days', 2);
+                $order = 1;
+
+                foreach ($defaults as $key => $meta) {
+                    $isAnnual = !empty($meta['counts_toward_annual_quota']);
+                    JenisCuti::create([
+                        'nama'                       => $meta['label'] ?? $key,
+                        'counts_toward_annual_quota' => $isAnnual,
+                        'max_per_year'               => $isAnnual ? $annualQuota : ($meta['max_per_year'] ?? null),
+                        'max_per_month'              => $isAnnual ? $monthlyLimit : ($meta['max_per_month'] ?? null),
+                        'max_days_per_request'       => $meta['max_days_per_request'] ?? null,
+                        'keterangan'                 => $meta['description'] ?? null,
+                        'is_active'                  => true,
+                        'sort_order'                 => $order++,
+                    ]);
+                }
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    public static function getCutiTypes(bool $onlyActive = true): array
+    {
+        if (self::ensureDefaultJenisCutiSeeded()) {
+            $query = JenisCuti::query()->orderBy('sort_order')->orderBy('id');
+            if ($onlyActive) {
+                $query->where('is_active', true);
+            }
+
+            $rows = $query->get();
+            if ($rows->isNotEmpty() || !$onlyActive) {
+                $mapped = [];
+                foreach ($rows as $row) {
+                    $mapped[$row->nama] = [
+                        'id'                         => $row->id,
+                        'label'                      => $row->nama,
+                        'counts_toward_annual_quota' => (bool) $row->counts_toward_annual_quota,
+                        'max_per_year'               => $row->max_per_year,
+                        'max_per_month'              => $row->max_per_month,
+                        'max_days_per_request'       => $row->max_days_per_request,
+                        'description'                => $row->keterangan ?? '',
+                        'is_active'                  => (bool) $row->is_active,
+                    ];
+                }
+                return $mapped;
+            }
+        }
+
         return config('kepegawaian.cuti.types', []);
+    }
+
+    public static function getAnnualQuotaLimits(): array
+    {
+        $annualQuota = (int) config('kepegawaian.cuti.annual_quota_days', 12);
+        $monthlyLimit = (int) config('kepegawaian.cuti.annual_monthly_limit_days', 2);
+
+        $types = self::getCutiTypes(false);
+        foreach ($types as $meta) {
+            if (!empty($meta['counts_toward_annual_quota'])) {
+                if (!empty($meta['max_per_year'])) {
+                    $annualQuota = (int) $meta['max_per_year'];
+                }
+                if (!empty($meta['max_per_month'])) {
+                    $monthlyLimit = (int) $meta['max_per_month'];
+                }
+                break;
+            }
+        }
+
+        return [
+            'annual'  => $annualQuota,
+            'monthly' => $monthlyLimit,
+        ];
     }
 
     public static function isAnnualQuotaType(string $jenisCuti): bool
     {
-        $types = self::getCutiTypes();
+        $types = self::getCutiTypes(false);
         if (isset($types[$jenisCuti])) {
             return (bool) ($types[$jenisCuti]['counts_toward_annual_quota'] ?? false);
         }
@@ -105,7 +203,7 @@ class CutiIzinService
     }
 
     /**
-     * Validasi aturan kuota Cuti Tahunan (maks 12 hari/tahun, maks 2 hari/bulan) & batas per pengajuan.
+     * Validasi aturan kuota Cuti Tahunan & batas per jenis cuti.
      */
     public static function validateCutiQuota(
         string $karyawanUserId,
@@ -115,7 +213,7 @@ class CutiIzinService
         int $jumlahHari,
         ?int $ignoreCutiId = null
     ): ?string {
-        $types = self::getCutiTypes();
+        $types = self::getCutiTypes(false);
         $typeConfig = $types[$jenisCuti] ?? null;
 
         if ($typeConfig && !empty($typeConfig['max_days_per_request'])) {
@@ -125,12 +223,20 @@ class CutiIzinService
             }
         }
 
-        if (!self::isAnnualQuotaType($jenisCuti)) {
+        $isAnnual = self::isAnnualQuotaType($jenisCuti);
+        $limits = self::getAnnualQuotaLimits();
+
+        $annualLimit = $isAnnual
+            ? ($typeConfig['max_per_year'] ?? $limits['annual'])
+            : ($typeConfig['max_per_year'] ?? null);
+
+        $monthlyLimit = $isAnnual
+            ? ($typeConfig['max_per_month'] ?? $limits['monthly'])
+            : ($typeConfig['max_per_month'] ?? null);
+
+        if (!$annualLimit && !$monthlyLimit) {
             return null;
         }
-
-        $annualLimit = (int) config('kepegawaian.cuti.annual_quota_days', 12);
-        $monthlyLimit = (int) config('kepegawaian.cuti.annual_monthly_limit_days', 2);
 
         $targetMonths = self::splitDaysByMonth($startDate, $endDate, $jumlahHari);
         $yearsNeeded = collect(array_keys($targetMonths))
@@ -138,22 +244,44 @@ class CutiIzinService
             ->unique()
             ->values();
 
-        $existingAnnual = Cuti::where('user_id', $karyawanUserId)
-            ->where('jenis_cuti', 'Cuti Tahunan')
-            ->whereIn('status', ['Pending', 'Disetujui'])
-            ->when($ignoreCutiId, fn ($q) => $q->where('id', '!=', $ignoreCutiId))
-            ->where(function ($q) use ($yearsNeeded) {
-                foreach ($yearsNeeded as $yr) {
-                    $q->orWhereYear('tanggal_mulai', $yr)
-                      ->orWhereYear('tanggal_selesai', $yr);
-                }
-            })
-            ->get();
+        if ($isAnnual) {
+            $annualNames = collect($types)
+                ->filter(fn ($m) => !empty($m['counts_toward_annual_quota']))
+                ->keys()
+                ->push('Cuti Tahunan')
+                ->unique()
+                ->values()
+                ->all();
+
+            $existing = Cuti::where('user_id', $karyawanUserId)
+                ->whereIn('jenis_cuti', $annualNames)
+                ->whereIn('status', ['Pending', 'Disetujui'])
+                ->when($ignoreCutiId, fn ($q) => $q->where('id', '!=', $ignoreCutiId))
+                ->where(function ($q) use ($yearsNeeded) {
+                    foreach ($yearsNeeded as $yr) {
+                        $q->orWhereYear('tanggal_mulai', $yr)
+                          ->orWhereYear('tanggal_selesai', $yr);
+                    }
+                })
+                ->get();
+        } else {
+            $existing = Cuti::where('user_id', $karyawanUserId)
+                ->where('jenis_cuti', $jenisCuti)
+                ->whereIn('status', ['Pending', 'Disetujui'])
+                ->when($ignoreCutiId, fn ($q) => $q->where('id', '!=', $ignoreCutiId))
+                ->where(function ($q) use ($yearsNeeded) {
+                    foreach ($yearsNeeded as $yr) {
+                        $q->orWhereYear('tanggal_mulai', $yr)
+                          ->orWhereYear('tanggal_selesai', $yr);
+                    }
+                })
+                ->get();
+        }
 
         $usedByYear = [];
         $usedByMonth = [];
 
-        foreach ($existingAnnual as $row) {
+        foreach ($existing as $row) {
             $buckets = self::splitDaysByMonth($row->tanggal_mulai, $row->tanggal_selesai, (int) $row->jumlah_hari);
             foreach ($buckets as $ym => $days) {
                 $yr = (int) substr($ym, 0, 4);
@@ -162,24 +290,30 @@ class CutiIzinService
             }
         }
 
-        $reqByYear = [];
-        foreach ($targetMonths as $ym => $days) {
-            $yr = (int) substr($ym, 0, 4);
-            $reqByYear[$yr] = ($reqByYear[$yr] ?? 0) + $days;
-
-            $alreadyMonth = $usedByMonth[$ym] ?? 0;
-            if ($alreadyMonth + $days > $monthlyLimit) {
-                $monthLabel = Carbon::createFromFormat('Y-m', $ym)->translatedFormat('F Y');
-                $sisaBulan = max(0, $monthlyLimit - $alreadyMonth);
-                return "Batas Cuti Tahunan maksimal {$monthlyLimit} hari per bulan. Pada {$monthLabel} sudah terpakai/pending {$alreadyMonth} hari (sisa bulan ini: {$sisaBulan} hari).";
+        if ($monthlyLimit) {
+            foreach ($targetMonths as $ym => $days) {
+                $alreadyMonth = $usedByMonth[$ym] ?? 0;
+                if ($alreadyMonth + $days > $monthlyLimit) {
+                    $monthLabel = Carbon::createFromFormat('Y-m', $ym)->translatedFormat('F Y');
+                    $sisaBulan = max(0, $monthlyLimit - $alreadyMonth);
+                    return "Batas {$jenisCuti} maksimal {$monthlyLimit} hari per bulan. Pada {$monthLabel} sudah terpakai/pending {$alreadyMonth} hari (sisa bulan ini: {$sisaBulan} hari).";
+                }
             }
         }
 
-        foreach ($reqByYear as $yr => $days) {
-            $alreadyYear = $usedByYear[$yr] ?? 0;
-            if ($alreadyYear + $days > $annualLimit) {
-                $sisaTahun = max(0, $annualLimit - $alreadyYear);
-                return "Kuota Cuti Tahunan tahun {$yr} maksimal {$annualLimit} hari. Sudah terpakai/pending {$alreadyYear} hari (sisa kuota: {$sisaTahun} hari).";
+        if ($annualLimit) {
+            $reqByYear = [];
+            foreach ($targetMonths as $ym => $days) {
+                $yr = (int) substr($ym, 0, 4);
+                $reqByYear[$yr] = ($reqByYear[$yr] ?? 0) + $days;
+            }
+
+            foreach ($reqByYear as $yr => $days) {
+                $alreadyYear = $usedByYear[$yr] ?? 0;
+                if ($alreadyYear + $days > $annualLimit) {
+                    $sisaTahun = max(0, $annualLimit - $alreadyYear);
+                    return "Kuota {$jenisCuti} tahun {$yr} maksimal {$annualLimit} hari. Sudah terpakai/pending {$alreadyYear} hari (sisa kuota: {$sisaTahun} hari).";
+                }
             }
         }
 
@@ -250,8 +384,9 @@ class CutiIzinService
 
     private static function buildSummaryFromCollections(Collection $cutis, Collection $izins, int $year, string $ymKey): array
     {
-        $annualQuota = (int) config('kepegawaian.cuti.annual_quota_days', 12);
-        $monthlyLimit = (int) config('kepegawaian.cuti.annual_monthly_limit_days', 2);
+        $limits = self::getAnnualQuotaLimits();
+        $annualQuota = $limits['annual'];
+        $monthlyLimit = $limits['monthly'];
 
         $activeCutis = $cutis->whereIn('status', ['Pending', 'Disetujui']);
         $approvedCutis = $cutis->where('status', 'Disetujui');
@@ -288,23 +423,23 @@ class CutiIzinService
         $izinPending = $izins->where('status', 'Pending')->count();
 
         return [
-            'tahun'                   => $year,
-            'kuota_tahunan'           => $annualQuota,
-            'batas_bulanan'           => $monthlyLimit,
-            'cuti_tahunan_kali'       => $tahunanKali,
-            'cuti_tahunan_hari'       => $tahunanHari,
-            'cuti_tahunan_bulan_ini'  => $tahunanHariBulanIni,
-            'sisa_kuota_cuti'         => $sisaKuota,
-            'sisa_kuota_bulan_ini'    => $sisaBulanIni,
-            'cuti_tambahan_kali'      => $tambahanKali,
-            'cuti_tambahan_hari'      => $tambahanHari,
-            'total_cuti_kali'         => $activeCutis->count(),
-            'total_cuti_hari'         => $tahunanHari + $tambahanHari,
-            'cuti_disetujui_kali'     => $approvedCutis->count(),
-            'cuti_pending_kali'       => $cutis->where('status', 'Pending')->count(),
-            'total_izin_kali'         => $izinActive->count(),
-            'izin_disetujui_kali'     => $izinDisetujui,
-            'izin_pending_kali'       => $izinPending,
+            'tahun'                  => $year,
+            'kuota_tahunan'          => $annualQuota,
+            'batas_bulanan'          => $monthlyLimit,
+            'cuti_tahunan_kali'      => $tahunanKali,
+            'cuti_tahunan_hari'      => $tahunanHari,
+            'cuti_tahunan_bulan_ini' => $tahunanHariBulanIni,
+            'sisa_kuota_cuti'        => $sisaKuota,
+            'sisa_kuota_bulan_ini'   => $sisaBulanIni,
+            'cuti_tambahan_kali'     => $tambahanKali,
+            'cuti_tambahan_hari'     => $tambahanHari,
+            'total_cuti_kali'        => $activeCutis->count(),
+            'total_cuti_hari'        => $tahunanHari + $tambahanHari,
+            'cuti_disetujui_kali'    => $approvedCutis->count(),
+            'cuti_pending_kali'      => $cutis->where('status', 'Pending')->count(),
+            'total_izin_kali'        => $izinActive->count(),
+            'izin_disetujui_kali'    => $izinDisetujui,
+            'izin_pending_kali'      => $izinPending,
         ];
     }
 
@@ -349,16 +484,16 @@ class CutiIzinService
             : null;
 
         return [
-            'can_approve'         => $canApprove,
-            'is_kepegawaian'      => $isKepegawaian,
-            'is_unit_pj'          => $isUnitPj,
-            'pending_cuti_count'  => $pendingCutiCount,
-            'pending_cuti_items'  => $pendingCutiItems,
-            'pending_izin_count'  => $pendingIzinCount,
-            'pending_izin_items'  => $pendingIzinItems,
-            'can_request_cuti'    => self::canUserRequestCuti($user),
-            'has_karyawan'        => (bool) $karyawan,
-            'personal_summary'    => $personalSummary,
+            'can_approve'        => $canApprove,
+            'is_kepegawaian'     => $isKepegawaian,
+            'is_unit_pj'         => $isUnitPj,
+            'pending_cuti_count' => $pendingCutiCount,
+            'pending_cuti_items' => $pendingCutiItems,
+            'pending_izin_count' => $pendingIzinCount,
+            'pending_izin_items' => $pendingIzinItems,
+            'can_request_cuti'   => self::canUserRequestCuti($user),
+            'has_karyawan'       => (bool) $karyawan,
+            'personal_summary'   => $personalSummary,
         ];
     }
 }

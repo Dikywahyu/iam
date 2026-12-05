@@ -187,6 +187,15 @@ class AppServiceProvider extends ServiceProvider
                     'permission' => 'cuti-list'
                 ],
                 [
+                    'title' => 'Master Jenis Cuti',
+                    'icon' => 'solar:calendar-add-line-duotone',
+                    'url' => route('kepegawaian.jenis_cuti.index'),
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/jenis-cuti*'),
+                    'roles' => ['Super Admin', 'super-admin', 'Kepegawaian']
+                ],
+                [
                     'title' => 'Perizinan',
                     'icon' => 'solar:document-text-line-duotone',
                     'url' => route('kepegawaian.perizinan.index'),
@@ -316,15 +325,35 @@ class AppServiceProvider extends ServiceProvider
                 ],
             ];
         
-            // FILTER MENU BERDASARKAN CAN / PERMISSION USER LOGGED IN
+            // FILTER MENU BERDASARKAN ROLE / PERMISSION USER LOGGED IN
             $menus = array_values(array_filter($rawMenus, function ($menu) {
-                // Jika menu tidak mendefinisikan key 'permission', tampilkan untuk semua user terautentikasi
-                if (!isset($menu['permission'])) {
+                $hasRoleRule = isset($menu['roles']);
+                $hasPermRule = isset($menu['permission']);
+
+                if (!$hasRoleRule && !$hasPermRule) {
                     return true;
                 }
-        
-                // Jika user memiliki permission yang sesuai, loloskan menu ini
-                return auth()->check() && auth()->user()->can($menu['permission']);
+
+                if (!auth()->check()) {
+                    return false;
+                }
+
+                $user = auth()->user();
+
+                if ($hasRoleRule) {
+                    $allowedRoles = array_map(fn ($r) => strtolower((string) $r), (array) $menu['roles']);
+                    $roleMatched = $user->getRoleNames()
+                        ->contains(fn ($r) => in_array(strtolower((string) $r), $allowedRoles, true));
+                    if ($roleMatched) {
+                        return true;
+                    }
+                }
+
+                if ($hasPermRule && $user->can($menu['permission'])) {
+                    return true;
+                }
+
+                return false;
             }));
 
             // Fallback pencocokan URL jika belum ada menu yang ditandai aktif

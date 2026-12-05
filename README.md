@@ -11,7 +11,6 @@ Aplikasi portal terpadu berbasis **Laravel 12** (PHP `^8.2`) yang berfungsi seba
 3. [Tutorial Modul Program Kerja Rektor](#3-tutorial-modul-program-kerja-rektor)
 4. [Panduan Cepat Fungsi Lainnya](#4-panduan-cepat-fungsi-lainnya)
 5. [Perintah Artisan & Maintenance](#5-perintah-artisan--maintenance)
-6. [Checklist GitHub Private & Auto-Deploy SSH](#6-checklist-github-private--auto-deploy-ssh)
 
 ---
 
@@ -181,12 +180,14 @@ Terdapat 3 tab sesuai alur audit:
   - CRUD pegawai, sinkronisasi API kepegawaian, ekspor Excel, rekap jam kerja & kehadiran, serta manajemen relasi (*Pendidikan*, *Keluarga*, *Jabatan Fungsional*).
   - Menampilkan ringkasan **Cuti & Izin** tiap karyawan pada tabel utama (*jumlah kali/hari cuti*, *sisa kuota cuti tahunan*, *cuti tambahan*, dan *jumlah izin*) serta tab **Riwayat Cuti & Izin** pada modal *Detail & Manajemen Relasi*.
   - Dilengkapi **2 Grafik Evaluasi Cuti & Izin** (mengikuti filter aktif): *Tren Bulanan Pengambilan Cuti & Izin* (Jan–Des) dan *Komposisi Jenis Cuti & Izin*.
+- **Master Jenis Cuti (`/kepegawaian/jenis-cuti`)**:
+  - Menu khusus **`Super Admin`** dan **`Kepegawaian`** untuk menambah, mengubah, mengaktifkan/menonaktifkan, dan menghapus jenis cuti (`jenis_cutis`), termasuk pengaturan apakah memotong kuota tahunan, batas hari per tahun, batas hari per bulan, dan batas hari per pengajuan (otomatis terisi nilai awal dari `config/kepegawaian.php` jika tabel masih kosong).
 - **Cuti & Perizinan (`/kepegawaian/cuti` & `/kepegawaian/perizinan`)**:
   - **Otorisasi Persetujuan Ketat**: Tab *Persetujuan Unit* hanya dapat diakses dan diproses (ACC/Tolak) oleh **Penanggung Jawab Unit Kerja** (khusus anggota unitnya) dan user ber-role **`Kepegawaian`** (seluruh unit kerja sebagai eskalasi bila PJ berhalangan).
-  - **Notifikasi Ganda & Notice Dashboard**: Setiap pengajuan, pembaruan, pembatalan, maupun hasil ACC/Tolak mengirimkan notifikasi ke **Penanggung Jawab Unit** dan **`Kepegawaian`** di kolom notifikasi (`?tab=approval`). Dashboard menampilkan **Notice Persetujuan Pending** bagi PJ/Kepegawaian serta **Ringkasan Kuota Cuti & Riwayat Izin** pribadi pegawai.
-  - **Aturan Role & Kuota Cuti** (konfigurasi terpusat di `config/kepegawaian.php` & `App\Services\Kepegawaian\CutiIzinService`):
+  - **Notifikasi Ganda & Notice Dashboard**: Setiap pengajuan, pembaruan, pembatalan, maupun hasil ACC/Tolak mengirimkan notifikasi ke **Penanggung Jawab Unit** dan **`Kepegawaian`** di kolom notifikasi (`?tab=approval`). Dashboard menampilkan **Notice Persetujuan Pending** bagi PJ/Kepegawaian serta **4 kartu ringkasan berwarna modern** (*Cuti Diambil*, *Sisa Kuota Cuti*, *Kuota Bulan Ini*, dan *Sudah Izin*) untuk pegawai.
+  - **Aturan Role & Kuota Cuti** (konfigurasi di `config/kepegawaian.php`, tabel `jenis_cutis`, dan `App\Services\Kepegawaian\CutiIzinService`):
     - Hanya role pegawai yang terdaftar di `cuti.allowed_roles` yang dapat mengajukan cuti.
-    - **Cuti Tahunan**: kuota **12 hari/tahun** dengan batas maksimal **2 hari/bulan**.
+    - **Cuti Tahunan**: default kuota **12 hari/tahun** dengan batas maksimal **2 hari/bulan** (dapat disesuaikan oleh `Super Admin` / `Kepegawaian` di menu Master Jenis Cuti).
     - **Cuti Tambahan di Luar Kuota Tahunan**: *Cuti Hamil / Melahirkan* (maks. 90 hari), *Cuti Menemani Istri Hamil / Melahirkan* (maks. 3 hari), *Cuti Menikah* (maks. 3 hari), *Cuti Menikahkan / Khitanan / Baptis Anak* (maks. 2 hari), *Cuti Keluarga Meninggal Dunia* (maks. 3 hari), *Cuti Sakit*, *Cuti Ibadah*, dan *Cuti Alasan Penting*.
 - **Absensi & Penggajian**: Monitoring absensi (`/kepegawaian/absensi`), komponen gaji (`/kepegawaian/komponen-gaji`), periode gaji (`/kepegawaian/periode-gaji`), input/import gaji periode (`/kepegawaian/gaji-karyawan-periode`), generate rekap & cetak slip (`/kepegawaian/rekap-gaji`), serta klaim/lihat slip oleh pegawai di `/portal-gaji`.
 
@@ -231,33 +232,3 @@ php artisan storage:link
   ```bash
   php artisan users:clean-norole
   ```
-
----
-
-## 6. Checklist GitHub Private & Auto-Deploy SSH
-
-### Push Awal dari Lokal ke GitHub Private
-```bash
-git init
-git add .
-git status   # Pastikan .env dan storage/*.key tidak ikut terbawa
-git commit -m "first commit"
-git branch -M main
-git remote add origin https://github.com/Dikywahyu/ssoiam.git
-git push -u origin main
-```
-
-### Menyambungkan Hosting yang Sudah Live (via SSH)
-1. Buat SSH Deploy Key di hosting (`~/.ssh/id_github_deploy`), lalu daftarkan `.pub`-nya di GitHub **Settings → Deploy keys**.
-2. Di folder aplikasi hosting, hubungkan ke repo tanpa menimpa `.env` dan `storage/`:
-   ```bash
-   cp .env .env.backup_manual
-   git init
-   git remote add origin git@github.com:Dikywahyu/ssoiam.git
-   git fetch origin main
-   git checkout origin/main -- .gitignore
-   git branch -M main
-   git reset origin/main
-   git branch --set-upstream-to=origin/main main
-   ```
-3. Untuk update otomatis saat `git push`, tambahkan workflow `.github/workflows/deploy.yml` menggunakan SSH Action (`appleboy/ssh-action`) yang menjalankan `git pull origin main`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, dan `php artisan optimize:clear` *(gunakan `optimize:clear` alih-alih `view:cache` apabila direktori `vendor/laravel/passport/resources/views` tidak ada di vendor)*.
