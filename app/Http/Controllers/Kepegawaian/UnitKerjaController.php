@@ -8,6 +8,7 @@ use App\Models\Kepegawaian\UnitKerja;
 use App\Models\Kepegawaian\Karyawan;
 use App\Models\User; // Sesuaikan dengan path model User Anda
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class UnitKerjaController extends Controller
 {
@@ -39,9 +40,22 @@ class UnitKerjaController extends Controller
     public function storeOrUpdate(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'nama_unit'      => 'required|string|max:255',
-            'kode_unit'      => 'nullable|string|max:100',
+            'nama_unit'        => 'required|string|max:255',
+            'kode_unit'        => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::unique('unit_kerjas', 'kode_unit')->ignore($request->id),
+            ],
+            'deskripsi'        => 'nullable|string',
+            'azas_peraturan'   => 'nullable|string',
+            'tugas'            => 'nullable|string',
+            'fungsi'           => 'nullable|string',
+            'wewenang'         => 'nullable|string',
+            'tanggung_jawab'   => 'nullable|string',
+            'hubungan_kerja'   => 'nullable|string',
             'penanggung_jawab' => 'nullable|array', // Array ID user penanggung jawab
+            'penanggung_jawab.*' => 'exists:users,id',
         ]);
 
         if ($validator->fails()) {
@@ -56,8 +70,15 @@ class UnitKerjaController extends Controller
         $unitKerja = UnitKerja::updateOrCreate(
             ['id' => $request->id],
             [
-                'nama_unit' => $request->nama_unit,
-                'kode_unit' => $request->kode_unit,
+                'nama_unit'      => $request->nama_unit,
+                'kode_unit'      => $request->kode_unit,
+                'deskripsi'      => $request->deskripsi,
+                'azas_peraturan' => $request->azas_peraturan,
+                'tugas'          => $request->tugas,
+                'fungsi'         => $request->fungsi,
+                'wewenang'       => $request->wewenang,
+                'tanggung_jawab' => $request->tanggung_jawab,
+                'hubungan_kerja' => $request->hubungan_kerja,
             ]
         );
 

@@ -77,6 +77,19 @@
     .dropdown-menu {
         z-index: 1060 !important;
     }
+    .unit-detail-block {
+        background: var(--bs-tertiary-bg);
+        border: 1px solid var(--bs-border-color);
+        border-radius: 8px;
+        padding: 0.9rem 1rem;
+        height: 100%;
+    }
+    .unit-detail-content {
+        white-space: pre-line;
+        word-break: break-word;
+        font-size: 0.875rem;
+        line-height: 1.55;
+    }
 </style>
 @endpush
 
@@ -127,6 +140,7 @@
                                 <th>Nama Unit Kerja</th>
                                 <th>Kode Unit</th>
                                 <th>Penanggung Jawab (Penerima Notif)</th>
+                                <th>Profil / Tata Kelola</th>
                                 <th class="text-center" style="width: 80px;">Aksi</th>
                             </tr>
                         </thead>
@@ -140,7 +154,7 @@
 
 <!-- Modal Form Tambah / Edit Unit Kerja -->
 <div class="modal fade" id="modal-unit-kerja" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <form id="form-unit-kerja">
             @csrf
             <input type="hidden" name="id" id="input_unit_id">
@@ -150,19 +164,55 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body text-start">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Nama Unit Kerja</label>
-                        <input type="text" class="form-control" name="nama_unit" id="input_nama_unit" required placeholder="Contoh: Biro Administrasi Akademik (BAAK)">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Kode Unit (Opsional)</label>
-                        <input type="text" class="form-control" name="kode_unit" id="input_kode_unit" placeholder="Contoh: BAAK-01">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label fw-semibold">Nama Unit Kerja <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="nama_unit" id="input_nama_unit" required placeholder="Contoh: Biro Administrasi Akademik (BAAK)">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Kode Unit (Opsional)</label>
+                            <input type="text" class="form-control" name="kode_unit" id="input_kode_unit" placeholder="Contoh: BAAK-01">
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Penanggung Jawab (Bisa pilih lebih dari 1)</label>
                         <select class="form-select select2" name="penanggung_jawab[]" id="input_penanggung_jawab" multiple="multiple" style="width: 100%;" required>
                         </select>
                         <small class="text-muted">User yang dipilih akan otomatis menerima notifikasi pengajuan cuti/perizinan dari unit ini.</small>
+                    </div>
+
+                    <hr class="my-3">
+                    <h6 class="fw-bold text-primary mb-3"><i class="ti ti-file-description me-1"></i>Uraian Tata Kelola & OTK Unit Kerja</h6>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">1. Deskripsi</label>
+                            <textarea class="form-control" name="deskripsi" id="input_deskripsi" rows="3" placeholder="Gambaran umum dan peran unit kerja..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">2. Azas Peraturan (Pertor)</label>
+                            <textarea class="form-control" name="azas_peraturan" id="input_azas_peraturan" rows="3" placeholder="Nomor/uraian Peraturan Rektor (Pertor) atau dasar hukum..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">3. Tugas</label>
+                            <textarea class="form-control" name="tugas" id="input_tugas" rows="4" placeholder="Rincian tugas pokok unit kerja..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">4. Fungsi</label>
+                            <textarea class="form-control" name="fungsi" id="input_fungsi" rows="4" placeholder="Rincian fungsi penyelenggaraan unit kerja..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">5. Wewenang</label>
+                            <textarea class="form-control" name="wewenang" id="input_wewenang" rows="3" placeholder="Kewenangan pengambilan keputusan atau eksekusi..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">6. Tanggung Jawab</label>
+                            <textarea class="form-control" name="tanggung_jawab" id="input_tanggung_jawab" rows="3" placeholder="Pertanggungjawaban kinerja dan pelaporan unit..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">7. Hubungan Kerja</label>
+                            <textarea class="form-control" name="hubungan_kerja" id="input_hubungan_kerja" rows="3" placeholder="Garis koordinasi internal/eksternal antar unit kerja..."></textarea>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -171,6 +221,33 @@
                 </div>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- Modal Detail Profil & OTK Unit Kerja -->
+<div class="modal fade" id="modal-detail-unit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-light-primary">
+                <div>
+                    <h5 class="modal-title fw-bold mb-1" id="detail-nama-unit">-</h5>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-primary-subtle text-primary" id="detail-kode-unit">-</span>
+                        <div id="detail-pj-badges" class="d-flex flex-wrap gap-1"></div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-start">
+                <div class="row g-3" id="detail-unit-fields"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-warning text-dark" id="btn-detail-to-edit">
+                    <i class="ti ti-edit me-1"></i> Edit Unit Kerja
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -220,6 +297,27 @@
 
 <script>
     $(document).ready(function() {
+        const unitFieldsMeta = [
+            { key: 'deskripsi', label: '1. Deskripsi', col: 'col-md-6' },
+            { key: 'azas_peraturan', label: '2. Azas Peraturan (Pertor)', col: 'col-md-6' },
+            { key: 'tugas', label: '3. Tugas', col: 'col-md-6' },
+            { key: 'fungsi', label: '4. Fungsi', col: 'col-md-6' },
+            { key: 'wewenang', label: '5. Wewenang', col: 'col-md-6' },
+            { key: 'tanggung_jawab', label: '6. Tanggung Jawab', col: 'col-md-6' },
+            { key: 'hubungan_kerja', label: '7. Hubungan Kerja', col: 'col-12' },
+        ];
+        let unitCache = {};
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         // Inisialisasi Select2 Multiple di dalam Modal
         $('#input_penanggung_jawab').select2({
             theme: 'bootstrap-5',
@@ -245,7 +343,12 @@
             ajax: {
                 url: "{{ route('kepegawaian.unit_kerja.data') }}",
                 type: "GET",
-                dataSrc: 'data'
+                dataSrc: function(res) {
+                    const rows = res.data || [];
+                    unitCache = {};
+                    rows.forEach(item => { unitCache[item.id] = item; });
+                    return rows;
+                }
             },
             columns: [
                 // 0. Kolom Tombol (+) Responsive
@@ -262,7 +365,7 @@
                     data: 'nama_unit',
                     responsivePriority: 1,
                     render: function(val) {
-                        return `<h6 class="fw-semibold mb-0 text-wrap">${val}</h6>`;
+                        return `<h6 class="fw-semibold mb-0 text-wrap">${escapeHtml(val)}</h6>`;
                     }
                 },
                 // 2. Kode Unit (Otomatis sembunyi ke accordion di layar sempit)
@@ -270,7 +373,7 @@
                     data: 'kode_unit',
                     responsivePriority: 4,
                     render: function(val) {
-                        return val ? `<code>${val}</code>` : '<span class="text-muted">-</span>';
+                        return val ? `<code>${escapeHtml(val)}</code>` : '<span class="text-muted">-</span>';
                     }
                 },
                 // 3. Penanggung Jawab
@@ -281,11 +384,29 @@
                         if (!pjList || pjList.length === 0) {
                             return `<span class="badge bg-warning-subtle text-warning fw-semibold">Belum ada penanggung jawab</span>`;
                         }
-                        let badges = pjList.map(pj => `<span class="badge bg-primary-subtle text-primary fw-semibold me-1 mb-1">${pj.name}</span>`);
+                        let badges = pjList.map(pj => `<span class="badge bg-primary-subtle text-primary fw-semibold me-1 mb-1">${escapeHtml(pj.name)}</span>`);
                         return `<div class="d-flex flex-wrap">${badges.join('')}</div>`;
                     }
                 },
-                // 4. Aksi (Selalu tampil di mobile)
+                // 4. Kelengkapan Profil / Tata Kelola (7 Aspek)
+                {
+                    data: null,
+                    responsivePriority: 5,
+                    render: function(data) {
+                        const filledCount = unitFieldsMeta.filter(f => (data[f.key] || '').trim() !== '').length;
+                        const badgeClass = filledCount === 7
+                            ? 'bg-success-subtle text-success'
+                            : (filledCount > 0 ? 'bg-info-subtle text-info' : 'bg-secondary-subtle text-secondary');
+                        return `
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge ${badgeClass} fw-semibold">${filledCount}/7 Terisi</span>
+                                <button type="button" class="btn btn-xs btn-outline-primary btn-detail" data-id="${data.id}">
+                                    <i class="ti ti-eye me-1"></i>Detail
+                                </button>
+                            </div>`;
+                    }
+                },
+                // 5. Aksi (Selalu tampil di mobile)
                 {
                     data: null,
                     responsivePriority: 2,
@@ -293,7 +414,6 @@
                     searchable: false,
                     className: 'text-center',
                     render: function(data) {
-                        let pjIds = data.penanggung_jawab ? data.penanggung_jawab.map(p => p.id) : [];
                         return `
                         <div class="dropdown dropstart">
                             <a href="javascript:void(0)" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
@@ -301,18 +421,19 @@
                             </a>
                             <ul class="dropdown-menu">
                                 <li>
+                                    <button type="button" class="dropdown-item d-flex align-items-center gap-3 btn-detail" data-id="${data.id}">
+                                        <i class="fs-4 ti ti-file-description text-primary"></i> Detail Tata Kelola
+                                    </button>
+                                </li>
+                                <li>
                                     <button type="button" class="dropdown-item d-flex align-items-center gap-3 btn-anggota" 
                                         data-id="${data.id}" 
-                                        data-unit="${data.nama_unit}">
+                                        data-unit="${escapeHtml(data.nama_unit)}">
                                         <i class="fs-4 ti ti-users text-info"></i> Anggota Unit
                                     </button>
                                 </li>
                                 <li>
-                                    <button type="button" class="dropdown-item d-flex align-items-center gap-3 btn-edit" 
-                                        data-id="${data.id}"
-                                        data-nama_unit="${data.nama_unit}"
-                                        data-kode_unit="${data.kode_unit || ''}"
-                                        data-pj='${JSON.stringify(pjIds)}'>
+                                    <button type="button" class="dropdown-item d-flex align-items-center gap-3 btn-edit" data-id="${data.id}">
                                         <i class="fs-4 ti ti-edit"></i> Edit
                                     </button>
                                 </li>
@@ -465,18 +586,69 @@
             $('#modal-unit-kerja').modal('show');
         });
 
-        // 5. Tombol Edit Unit Kerja
-        $(document).on('click', '.btn-edit', function() {
-            let btn = $(this);
-            let pjIds = btn.data('pj') || [];
+        function openEditModal(unit) {
+            if (!unit) return;
+            const pjIds = unit.penanggung_jawab ? unit.penanggung_jawab.map(p => p.id) : [];
 
             $('#modal-title').text('Edit Unit Kerja');
-            $('#input_unit_id').val(btn.data('id'));
-            $('#input_nama_unit').val(btn.data('nama_unit'));
-            $('#input_kode_unit').val(btn.data('kode_unit'));
-            
+            $('#input_unit_id').val(unit.id);
+            $('#input_nama_unit').val(unit.nama_unit || '');
+            $('#input_kode_unit').val(unit.kode_unit || '');
+            unitFieldsMeta.forEach(f => {
+                $(`#input_${f.key}`).val(unit[f.key] || '');
+            });
+
             loadUserSelectOptions(pjIds);
             $('#modal-unit-kerja').modal('show');
+        }
+
+        // 5. Tombol Edit Unit Kerja
+        $(document).on('click', '.btn-edit', function() {
+            const unit = unitCache[$(this).data('id')];
+            openEditModal(unit);
+        });
+
+        // 5b. Tombol Detail Tata Kelola Unit Kerja
+        let detailUnitId = null;
+        $(document).on('click', '.btn-detail', function() {
+            const unit = unitCache[$(this).data('id')];
+            if (!unit) return;
+
+            detailUnitId = unit.id;
+            $('#detail-nama-unit').text(unit.nama_unit || '-');
+            $('#detail-kode-unit').text(unit.kode_unit ? `Kode: ${unit.kode_unit}` : 'Tanpa Kode');
+
+            const pjList = unit.penanggung_jawab || [];
+            if (pjList.length > 0) {
+                $('#detail-pj-badges').html(pjList.map(pj =>
+                    `<span class="badge bg-info-subtle text-info">${escapeHtml(pj.name)}</span>`
+                ).join(''));
+            } else {
+                $('#detail-pj-badges').html('<span class="badge bg-warning-subtle text-warning">Belum ada penanggung jawab</span>');
+            }
+
+            const detailHtml = unitFieldsMeta.map(f => {
+                const rawVal = (unit[f.key] || '').trim();
+                const body = rawVal
+                    ? `<div class="unit-detail-content text-body">${escapeHtml(rawVal)}</div>`
+                    : `<div class="text-muted fst-italic fs-2">Belum diisi.</div>`;
+                return `
+                    <div class="${f.col}">
+                        <div class="unit-detail-block">
+                            <div class="fw-bold text-primary fs-3 mb-2">${f.label}</div>
+                            ${body}
+                        </div>
+                    </div>`;
+            }).join('');
+
+            $('#detail-unit-fields').html(detailHtml);
+            $('#modal-detail-unit').modal('show');
+        });
+
+        $('#btn-detail-to-edit').on('click', function() {
+            const unit = unitCache[detailUnitId];
+            $('#modal-detail-unit').modal('hide');
+            setTimeout(() => openEditModal(unit), 250);
         });
 
         // 6. Submit Form Store / Update
@@ -493,7 +665,10 @@
                 },
                 error: function(xhr) {
                     let msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Terjadi kesalahan.';
-                    Swal.fire('Gagal', msg, 'error');
+                    if (xhr.responseJSON && xhr.responseJSON.errors) {
+                        msg = Object.values(xhr.responseJSON.errors).flat().join('<br>');
+                    }
+                    Swal.fire({ title: 'Gagal', html: msg, icon: 'error' });
                 }
             });
         });
