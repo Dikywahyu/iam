@@ -211,6 +211,61 @@ $kuotaPct = ($ps['kuota_tahunan'] ?? 12) > 0
 	}
 </style>
 
+<div class="row">
+	<div class="col-lg-12 col-xl-8 d-flex align-items-stretch">
+		<div class="card w-100 bg-primary-subtle overflow-hidden shadow-none">
+			<div class="card-body position-relative">
+				<div class="row align-items-center">
+					<div class="col-sm-7">
+						<div class="d-flex align-items-center mb-7">
+							<div class="rounded-circle overflow-hidden me-6 border border-2 border-white shadow-sm">
+								<img src="{{ Auth::user()->avatar ?? 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name).'&background=0085db&color=fff' }}"
+									alt="user-img" width="45" height="45" style="object-fit: cover;">
+							</div>
+							<div>
+								<h5 class="fw-semibold mb-0 fs-5">Selamat datang kembali,</h5>
+								<h5 class="fw-bold mb-0 text-primary">{{ Auth::user()->name }}</h5>
+							</div>
+						</div>
+
+						<div class="d-flex align-items-center mb-4">
+							<div class="border-end pe-4 border-muted border-opacity-20">
+								<h3 class="mb-1 fw-bold fs-8 d-flex align-items-center text-primary" id="liveClock">
+									00:00:00
+								</h3>
+								<p class="mb-0 text-muted fs-2"><i class="ti ti-clock me-1"></i> Waktu Server (WIB)</p>
+							</div>
+							<div class="ps-4">
+								<h3 class="mb-1 fw-semibold fs-5 d-flex align-items-center text-primary text-truncate" style="max-width: 150px;">
+									{{ request()->header('User-Agent') && str_contains(request()->header('User-Agent'), 'Mobile') ? 'Mobile Device' : 'Desktop Browser' }}
+								</h3>
+								<p class="mb-0 text-muted fs-2"><i class="ti ti-device-laptop me-1"></i> Perangkat</p>
+							</div>
+						</div>
+
+						<div class="d-flex align-items-center gap-2">
+							<span class="badge bg-white text-primary fw-semibold fs-2 shadow-sm">
+								<i class="ti ti-calendar me-1"></i> {{ date('d M Y') }}
+							</span>
+
+							<span class="badge bg-primary text-white fw-semibold fs-2 shadow-sm">
+								{{ Auth::user()->getRoleNames()->first() ?? 'Belum Ada Role' }}
+							</span>
+						</div>
+					</div>
+
+					<div class="col-sm-5 d-none d-sm-block">
+						<div class="welcome-bg-img mb-n7 text-end">
+							<img src="{{ asset('dist/assets/images/backgrounds/welcome-bg.svg') }}" alt="welcome-img" class="img-fluid" style="width: 180px;">
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>
+
 <div class="row g-3 mb-4">
 	<div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2">
 		<div class="d-flex align-items-center gap-3">
@@ -566,57 +621,6 @@ $adOffset = $adKeliling - ($adPersen / 100) * $adKeliling;
 @endif
 
 <div class="row">
-	<div class="col-lg-12 col-xl-8 d-flex align-items-stretch">
-		<div class="card w-100 bg-primary-subtle overflow-hidden shadow-none">
-			<div class="card-body position-relative">
-				<div class="row align-items-center">
-					<div class="col-sm-7">
-						<div class="d-flex align-items-center mb-7">
-							<div class="rounded-circle overflow-hidden me-6 border border-2 border-white shadow-sm">
-								<img src="{{ Auth::user()->avatar ?? 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name).'&background=0085db&color=fff' }}"
-									alt="user-img" width="45" height="45" style="object-fit: cover;">
-							</div>
-							<div>
-								<h5 class="fw-semibold mb-0 fs-5">Selamat datang kembali,</h5>
-								<h5 class="fw-bold mb-0 text-primary">{{ Auth::user()->name }}</h5>
-							</div>
-						</div>
-
-						<div class="d-flex align-items-center mb-4">
-							<div class="border-end pe-4 border-muted border-opacity-20">
-								<h3 class="mb-1 fw-bold fs-8 d-flex align-items-center text-primary" id="liveClock">
-									00:00:00
-								</h3>
-								<p class="mb-0 text-muted fs-2"><i class="ti ti-clock me-1"></i> Waktu Server (WIB)</p>
-							</div>
-							<div class="ps-4">
-								<h3 class="mb-1 fw-semibold fs-5 d-flex align-items-center text-primary text-truncate" style="max-width: 150px;">
-									{{ request()->header('User-Agent') && str_contains(request()->header('User-Agent'), 'Mobile') ? 'Mobile Device' : 'Desktop Browser' }}
-								</h3>
-								<p class="mb-0 text-muted fs-2"><i class="ti ti-device-laptop me-1"></i> Perangkat</p>
-							</div>
-						</div>
-
-						<div class="d-flex align-items-center gap-2">
-							<span class="badge bg-white text-primary fw-semibold fs-2 shadow-sm">
-								<i class="ti ti-calendar me-1"></i> {{ date('d M Y') }}
-							</span>
-
-							<span class="badge bg-primary text-white fw-semibold fs-2 shadow-sm">
-								{{ Auth::user()->getRoleNames()->first() ?? 'Belum Ada Role' }}
-							</span>
-						</div>
-					</div>
-
-					<div class="col-sm-5 d-none d-sm-block">
-						<div class="welcome-bg-img mb-n7 text-end">
-							<img src="{{ asset('dist/assets/images/backgrounds/welcome-bg.svg') }}" alt="welcome-img" class="img-fluid" style="width: 180px;">
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
 
 	<div class="col-lg-12 col-xl-4">
 		<div class="row">
