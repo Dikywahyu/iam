@@ -135,7 +135,7 @@
                         <iconify-icon icon="solar:pen-new-round-bold-duotone" class="fs-5"></iconify-icon>
                         <span>Buat Laporan Aktivitas Baru</span>
                     </div>
-                    <span class="badge rounded-pill bg-white text-primary fw-semibold" style="font-size: 0.7rem;">Form Input</span>
+                      
                 </div>
                 <div class="card-body p-4">
                     <form id="form-create-post" enctype="multipart/form-data">
