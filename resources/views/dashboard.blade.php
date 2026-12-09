@@ -85,6 +85,76 @@ $ps = $dn['personal_summary'] ?? null;
 </div>
 @endif
 
+@php
+	$amn = $activityMentionNotice ?? ['unread_count' => 0, 'items' => collect()];
+@endphp
+@if(($amn['unread_count'] ?? 0) > 0)
+<div class="row mb-4" id="dashboard-mention-notice">
+	<div class="col-12">
+		<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-0" style="background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%); border-left: 4px solid #4f46e5 !important;">
+			<div class="card-body p-4">
+				<div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+					<div class="d-flex align-items-start gap-3">
+						<span class="p-2 rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+							<iconify-icon icon="solar:mention-circle-bold-duotone" class="fs-5"></iconify-icon>
+						</span>
+						<div>
+							<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+								<h6 class="fw-bold mb-0 text-dark">Anda Di-Mention di Campus Activity Feed ({{ $amn['unread_count'] }})</h6>
+								<span class="badge rounded-pill bg-primary text-white fw-semibold">Kolaborasi Baru</span>
+							</div>
+							<p class="text-muted small mb-2">Rekan kerja menyebut Anda dalam laporan aktivitas harian berikut:</p>
+							<div class="d-flex flex-column gap-2">
+								@foreach($amn['items'] as $mNotif)
+									@php
+										$mData = $mNotif->data ?? [];
+									@endphp
+									<div class="p-2 px-3 bg-white rounded-3 border d-flex flex-wrap align-items-center justify-content-between gap-2">
+										<div class="small">
+											<strong class="text-primary">{{ $mData['author_name'] ?? ($mData['user_name'] ?? 'Rekan Kerja') }}</strong>:
+											<span class="text-body">"{{ $mData['excerpt'] ?? ($mData['message'] ?? '') }}"</span>
+											<small class="text-muted ms-1">({{ $mNotif->created_at->diffForHumans() }})</small>
+										</div>
+										<a href="{{ $mData['url'] ?? route('activity_feed.index') }}" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
+											Lihat Postingan
+										</a>
+									</div>
+								@endforeach
+							</div>
+						</div>
+					</div>
+					<button type="button" id="btn-mark-mentions-read" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold flex-shrink-0">
+						Tandai Sudah Dibaca
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const btnMarkMentions = document.getElementById('btn-mark-mentions-read');
+    if (btnMarkMentions) {
+        btnMarkMentions.addEventListener('click', function () {
+            fetch("{{ route('activity_feed.mentions.read') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                },
+                body: JSON.stringify({})
+            }).then(r => r.json()).then(res => {
+                if (res.status === 'success') {
+                    document.getElementById('dashboard-mention-notice')?.remove();
+                }
+            });
+        });
+    }
+});
+</script>
+@endif
+
 @if($ps && (($ps['total_cuti_kali'] ?? 0) > 0 || ($ps['total_izin_kali'] ?? 0) > 0 || !empty($dn['can_request_cuti'])))
 @php
 $kuotaPct = ($ps['kuota_tahunan'] ?? 12) > 0

@@ -32,7 +32,7 @@ Aplikasi portal terpadu berbasis **Laravel 12** (PHP `^8.2`) yang berfungsi seba
 | **IAM & SSO** | Login, Google OAuth, 2FA, Manajemen User, Role, Permission, OAuth2 API Client, Sinkronisasi Role SIAKAD | `/auth/login`, `/admin/users/data`, `/admin/roles`, `/admin/permissions`, `/admin/api-clients` |
 | **Program Kerja Rektor** | Dashboard Eksekutif, Kanban Progres Unit, Program Kerja & Target Unit, Rencana Aksi, Realisasi & Bukti Akreditasi, Disposisi Pimpinan, Renstra, Pilar/IKU, Master Referensi, AMIA, OBE/CPL | `/rektor/dashboard`, `/rektor/monitoring/kanban-unit`, `/rektor/program-kerja`, `/rektor/amia/audit-mutu`, `/rektor/obe/ketercapaian-cpl` |
 | **Kepegawaian (HRIS)** | Data Karyawan, Unit Kerja & Penanggung Jawab, Jabatan Fungsional, Absensi, Cuti, Perizinan, Penggajian & Portal Slip Gaji | `/kepegawaian/karyawan`, `/kepegawaian/unit-kerja`, `/kepegawaian/absensi`, `/kepegawaian/rekap-gaji`, `/portal-gaji` |
-| **Apps & Utilitas** | Kegiatan & Sesi Presensi QR, Berita Acara Digital, Validasi & Stempel QR PDF, Short Link, Kanban Board Umum, Panduan Penggunaan (Tutorial per Role) | `/apps/activities`, `/apps/activity-reports`, `/document-validations`, `/short-links`, `/kanban`, `/tutorial` |
+| **Apps & Utilitas** | Kegiatan & Sesi Presensi QR, Berita Acara Digital, Validasi & Stempel QR PDF, Short Link, Kanban Board Umum, Campus Activity Feed (Laporan Kinerja Harian Sosial Media), Panduan Penggunaan (Tutorial per Role) | `/apps/activities`, `/apps/activity-reports`, `/document-validations`, `/short-links`, `/kanban`, `/campus-feed`, `/tutorial` |
 
 ---
 
@@ -210,6 +210,14 @@ Terdapat 3 tab sesuai alur audit:
 - **Visibilitas Ketat Berdasarkan Role & Status**: Kartu panduan otomatis disaring sesuai peran (*role*), hak akses (*permission*), status pegawai, dan status **Penanggung Jawab Unit Kerja** pengguna yang sedang login (`Super Admin` melihat seluruh panduan; pegawai melihat panduan cuti/izin/slip gaji; Penanggung Jawab Unit & `Kepegawaian` melihat panduan persetujuan; pimpinan/auditor/kaprodi melihat panduan Program Kerja, AMIA, dan OBE sesuai aksesnya).
 - **Pencarian & Filter Kategori Instan**: Dilengkapi kotak pencarian kata kunci real-time dan tombol filter kategori agar pengguna langsung menemukan panduan yang dibutuhkan.
 
+### G. Campus Activity Feed — Laporan Kinerja & Aktivitas Harian (`/campus-feed`)
+- **Antarmuka 3 Kolom ala Media Sosial**: Kolom kiri (profil, statistik bulanan, streak aktif, navigasi, & export pribadi), kolom tengah (Quick Activity Composer + Timeline Feed), kolom kanan (filter cepat Role/Unit, topik `#hashtag` populer, & leaderboard pegawai paling aktif).
+- **Composer Kaya Fitur**: Mendukung tagar otomatis (`#Tridharma`, `#Pengajaran`, `#Penelitian`, `#PelayananAkademik`, `#Administrasi`, `#Rapat`), upload maksimal **4 foto** (grid otomatis) & **1 PDF**, pilihan visibilitas (`public`, `unit`, `leadership`), serta **`@mention` autocomplete**.
+- **Notifikasi Mention Terintegrasi**: User yang di-mention otomatis tercatat sebagai kolaborator, menerima notifikasi `ActivityMentionNotification` pada panel lonceng header, serta muncul di notice **Anda Di-Mention di Campus Activity Feed** pada halaman `/dashboard`.
+- **Interaksi Sosial & Export**: 5 reaksi positif (`👏 Apresiasi`, `🔥 Produktif`, `💡 Inspiratif`, `👍 Suka`, `❤️ Love`), komentar inline, serta export rekap pribadi & eksekutif ke PDF (cetak A4) dan Excel (`.xls`).
+- **Dashboard Eksekutif (`/campus-feed/executive`)**: Khusus `Rektor`, `Kepegawaian`, `Super Admin`, dan `Dekan`/Kepala Unit dengan grafik ApexCharts harian & per unit, filter lanjutan, serta export keseluruhan.
+- **Seeder Demo**: Tersedia `php artisan db:seed --class=CampusActivitySeeder` untuk mengisi akun demo (Rektor, Dekan FT, Kepegawaian, 3 Dosen, 3 Tendik) beserta contoh postingan, foto placeholder, mention, reaksi, dan komentar.
+
 ---
 
 ## 5. Perintah Artisan & Maintenance
@@ -225,7 +233,7 @@ php artisan migrate --force
 php artisan passport:keys
 php artisan storage:link
 ```
-> **Penting:** `php artisan storage:link` wajib aktif agar file bukti realisasi program rektor, lampiran perizinan, dan dokumen validasi PDF dapat diakses via `/storage/...`.
+> **Penting:** Jika hosting tidak mendukung `php artisan storage:link` (symlink dinonaktifkan), aplikasi sudah menyediakan route fallback `GET /storage/{path}` di `routes/web.php` sehingga file di `storage/app/public/` (foto Activity Feed, lampiran PDF, bukti realisasi, dll.) tetap otomatis dapat diakses via `/storage/...`.
 
 ### Perintah Artisan Kustom & Scheduler
 - Sinkronisasi absensi manual (menggunakan `last_api_id` dari tabel `absensi_sync_states`):

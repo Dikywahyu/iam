@@ -64,6 +64,14 @@ class AppServiceProvider extends ServiceProvider
                     'apps_menu' => true,
                     'active' => request()->is('tutorial*')
                 ],
+                [
+                    'title' => 'Campus Activity Feed',
+                    'icon' => 'solar:chat-square-like-line-duotone',
+                    'url' => route('activity_feed.index'),
+                    'category' => 'Home',
+                    'apps_menu' => true,
+                    'active' => request()->is('campus-feed') || request()->is('campus-feed/posts*')
+                ],
                  
                 // MENU MODUL PROGRAM KERJA REKTOR 
                 [
@@ -158,6 +166,15 @@ class AppServiceProvider extends ServiceProvider
                 ],
                 
                 // --- CATEGORY: KEPEGAWAIAN ---
+                [
+                    'title' => 'Monitoring Aktivitas',
+                    'icon' => 'solar:chart-square-line-duotone',
+                    'url' => route('activity_feed.executive'),
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('campus-feed/executive*'),
+                    'roles' => ['Super Admin', 'Rektor', 'Kepegawaian', 'Dekan']
+                ],
                 [
                     'title' => 'Portal Slip Gaji',
                     'icon' => 'solar:file-text-line-duotone',
@@ -385,8 +402,10 @@ class AppServiceProvider extends ServiceProvider
             $user = auth()->user();
             $dashboardNotice = \App\Services\Kepegawaian\CutiIzinService::getDashboardNoticeData($user);
             $absensiDashboard = \App\Services\Kepegawaian\AbsensiDashboardService::getDashboardData($user);
+            $activityMentionNotice = \App\Services\ActivityFeed\ActivityFeedService::getDashboardMentionData($user);
             $view->with('dashboardNotice', $dashboardNotice)
-                ->with('absensiDashboard', $absensiDashboard);
+                ->with('absensiDashboard', $absensiDashboard)
+                ->with('activityMentionNotice', $activityMentionNotice);
         });
 
 

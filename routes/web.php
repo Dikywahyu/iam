@@ -5,6 +5,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ApiClientController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\ActivityFeed\ActivityFeedController;
 use App\Http\Controllers\TutorialController;
 use App\Http\Controllers\Admin\PassportClientController;
 
@@ -594,6 +595,21 @@ Route::post('/dashboard/absensi', [\App\Http\Controllers\Kepegawaian\AbsensiCont
 
 Route::middleware(['auth'])->get('/tutorial', [TutorialController::class, 'index'])->name('tutorial.index');
 
+// Campus Activity Feed (Laporan Kinerja & Aktivitas Harian Pegawai)
+Route::prefix('campus-feed')->middleware(['auth', 'verified', '2fa'])->name('activity_feed.')->group(function () {
+    Route::get('/', [ActivityFeedController::class, 'index'])->name('index');
+    Route::post('/posts', [ActivityFeedController::class, 'store'])->name('posts.store');
+    Route::put('/posts/{post}', [ActivityFeedController::class, 'update'])->name('posts.update');
+    Route::delete('/posts/{post}', [ActivityFeedController::class, 'destroy'])->name('posts.destroy');
+    Route::post('/posts/{post}/react', [ActivityFeedController::class, 'toggleReaction'])->name('posts.react');
+    Route::post('/posts/{post}/comments', [ActivityFeedController::class, 'storeComment'])->name('posts.comments.store');
+    Route::delete('/comments/{comment}', [ActivityFeedController::class, 'destroyComment'])->name('comments.destroy');
+    Route::get('/mentions/users', [ActivityFeedController::class, 'searchMentionUsers'])->name('mentions.users');
+    Route::post('/mentions/read', [ActivityFeedController::class, 'markMentionNotificationsRead'])->name('mentions.read');
+    Route::get('/executive', [ActivityFeedController::class, 'executive'])->name('executive');
+    Route::get('/export', [ActivityFeedController::class, 'export'])->name('export');
+});
+
 // Route untuk Tampilan (Halaman Kosong)
 Route::view('/admin/users/data', 'admin.users.index')->name('admin.users.data');
 
@@ -659,3 +675,30 @@ Route::get('/mark-notifications-read', function () {
     Auth::user()->unreadNotifications->markAsRead();
     return response()->json(['status' => 'success']);
 })->name('notifications.readAll');
+
+// Route fallback untuk menyajikan file dari storage/app/public tanpa perlu php artisan storage:link (shared hosting)
+Route::get('/storage/{path}', function (string $path) {
+    $cleanPath = str_replace('\\', '/', ltrim($path, '/'));
+    if ($cleanPath === '' || str_contains($cleanPath, '..') || str_contains($cleanPath, "\0")) {
+        abort(404);
+    }
+
+    $ext = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION));
+    if (in_array($ext, ['php', 'phtml', 'phar', 'htaccess', 'env'], true) || str_starts_with(basename($cleanPath), '.')) {
+        abort(403);
+    }
+
+    $baseDir = realpath(storage_path('app/public'));
+    $fullPath = $baseDir ? realpath($baseDir . DIRECTORY_SEPARATOR . $cleanPath) : false;
+
+    if (!$baseDir || !$fullPath || !str_starts_with($fullPath, $baseDir . DIRECTORY_SEPARATOR) || !is_file($fullPath)) {
+        abort(404);
+    }
+
+    $headers = ['Cache-Control' => 'public, max-age=86400'];
+    if ($ext === 'svg') {
+        $headers['Content-Type'] = 'image/svg+xml';
+    }
+
+    return response()->file($fullPath, $headers);
+})->where('path', '.*')->name('storage.fallback');
