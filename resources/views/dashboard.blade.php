@@ -318,18 +318,18 @@ $adOffset = $adKeliling - ($adPersen / 100) * $adKeliling;
 						</a>
 					</div>
 					@else
-					{{-- Bar Status GPS Rapi Satu Baris --}}
-					<div id="absensi-gps-alert" class="alert alert-info border-0 rounded-3 py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-4">
-						<div class="d-flex align-items-center gap-2 min-w-0">
+					{{-- Bar Status GPS Rapi Satu Baris (40% Tombol Refresh) --}}
+					<div id="absensi-gps-alert" class="alert alert-info border-0 rounded-3 py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-3">
+						<div class="d-flex align-items-center gap-2" style="flex: 1 1 0%; min-width: 0;">
 							<div class="spinner-border spinner-border-sm flex-shrink-0" role="status" id="gps-spinner"></div>
 							<iconify-icon id="gps-status-icon" icon="solar:gps-bold-duotone" class="fs-5 flex-shrink-0 d-none"></iconify-icon>
-							<div class="min-w-0">
+							<div class="min-w-0 flex-grow-1">
 								<div class="fw-semibold text-truncate" id="gps-status-title">Mendeteksi lokasi GPS Anda...</div>
 								<small id="gps-status-detail" class="d-block opacity-75">Memeriksa jarak dari titik kampus...</small>
 							</div>
 						</div>
-						<button type="button" id="btn-refresh-gps" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold flex-shrink-0 shadow-2xs d-inline-flex align-items-center gap-1 border">
-							<iconify-icon icon="solar:refresh-circle-bold-duotone" class="fs-4 text-primary"></iconify-icon>
+						<button type="button" id="btn-refresh-gps" style="width: 40%; flex: 0 0 40%;" class="btn btn-sm btn-light rounded-pill px-3 py-2 fw-semibold shadow-2xs d-inline-flex align-items-center justify-content-center gap-1 border text-nowrap">
+							<iconify-icon icon="solar:refresh-circle-bold-duotone" class="fs-4 text-primary flex-shrink-0"></iconify-icon>
 							<span>Perbarui GPS</span>
 						</button>
 					</div>
@@ -1051,30 +1051,25 @@ $adOffset = $adKeliling - ($adPersen / 100) * $adKeliling;
 </script>
 
 @if(!empty($absensiDashboard['enabled']) && !empty($absensiDashboard['has_karyawan']))
+@php
+	$absensiJsConfig = [
+		'campusLat' => (float) $absensiDashboard['campus']['latitude'],
+		'campusLon' => (float) $absensiDashboard['campus']['longitude'],
+		'maxRadius' => (int) $absensiDashboard['campus']['max_radius_meters'],
+		'tapUrl' => route('dashboard.absensi.tap'),
+		'csrfToken' => csrf_token(),
+		'circleCircumference' => round(2 * pi() * 38, 2),
+	];
+@endphp
 <script>
 	document.addEventListener('DOMContentLoaded', function() {
-		const campusLat = {
-			{
-				(float) $absensiDashboard['campus']['latitude']
-			}
-		};
-		const campusLon = {
-			{
-				(float) $absensiDashboard['campus']['longitude']
-			}
-		};
-		const maxRadius = {
-			{
-				(int) $absensiDashboard['campus']['max_radius_meters']
-			}
-		};
-		const tapUrl = "{{ route('dashboard.absensi.tap') }}";
-		const csrfToken = "{{ csrf_token() }}";
-		const circleCircumference = {
-			{
-				round(2 * pi() * 38, 2)
-			}
-		};
+		const absensiConfig = @json($absensiJsConfig);
+		const campusLat = absensiConfig.campusLat;
+		const campusLon = absensiConfig.campusLon;
+		const maxRadius = absensiConfig.maxRadius;
+		const tapUrl = absensiConfig.tapUrl;
+		const csrfToken = absensiConfig.csrfToken;
+		const circleCircumference = absensiConfig.circleCircumference;
 
 		let todayState = @json($absensiDashboard['today']);
 		let currentLocation = {
@@ -1170,7 +1165,7 @@ $adOffset = $adKeliling - ($adPersen / 100) * $adKeliling;
 
 		function setGpsAlert(variant, loading, title, detail) {
 			if (!gpsAlert) return;
-			gpsAlert.className = `alert alert-${variant} border-0 rounded-3 py-2 px-3 mb-3 d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-between gap-3`;
+			gpsAlert.className = `alert alert-${variant} border-0 rounded-3 py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-3`;
 			if (gpsSpinner) gpsSpinner.classList.toggle('d-none', !loading);
 			if (gpsStatusIcon) {
 				gpsStatusIcon.classList.toggle('d-none', loading);
