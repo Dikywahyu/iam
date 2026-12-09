@@ -264,6 +264,134 @@ $kuotaPct = ($ps['kuota_tahunan'] ?? 12) > 0
 		</div>
 	</div>
 
+	<div class="col-lg-12 col-xl-4">
+		<div class="row">
+			<div class="col-sm-6 col-md-3 col-xl-6 d-flex align-items-stretch">
+				<div class="card w-100">
+					<div class="card-body p-4 text-center">
+						<i id="2fa-icon" class="ti {{ Auth::user()->two_factor_enabled ? 'ti-shield-check text-success' : 'ti-shield-x text-danger' }} fs-7 mb-2"></i>
+
+						<div class="mt-1 mb-2">
+							<button type="button" id="btn-2fa-toggle"
+								class="btn btn-sm {{ Auth::user()->two_factor_enabled ? 'btn-success' : 'btn-secondary' }} fw-bold px-3 shadow-sm">
+								{{ Auth::user()->two_factor_enabled ? '● AKTIF' : '○ OFF' }}
+							</button>
+						</div>
+
+						<p class="mb-0 fs-2 text-muted text-uppercase fw-semibold">2FA Auth</p>
+					</div>
+				</div>
+			</div>
+
+			<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+			<script>
+				$(document).ready(function() {
+
+					$('#btn-2fa-toggle').on('click', function() {
+						let isCurrentlyActive = $(this).text().includes('AKTIF');
+						let judulConfirm = isCurrentlyActive ? 'Nonaktifkan 2FA?' : 'Aktifkan 2FA?';
+						let teksConfirm = isCurrentlyActive ?
+							'Apakah Anda yakin ingin mematikan fitur Dua Faktor Autentikasi?' :
+							'Sistem akan langsung mengaktifkan 2FA menggunakan Kunci Rahasia Anda.';
+						let warnaTombol = isCurrentlyActive ? '#d33' : '#28a745';
+
+						Swal.fire({
+							title: judulConfirm,
+							text: teksConfirm,
+							icon: 'warning',
+							showCancelButton: true,
+							confirmButtonColor: warnaTombol,
+							cancelButtonColor: '#6c757d',
+							confirmButtonText: 'Ya, Lanjutkan!',
+							cancelButtonText: 'Batal'
+						}).then((result) => {
+							if (result.isConfirmed) {
+								Swal.showLoading();
+								$.ajax({
+									url: "{{ route('2fa.toggle') }}",
+									type: "POST",
+									data: {
+										_token: "{{ csrf_token() }}"
+									},
+									success: function(response) {
+										Swal.close();
+										if (response.status === 'success') {
+											if (response.two_factor_enabled == 1) {
+												$('#btn-2fa-toggle').removeClass('btn-secondary').addClass('btn-success').text('● AKTIF');
+												$('#2fa-icon').removeClass('ti-shield-x text-danger').addClass('ti-shield-check text-success');
+											} else {
+												$('#btn-2fa-toggle').removeClass('btn-success').addClass('btn-secondary').text('○ OFF');
+												$('#2fa-icon').removeClass('ti-shield-check text-success').addClass('ti-shield-x text-danger');
+											}
+											Swal.fire({
+												icon: 'success',
+												title: 'Berhasil!',
+												text: response.message,
+												timer: 2000,
+												showConfirmButton: false
+											});
+										} else if (response.status === 'redirect') {
+											Swal.fire({
+												icon: 'info',
+												title: 'Setup Diperlukan',
+												text: response.message,
+												confirmButtonText: 'Lanjutkan Ke Setup'
+											}).then(() => {
+												window.location.href = response.url;
+											});
+										}
+									},
+									error: function(xhr) {
+										Swal.close();
+										Swal.fire({
+											icon: 'error',
+											title: 'Oops...',
+											text: 'Terjadi kesalahan sistem, silakan coba lagi nanti.'
+										});
+									}
+								});
+							}
+						});
+					});
+				});
+			</script>
+
+
+			<div class="col-sm-6 col-md-3 col-xl-6 d-flex align-items-stretch">
+				<div class="card w-100">
+					<div class="card-body p-4 text-center">
+						<div id="weather-icon">
+							<iconify-icon icon="solar:cloud-sun-2-line-duotone" class="fs-7 mb-2 text-warning"></iconify-icon>
+						</div>
+						<h4 class="fw-semibold mb-1" id="weather-temp">--°C</h4>
+						<p class="mb-0 fs-2 text-muted text-uppercase" id="weather-desc">Surabaya</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-sm-12 col-md-6 col-xl-12 d-flex align-items-stretch">
+				<div class="card w-100">
+					<div class="card-body p-4">
+						<div class="d-flex align-items-center justify-content-between mb-2">
+							<h6 class="fw-semibold mb-0">Jadwal Sholat</h6>
+							<span class="badge bg-primary-subtle text-primary fw-bold" id="next-prayer-name">-</span>
+						</div>
+						<div class="d-flex align-items-center">
+							<i class="ti ti-mosque fs-7 me-3 text-primary"></i>
+							<div>
+								<h3 class="fw-semibold mb-0" id="next-prayer-time">--:--</h3>
+								<p class="mb-0 fs-2 text-muted">Wilayah <span id="user-location">Surabaya & Sekitarnya</span></p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+		</div>
+
+	</div>
+
 </div>
 
 <div class="row g-3 mb-4">
@@ -622,133 +750,7 @@ $adOffset = $adKeliling - ($adPersen / 100) * $adKeliling;
 
 <div class="row">
 
-	<div class="col-lg-12 col-xl-4">
-		<div class="row">
-			<div class="col-sm-6 col-md-3 col-xl-6 d-flex align-items-stretch">
-				<div class="card w-100">
-					<div class="card-body p-4 text-center">
-						<i id="2fa-icon" class="ti {{ Auth::user()->two_factor_enabled ? 'ti-shield-check text-success' : 'ti-shield-x text-danger' }} fs-7 mb-2"></i>
-
-						<div class="mt-1 mb-2">
-							<button type="button" id="btn-2fa-toggle"
-								class="btn btn-sm {{ Auth::user()->two_factor_enabled ? 'btn-success' : 'btn-secondary' }} fw-bold px-3 shadow-sm">
-								{{ Auth::user()->two_factor_enabled ? '● AKTIF' : '○ OFF' }}
-							</button>
-						</div>
-
-						<p class="mb-0 fs-2 text-muted text-uppercase fw-semibold">2FA Auth</p>
-					</div>
-				</div>
-			</div>
-
-			<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-			<script>
-				$(document).ready(function() {
-
-					$('#btn-2fa-toggle').on('click', function() {
-						let isCurrentlyActive = $(this).text().includes('AKTIF');
-						let judulConfirm = isCurrentlyActive ? 'Nonaktifkan 2FA?' : 'Aktifkan 2FA?';
-						let teksConfirm = isCurrentlyActive ?
-							'Apakah Anda yakin ingin mematikan fitur Dua Faktor Autentikasi?' :
-							'Sistem akan langsung mengaktifkan 2FA menggunakan Kunci Rahasia Anda.';
-						let warnaTombol = isCurrentlyActive ? '#d33' : '#28a745';
-
-						Swal.fire({
-							title: judulConfirm,
-							text: teksConfirm,
-							icon: 'warning',
-							showCancelButton: true,
-							confirmButtonColor: warnaTombol,
-							cancelButtonColor: '#6c757d',
-							confirmButtonText: 'Ya, Lanjutkan!',
-							cancelButtonText: 'Batal'
-						}).then((result) => {
-							if (result.isConfirmed) {
-								Swal.showLoading();
-								$.ajax({
-									url: "{{ route('2fa.toggle') }}",
-									type: "POST",
-									data: {
-										_token: "{{ csrf_token() }}"
-									},
-									success: function(response) {
-										Swal.close();
-										if (response.status === 'success') {
-											if (response.two_factor_enabled == 1) {
-												$('#btn-2fa-toggle').removeClass('btn-secondary').addClass('btn-success').text('● AKTIF');
-												$('#2fa-icon').removeClass('ti-shield-x text-danger').addClass('ti-shield-check text-success');
-											} else {
-												$('#btn-2fa-toggle').removeClass('btn-success').addClass('btn-secondary').text('○ OFF');
-												$('#2fa-icon').removeClass('ti-shield-check text-success').addClass('ti-shield-x text-danger');
-											}
-											Swal.fire({
-												icon: 'success',
-												title: 'Berhasil!',
-												text: response.message,
-												timer: 2000,
-												showConfirmButton: false
-											});
-										} else if (response.status === 'redirect') {
-											Swal.fire({
-												icon: 'info',
-												title: 'Setup Diperlukan',
-												text: response.message,
-												confirmButtonText: 'Lanjutkan Ke Setup'
-											}).then(() => {
-												window.location.href = response.url;
-											});
-										}
-									},
-									error: function(xhr) {
-										Swal.close();
-										Swal.fire({
-											icon: 'error',
-											title: 'Oops...',
-											text: 'Terjadi kesalahan sistem, silakan coba lagi nanti.'
-										});
-									}
-								});
-							}
-						});
-					});
-				});
-			</script>
-
-
-			<div class="col-sm-6 col-md-3 col-xl-6 d-flex align-items-stretch">
-				<div class="card w-100">
-					<div class="card-body p-4 text-center">
-						<div id="weather-icon">
-							<iconify-icon icon="solar:cloud-sun-2-line-duotone" class="fs-7 mb-2 text-warning"></iconify-icon>
-						</div>
-						<h4 class="fw-semibold mb-1" id="weather-temp">--°C</h4>
-						<p class="mb-0 fs-2 text-muted text-uppercase" id="weather-desc">Surabaya</p>
-					</div>
-				</div>
-			</div>
-
-			<div class="col-sm-12 col-md-6 col-xl-12 d-flex align-items-stretch">
-				<div class="card w-100">
-					<div class="card-body p-4">
-						<div class="d-flex align-items-center justify-content-between mb-2">
-							<h6 class="fw-semibold mb-0">Jadwal Sholat</h6>
-							<span class="badge bg-primary-subtle text-primary fw-bold" id="next-prayer-name">-</span>
-						</div>
-						<div class="d-flex align-items-center">
-							<i class="ti ti-mosque fs-7 me-3 text-primary"></i>
-							<div>
-								<h3 class="fw-semibold mb-0" id="next-prayer-time">--:--</h3>
-								<p class="mb-0 fs-2 text-muted">Wilayah <span id="user-location">Surabaya & Sekitarnya</span></p>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-
-		</div>
-
-	</div>
+	
 
 	<div class="col-12 mb-4">
 		<div class="card border-0 shadow-sm overflow-hidden" style="background: linear-gradient(135deg, #fff1f2 0%, #ffffff 100%);">
