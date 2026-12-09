@@ -272,38 +272,14 @@ class AbsensiController extends Controller
             ], 422);
         }
 
-        $currentSummary = AbsensiDashboardService::getWeeklyAndTodaySummary($user, $karyawan);
-        $today = $currentSummary['today'];
         $type = $validated['type_absen'];
-
-        if ($type === 'Masuk' && $today['has_masuk']) {
-            return response()->json([
-                'status' => 'error',
-                'message' => "Anda sudah melakukan Absen Masuk hari ini pada pukul {$today['jam_masuk']}.",
-            ], 422);
-        }
-
-        if ($type === 'Keluar' && !$today['has_masuk']) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Anda belum melakukan Absen Masuk hari ini.',
-            ], 422);
-        }
-
-        if ($type === 'Keluar' && $today['has_keluar']) {
-            return response()->json([
-                'status' => 'error',
-                'message' => "Anda sudah melakukan Absen Keluar hari ini pada pukul {$today['jam_keluar']}.",
-            ], 422);
-        }
-
         $now = Carbon::now();
         $accuracyNote = isset($validated['accuracy'])
             ? ', Akurasi GPS: ±' . (int) round((float) $validated['accuracy']) . ' m'
             : '';
 
         Absensi::create([
-            'absensis_id'         => 'DASH-' . $now->format('YmdHis') . '-' . $karyawan->id,
+            'absensis_id'         => 'DASH-' . $now->format('YmdHis') . '-' . $karyawan->id . '-' . random_int(100, 999),
             'datauser_id'         => (string) $karyawan->user_id,
             'koordinat_latitude'  => (string) $userLat,
             'koordinat_longitude' => (string) $userLon,

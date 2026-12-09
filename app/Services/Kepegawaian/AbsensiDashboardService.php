@@ -126,51 +126,49 @@ class AbsensiDashboardService
             ->get();
 
         $totalMenitKerja = 0;
-        $jamMasukSementara = null;
-        $tanggalMasukSementara = null;
         $rincianHarian = [];
 
         $todayMasukTime = null;
         $todayKeluarTime = null;
 
-        foreach ($logs as $absen) {
-            $tglAbsen = Carbon::parse($absen->created_at)->format('Y-m-d');
-            $clockStr = !empty($absen->waktu_tap)
-                ? Carbon::parse($absen->waktu_tap)->format('H:i:s')
-                : Carbon::parse($absen->created_at)->format('H:i:s');
+        // Kelompokkan per tanggal agar setiap hari selalu memakai tap Masuk terpagi & tap Keluar termalam
+        $logsHarian = $logs->groupBy(fn ($absen) => Carbon::parse($absen->created_at)->format('Y-m-d'))
+            ->sortKeys();
 
-            $tapDt = Carbon::parse($tglAbsen . ' ' . $clockStr);
-            $typeLower = strtolower(trim((string) $absen->type_absen));
-            $isMasuk = in_array($typeLower, ['masuk', 'in'], true);
-            $isKeluar = in_array($typeLower, ['keluar', 'out'], true);
+        foreach ($logsHarian as $tglAbsen => $tapHarian) {
+            $mapped = $tapHarian->map(function ($absen) use ($tglAbsen) {
+                $clockStr = !empty($absen->waktu_tap)
+                    ? Carbon::parse($absen->waktu_tap)->format('H:i:s')
+                    : Carbon::parse($absen->created_at)->format('H:i:s');
+
+                return (object) [
+                    'datetime'   => Carbon::parse($tglAbsen . ' ' . $clockStr),
+                    'clock'      => $clockStr,
+                    'type_lower' => strtolower(trim((string) $absen->type_absen)),
+                ];
+            })->sortBy('datetime')->values();
+
+            $tapMasuk = $mapped->first(fn ($t) => in_array($t->type_lower, ['masuk', 'in'], true));
+            $tapKeluar = $mapped->last(fn ($t) => in_array($t->type_lower, ['keluar', 'out'], true));
 
             if ($tglAbsen === $todayDate) {
-                if ($isMasuk && $todayMasukTime === null) {
-                    $todayMasukTime = $clockStr;
-                } elseif ($isKeluar) {
-                    $todayKeluarTime = $clockStr;
-                }
+                $todayMasukTime = $tapMasuk?->clock;
+                $todayKeluarTime = $tapKeluar?->clock;
             }
 
-            if ($isMasuk) {
-                $jamMasukSementara = $tapDt;
-                $tanggalMasukSementara = $tglAbsen;
-            } elseif ($isKeluar && $jamMasukSementara) {
-                if ($tapDt->greaterThan($jamMasukSementara)) {
-                    $selisihMenit = $jamMasukSementara->diffInMinutes($tapDt);
-                    $totalMenitKerja += $selisihMenit;
+            if ($tapMasuk && $tapKeluar && $tapKeluar->datetime->greaterThan($tapMasuk->datetime)) {
+                $selisihMenit = $tapMasuk->datetime->diffInMinutes($tapKeluar->datetime);
+                $totalMenitKerja += $selisihMenit;
 
-                    $durasiJam = (int) floor($selisihMenit / 60);
-                    $durasiMenit = $selisihMenit % 60;
+                $durasiJam = (int) floor($selisihMenit / 60);
+                $durasiMenit = $selisihMenit % 60;
 
-                    $rincianHarian[] = [
-                        'tanggal' => Carbon::parse($tanggalMasukSementara)->translatedFormat('d M Y (l)'),
-                        'masuk' => $jamMasukSementara->format('H:i:s'),
-                        'keluar' => $tapDt->format('H:i:s'),
-                        'durasi' => "{$durasiJam}j {$durasiMenit}m",
-                    ];
-                }
-                $jamMasukSementara = null;
+                $rincianHarian[] = [
+                    'tanggal' => Carbon::parse($tglAbsen)->translatedFormat('d M Y (l)'),
+                    'masuk'   => $tapMasuk->clock,
+                    'keluar'  => $tapKeluar->clock,
+                    'durasi'  => "{$durasiJam}j {$durasiMenit}m",
+                ];
             }
         }
 
@@ -199,8 +197,8 @@ class AbsensiDashboardService
                 'has_keluar' => $hasKeluar,
                 'jam_masuk' => $todayMasukTime,
                 'jam_keluar' => $todayKeluarTime,
-                'can_tap_masuk' => !$hasMasuk,
-                'can_tap_keluar' => $hasMasuk && !$hasKeluar,
+                'can_tap_masuk' => true,
+                'can_tap_keluar' => true,
                 'is_complete' => $hasMasuk && $hasKeluar,
             ],
         ];

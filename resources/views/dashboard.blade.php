@@ -1200,10 +1200,10 @@ $adOffset = $adKeliling - ($adPersen / 100) * $adKeliling;
 
 			const allowGeo = currentLocation.valid && currentLocation.inRadius;
 			if (btnMasuk) {
-				btnMasuk.disabled = !(allowGeo && todayState.can_tap_masuk);
+				btnMasuk.disabled = !allowGeo;
 			}
 			if (btnKeluar) {
-				btnKeluar.disabled = !(allowGeo && todayState.can_tap_keluar);
+				btnKeluar.disabled = !allowGeo;
 			}
 		}
 

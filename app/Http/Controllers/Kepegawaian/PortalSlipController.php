@@ -11,6 +11,7 @@ use App\Models\Kepegawaian\KaryawanKeluarga;
 use App\Models\Kepegawaian\KaryawanPendidikan;
 use App\Models\Kepegawaian\JabatanFungsional;
 use App\Models\Kepegawaian\KaryawanJabatanFungsional;
+use App\Services\Kepegawaian\AbsensiDashboardService;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
@@ -31,65 +32,12 @@ class PortalSlipController extends Controller
             ->latest()
             ->get();
 
-        // --- HITUNG TOTAL JAM KERJA MINGGU INI (Mulai Senin) ---
-        $startOfWeek = Carbon::now()->startOfWeek(Carbon::MONDAY);
-        $endOfWeek = Carbon::now()->endOfWeek(Carbon::SUNDAY);
-
-        $identifier = $karyawan->user_id; // Sesuaikan dengan kolom Anda
-
-        $absensisMingguIni = Absensi::where('datauser_id', $identifier)
-            ->whereBetween('created_at', [$startOfWeek, $endOfWeek])
-            ->orderBy('created_at', 'ASC')
-            ->get();
-
-        $totalMenitKerja = 0;
-        $jamMasukSementara = null;
-        $tanggalMasukSementara = null;
-        $rincianHarian = [];
-
-        foreach ($absensisMingguIni as $absen) {
-            $tglAbsen = Carbon::parse($absen->created_at)->format('Y-m-d');
-            
-            $clockTap = !empty($absen->waktu_tap)
-                ? Carbon::parse($absen->waktu_tap)->format('H:i:s')
-                : Carbon::parse($absen->created_at)->format('H:i:s');
-
-            if (in_array(strtolower(trim((string) $absen->type_absen)), ['masuk', 'in'], true)) {
-                $jamMasukSementara = Carbon::parse($tglAbsen . ' ' . $clockTap);
-                $tanggalMasukSementara = $tglAbsen;
-            } elseif (in_array(strtolower(trim((string) $absen->type_absen)), ['keluar', 'out'], true) && $jamMasukSementara) {
-                $jamKeluar = Carbon::parse($tglAbsen . ' ' . $clockTap);
-                
-                if ($jamKeluar->greaterThan($jamMasukSementara)) {
-                    $selisihMenit = $jamMasukSementara->diffInMinutes($jamKeluar);
-                    $totalMenitKerja += $selisihMenit;
-
-                    $durasiJam = floor($selisihMenit / 60);
-                    $durasiMenit = $selisihMenit % 60;
-
-                    $rincianHarian[] = [
-                        'tanggal' => Carbon::parse($tanggalMasukSementara)->translatedFormat('d M Y'),
-                        'masuk'   => $jamMasukSementara->format('H:i:s'),
-                        'keluar'  => $jamKeluar->format('H:i:s'),
-                        'durasi'  => "{$durasiJam}j {$durasiMenit}m"
-                    ];
-                }
-                $jamMasukSementara = null; 
-            }
-        }
-
-        $totalJam = floor($totalMenitKerja / 60);
-        $sisaMenit = $totalMenitKerja % 60;
-        $formatJamKerja = "{$totalJam} Jam {$sisaMenit} Menit";
-
-        // Tentukan target jam kerja: 24 jam untuk dosen, 40 jam untuk non-dosen
-        // Sesuaikan 'dosen' dengan penulisan persis nama role di database Anda (case-sensitive)
-        $targetJam = $user->hasRole('Dosen') ? 24 : 40;
-        $targetMenitMingguan = $targetJam * 60;
-        
-        $persentaseCapaian = $targetMenitMingguan > 0
-            ? min(100, round(($totalMenitKerja / $targetMenitMingguan) * 100))
-            : 0;
+        // --- HITUNG TOTAL JAM KERJA MINGGU INI (Masuk terpagi & Keluar termalam per hari) ---
+        $weeklySummary = AbsensiDashboardService::getWeeklyAndTodaySummary($user, $karyawan)['weekly'];
+        $formatJamKerja = $weeklySummary['format_jam_kerja'];
+        $rincianHarian = $weeklySummary['rincian_harian'];
+        $persentaseCapaian = $weeklySummary['persentase_capaian'];
+        $targetJam = $weeklySummary['target_jam'];
         
         return view('kepegawaian.portal.dashboard', compact(
             'karyawan',
