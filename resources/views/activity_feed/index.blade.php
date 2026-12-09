@@ -213,7 +213,7 @@
             <div class="d-flex align-items-center gap-3 mb-3">
                 <span class="badge rounded-pill bg-dark-subtle text-dark px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1">
                     <iconify-icon icon="solar:feed-bold-duotone" class="fs-4 text-primary"></iconify-icon>
-                    <span>Timeline Aktivitas Pegawai</span>
+                    <span style="color: #eef2ff;">Timeline Aktivitas Pegawai</span>
                 </span>
                 <div class="flex-grow-1 border-bottom"></div>
             </div>
