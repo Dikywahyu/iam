@@ -318,17 +318,17 @@ $adOffset = $adKeliling - ($adPersen / 100) * $adKeliling;
 						</a>
 					</div>
 					@else
-					{{-- Bar Status GPS Rapi Satu Baris (40% Tombol Refresh) --}}
-					<div id="absensi-gps-alert" class="alert alert-info border-0 rounded-3 py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-3">
-						<div class="d-flex align-items-center gap-2" style="flex: 1 1 0%; min-width: 0;">
+					{{-- Bar Status GPS Rapi Satu Baris (Teks ~58% Kiri, Tombol 40% Kanan) --}}
+					<div id="absensi-gps-alert" class="alert alert-info border-0 rounded-3 py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-2">
+						<div class="d-flex align-items-center gap-2" style="flex: 1 1 58%; min-width: 0; max-width: 58%; overflow: hidden;">
 							<div class="spinner-border spinner-border-sm flex-shrink-0" role="status" id="gps-spinner"></div>
 							<iconify-icon id="gps-status-icon" icon="solar:gps-bold-duotone" class="fs-5 flex-shrink-0 d-none"></iconify-icon>
-							<div class="min-w-0 flex-grow-1">
-								<div class="fw-semibold text-truncate" id="gps-status-title">Mendeteksi lokasi GPS Anda...</div>
-								<small id="gps-status-detail" class="d-block opacity-75">Memeriksa jarak dari titik kampus...</small>
+							<div style="min-width: 0; flex: 1 1 0%; overflow-wrap: break-word;">
+								<div class="fw-semibold lh-sm" id="gps-status-title">Mendeteksi lokasi GPS Anda...</div>
+								<small id="gps-status-detail" class="d-block opacity-75 lh-sm mt-1">Memeriksa jarak dari titik kampus...</small>
 							</div>
 						</div>
-						<button type="button" id="btn-refresh-gps" style="width: 40%; flex: 0 0 40%;" class="btn btn-sm btn-light rounded-pill px-3 py-2 fw-semibold shadow-2xs d-inline-flex align-items-center justify-content-center gap-1 border text-nowrap">
+						<button type="button" id="btn-refresh-gps" style="width: 40%; flex: 0 0 40%; max-width: 40%;" class="btn btn-sm btn-light rounded-pill px-2 py-2 fw-semibold shadow-2xs d-inline-flex align-items-center justify-content-center gap-1 border text-nowrap">
 							<iconify-icon icon="solar:refresh-circle-bold-duotone" class="fs-4 text-primary flex-shrink-0"></iconify-icon>
 							<span>Perbarui GPS</span>
 						</button>
@@ -1165,7 +1165,7 @@ $adOffset = $adKeliling - ($adPersen / 100) * $adKeliling;
 
 		function setGpsAlert(variant, loading, title, detail) {
 			if (!gpsAlert) return;
-			gpsAlert.className = `alert alert-${variant} border-0 rounded-3 py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-3`;
+			gpsAlert.className = `alert alert-${variant} border-0 rounded-3 py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-2`;
 			if (gpsSpinner) gpsSpinner.classList.toggle('d-none', !loading);
 			if (gpsStatusIcon) {
 				gpsStatusIcon.classList.toggle('d-none', loading);
