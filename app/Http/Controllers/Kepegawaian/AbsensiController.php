@@ -3,20 +3,31 @@
 namespace App\Http\Controllers\Kepegawaian;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use App\Models\Kepegawaian\Absensi;
+use App\Models\Kepegawaian\AbsensiSyncState;
+use App\Services\Kepegawaian\AbsensiDashboardService;
+use Carbon\Carbon;
 use Illuminate\Encryption\Encrypter;
-use App\Models\Kepegawaian\Absensi; // Sesuaikan dengan nama model absensi Anda jika ada
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 
 class AbsensiController extends Controller
 {
+    private const SYNC_SOURCE_KEY = 'sso_cwcu_absensi';
+
     /**
      * Menampilkan halaman utama absensi.
      */
     public function index()
     {
-        return view('kepegawaian.absensi.index');
+        $syncState = Schema::hasTable('absensi_sync_states')
+            ? AbsensiSyncState::where('source_key', self::SYNC_SOURCE_KEY)->first()
+            : null;
+
+        return view('kepegawaian.absensi.index', compact('syncState'));
     }
 
     /**
@@ -24,22 +35,23 @@ class AbsensiController extends Controller
      */
     public function getData(Request $request)
     {
-        // Contoh mengambil data lokal yang sudah disinkronkan
         $absensi = Absensi::latest()->limit(500)->get();
 
         return response()->json([
             'status' => 'success',
-            'data' => $absensi
+            'data' => $absensi,
         ]);
     }
 
     /**
      * Menarik dan menyinkronkan data absensi secara berkala/batch dari API sistem lama.
+     * Pointer `last_api_id` disimpan di tabel `absensi_sync_states` agar selalu memakai ID dari endpoint API,
+     * bukan auto-increment `id` pada database IAM.
      */
     public function syncAbsensi(Request $request)
     {
         $apiUrl = 'https://sso.cwcu.ac.id/api/v1/absensi';
-        $apiKey = 'KUNCI_RAHASIA_ANDA_DISINI'; 
+        $apiKey = 'KUNCI_RAHASIA_ANDA_DISINI';
 
         $rawKey = env('CUSTOM_API_KEY');
         if ($rawKey && str_starts_with($rawKey, 'base64:')) {
@@ -47,41 +59,64 @@ class AbsensiController extends Controller
         }
         $encrypter = $rawKey ? new Encrypter($rawKey, 'AES-256-CBC') : null;
 
-        // PERBAIKAN: Gunakan max(id) dari data lokal (atau simpan id asli server) 
-        // Asumsikan kolom 'id' di lokal merekam id integer asli dari sistem lama.
-        // Jika id lokal auto-increment sendiri, kita butuh kolom tambahan misal 'server_id'.
-        // Atau cara cepat: simpan 'id' asli server ke kolom 'absensis_id' jika bentuknya angka, 
-        // atau lacak menggunakan max(id) lokal:
-        $lastServerId = Absensi::max('id') ?? 0; 
-        // *Catatan: Jika kolom 'id' lokal Anda adalah auto-increment baru yang dimulai dari 1, 
-        // maka gunakan max('id') lokal ini sebagai 'last_id' karena nilainya akan terus bertambah 1, 2, 3... 
-        // seiring masuknya data.*
+        $syncState = AbsensiSyncState::firstOrCreate(
+            ['source_key' => self::SYNC_SOURCE_KEY],
+            [
+                'endpoint_url' => $apiUrl,
+                'last_api_id' => 0,
+            ]
+        );
+
+        // Gunakan override ?last_id= bila diberikan secara manual, selain itu ambil dari tabel checkpoint API
+        $lastApiId = ($request->filled('last_id') && is_numeric($request->input('last_id')))
+            ? max(0, (int) $request->input('last_id'))
+            : (int) $syncState->last_api_id;
 
         $response = Http::withHeaders([
-            'X-API-KEY' => $apiKey
+            'X-API-KEY' => $apiKey,
         ])->get($apiUrl, [
-            'last_id' => $lastServerId,
-            'limit' => 1000 
+            'last_id' => $lastApiId,
+            'limit' => 1000,
         ]);
 
         if (!$response->successful()) {
+            $syncState->update([
+                'endpoint_url' => $apiUrl,
+                'last_status' => 'error',
+                'last_message' => 'Gagal terhubung ke API sistem lama (HTTP ' . $response->status() . ').',
+            ]);
+
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal terhubung ke API sistem lama.'
+                'message' => 'Gagal terhubung ke API sistem lama.',
+                'last_api_id' => $syncState->last_api_id,
             ], 500);
         }
 
         $result = $response->json();
-        
+
         if (!isset($result['data']) || empty($result['data'])) {
+            $syncState->update([
+                'endpoint_url' => $apiUrl,
+                'last_batch_count' => 0,
+                'last_status' => 'completed',
+                'last_message' => 'Sinkronisasi selesai! Semua data sudah terbaru.',
+                'last_synced_at' => now(),
+            ]);
+
             return response()->json([
                 'status' => 'completed',
                 'message' => 'Sinkronisasi selesai! Semua data sudah terbaru.',
-                'count' => 0
+                'count' => 0,
+                'last_api_id' => $syncState->last_api_id,
+                'last_synced_at' => optional($syncState->last_synced_at)->format('d/m/Y H:i:s'),
             ]);
         }
 
         $rowsToUpsert = [];
+        $maxApiId = $lastApiId;
+        $lastAbsensisId = $syncState->last_absensis_id;
+
         foreach ($result['data'] as $item) {
             try {
                 if (isset($item['encrypted_data']) && $encrypter) {
@@ -91,27 +126,37 @@ class AbsensiController extends Controller
                     $dataAbsen = $item;
                 }
 
-                if (isset($dataAbsen['id']) || isset($dataAbsen['absensis_id'])) {
-                    $absensisId = $dataAbsen['absensis_id'] ?? $dataAbsen['id'];
-                    
+                if (!is_array($dataAbsen)) {
+                    continue;
+                }
+
+                $rawApiId = $dataAbsen['id'] ?? ($item['id'] ?? null);
+                $absensisId = $dataAbsen['absensis_id'] ?? $rawApiId;
+
+                if ($absensisId !== null) {
+                    // Catat ID terbesar yang berasal langsung dari endpoint API
+                    $numericApiId = is_numeric($rawApiId)
+                        ? (int) $rawApiId
+                        : (is_numeric($absensisId) ? (int) $absensisId : null);
+
+                    if ($numericApiId !== null && $numericApiId > $maxApiId) {
+                        $maxApiId = $numericApiId;
+                        $lastAbsensisId = (string) $absensisId;
+                    }
+
                     // --- PEMBERSIH FORMAT WAKTU_TAP ---
                     $waktuTap = $dataAbsen['waktu_tap'] ?? null;
                     if ($waktuTap) {
-                        // Jika formatnya mengandung gabungan tanggal (misal: "2025092514:16:57" atau "2025-09-25 14:16:57")
-                        // Ambil 8 karakter terakhir yang merepresentasikan format HH:MM:SS
                         if (strlen($waktuTap) >= 8 && str_contains($waktuTap, ':')) {
                             $waktuTap = substr(trim($waktuTap), -8);
                         }
-                    
-                        // Bersihkan karakter non-angka dan non-titik dua selain itu
+
                         $waktuTap = preg_replace('/[^0-9:]/', '', $waktuTap);
-                        
-                        // Jika format hanya HH:MM, tambahkan detik
+
                         if (strlen($waktuTap) === 5) {
                             $waktuTap .= ':00';
                         }
-                        
-                        // Validasi akhir harus berformat HH:MM:SS (panjang tepat 8 karakter)
+
                         if (strlen($waktuTap) !== 8) {
                             $waktuTap = null;
                         }
@@ -138,28 +183,147 @@ class AbsensiController extends Controller
         }
 
         $batchCount = count($rowsToUpsert);
+        $hasMore = count($result['data']) >= 1000 && $maxApiId > $lastApiId;
 
-        if ($batchCount > 0) {
-            // Simpan secara aman menggunakan Transaction & Bulk Upsert
-            \DB::transaction(function () use ($rowsToUpsert) {
+        DB::transaction(function () use ($rowsToUpsert, $batchCount, $syncState, $apiUrl, $maxApiId, $lastAbsensisId, $hasMore) {
+            if ($batchCount > 0) {
                 Absensi::upsert(
                     $rowsToUpsert,
-                    ['absensis_id'], // Kunci unik untuk mendeteksi duplikat
+                    ['absensis_id'],
                     ['datauser_id', 'koordinat_latitude', 'koordinat_longitude', 'koordinat_wilayah', 'type_absen', 'waktu_tap', 'status_tab', 'time_line', 'updated_at']
                 );
-            });
-        }
-        
-        usleep(500000);
+            }
 
-        // Jika data yang ditarik pas 1000, asumsikan masih ada data berikutnya
-        $hasMore = $batchCount >= 1000;
+            $syncState->update([
+                'endpoint_url' => $apiUrl,
+                'last_api_id' => $maxApiId,
+                'last_absensis_id' => $lastAbsensisId,
+                'last_batch_count' => $batchCount,
+                'last_status' => $hasMore ? 'ongoing' : 'completed',
+                'last_message' => "Berhasil menyinkronkan {$batchCount} data (API ID terakhir: {$maxApiId}).",
+                'last_synced_at' => now(),
+            ]);
+        });
+
+        usleep(500000);
 
         return response()->json([
             'status' => 'ongoing',
-            'message' => "Berhasil menyinkronkan {$batchCount} data...",
+            'message' => "Berhasil menyinkronkan {$batchCount} data (Last API ID: {$maxApiId})...",
             'has_more' => $hasMore,
-            'count' => $batchCount
+            'count' => $batchCount,
+            'previous_api_id' => $lastApiId,
+            'last_api_id' => $maxApiId,
+            'last_synced_at' => optional($syncState->fresh()->last_synced_at)->format('d/m/Y H:i:s'),
+        ]);
+    }
+
+    /**
+     * Rekam absensi Masuk / Keluar langsung dari Dashboard untuk role Tendik & Dosen
+     * dengan validasi jarak geofence maksimal 150 meter dari titik kampus.
+     */
+    public function tapDashboard(Request $request)
+    {
+        $user = Auth::user();
+
+        if (!AbsensiDashboardService::canUseDashboardAbsensi($user)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Fitur absensi dashboard hanya tersedia untuk pengguna dengan role Tendik atau Dosen.',
+            ], 403);
+        }
+
+        $karyawan = AbsensiDashboardService::resolveKaryawan($user);
+        if (!$karyawan || empty($karyawan->user_id)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Akun Anda belum terhubung dengan data Karyawan. Silakan klaim profil di Portal Gaji terlebih dahulu.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'type_absen' => 'required|in:Masuk,Keluar',
+            'latitude'   => 'required|numeric|between:-90,90',
+            'longitude'  => 'required|numeric|between:-180,180',
+            'accuracy'   => 'nullable|numeric|min:0',
+        ], [
+            'type_absen.required' => 'Jenis absensi wajib dipilih.',
+            'type_absen.in'       => 'Jenis absensi harus Masuk atau Keluar.',
+            'latitude.required'   => 'Koordinat lokasi GPS (latitude) tidak terdeteksi.',
+            'longitude.required'  => 'Koordinat lokasi GPS (longitude) tidak terdeteksi.',
+        ]);
+
+        $campusLat = (float) config('kepegawaian.absensi.campus_latitude', -8.0228469);
+        $campusLon = (float) config('kepegawaian.absensi.campus_longitude', 112.6244538);
+        $maxRadius = (int) config('kepegawaian.absensi.max_radius_meters', 150);
+        $campusName = (string) config('kepegawaian.absensi.campus_name', 'Universitas Cipta Wacana (CWCU)');
+
+        $userLat = (float) $validated['latitude'];
+        $userLon = (float) $validated['longitude'];
+        $distanceMeters = AbsensiDashboardService::calculateDistanceMeters($campusLat, $campusLon, $userLat, $userLon);
+        $roundedDistance = (int) round($distanceMeters);
+
+        if ($distanceMeters > $maxRadius) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "Lokasi Anda berjarak sekitar {$roundedDistance} meter dari {$campusName}. Absensi hanya diperbolehkan dalam radius maksimal {$maxRadius} meter.",
+                'distance_meters' => $roundedDistance,
+                'max_radius_meters' => $maxRadius,
+            ], 422);
+        }
+
+        $currentSummary = AbsensiDashboardService::getWeeklyAndTodaySummary($user, $karyawan);
+        $today = $currentSummary['today'];
+        $type = $validated['type_absen'];
+
+        if ($type === 'Masuk' && $today['has_masuk']) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "Anda sudah melakukan Absen Masuk hari ini pada pukul {$today['jam_masuk']}.",
+            ], 422);
+        }
+
+        if ($type === 'Keluar' && !$today['has_masuk']) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Anda belum melakukan Absen Masuk hari ini.',
+            ], 422);
+        }
+
+        if ($type === 'Keluar' && $today['has_keluar']) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "Anda sudah melakukan Absen Keluar hari ini pada pukul {$today['jam_keluar']}.",
+            ], 422);
+        }
+
+        $now = Carbon::now();
+        $accuracyNote = isset($validated['accuracy'])
+            ? ', Akurasi GPS: ±' . (int) round((float) $validated['accuracy']) . ' m'
+            : '';
+
+        Absensi::create([
+            'absensis_id'         => 'DASH-' . $now->format('YmdHis') . '-' . $karyawan->id,
+            'datauser_id'         => (string) $karyawan->user_id,
+            'koordinat_latitude'  => (string) $userLat,
+            'koordinat_longitude' => (string) $userLon,
+            'koordinat_wilayah'   => "{$campusName} ({$roundedDistance} m)",
+            'type_absen'          => $type,
+            'waktu_tap'           => AbsensiDashboardService::formatWaktuTapForColumn($now),
+            'status_tab'          => 'Dashboard GPS',
+            'time_line'           => "Absen {$type} via Dashboard (Jarak: {$roundedDistance} m{$accuracyNote})",
+            'created_at'          => $now,
+            'updated_at'          => $now,
+        ]);
+
+        $updatedSummary = AbsensiDashboardService::getWeeklyAndTodaySummary($user, $karyawan);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Absen {$type} berhasil dicatat pada pukul " . $now->format('H:i:s') . " (jarak {$roundedDistance} meter dari kampus).",
+            'distance_meters' => $roundedDistance,
+            'weekly' => $updatedSummary['weekly'],
+            'today' => $updatedSummary['today'],
         ]);
     }
 }

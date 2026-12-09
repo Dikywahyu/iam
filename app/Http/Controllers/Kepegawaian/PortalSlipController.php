@@ -50,11 +50,15 @@ class PortalSlipController extends Controller
         foreach ($absensisMingguIni as $absen) {
             $tglAbsen = Carbon::parse($absen->created_at)->format('Y-m-d');
             
-            if (strtolower($absen->type_absen) === 'masuk') {
-                $jamMasukSementara = Carbon::parse($tglAbsen . ' ' . $absen->waktu_tap);
+            $clockTap = !empty($absen->waktu_tap)
+                ? Carbon::parse($absen->waktu_tap)->format('H:i:s')
+                : Carbon::parse($absen->created_at)->format('H:i:s');
+
+            if (in_array(strtolower(trim((string) $absen->type_absen)), ['masuk', 'in'], true)) {
+                $jamMasukSementara = Carbon::parse($tglAbsen . ' ' . $clockTap);
                 $tanggalMasukSementara = $tglAbsen;
-            } elseif (strtolower($absen->type_absen) === 'keluar' && $jamMasukSementara) {
-                $jamKeluar = Carbon::parse($tglAbsen . ' ' . $absen->waktu_tap);
+            } elseif (in_array(strtolower(trim((string) $absen->type_absen)), ['keluar', 'out'], true) && $jamMasukSementara) {
+                $jamKeluar = Carbon::parse($tglAbsen . ' ' . $clockTap);
                 
                 if ($jamKeluar->greaterThan($jamMasukSementara)) {
                     $selisihMenit = $jamMasukSementara->diffInMinutes($jamKeluar);

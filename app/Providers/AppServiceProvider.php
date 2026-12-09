@@ -384,7 +384,9 @@ class AppServiceProvider extends ServiceProvider
         View::composer('dashboard', function ($view) {
             $user = auth()->user();
             $dashboardNotice = \App\Services\Kepegawaian\CutiIzinService::getDashboardNoticeData($user);
-            $view->with('dashboardNotice', $dashboardNotice);
+            $absensiDashboard = \App\Services\Kepegawaian\AbsensiDashboardService::getDashboardData($user);
+            $view->with('dashboardNotice', $dashboardNotice)
+                ->with('absensiDashboard', $absensiDashboard);
         });
 
 

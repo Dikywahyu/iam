@@ -85,4 +85,16 @@ return [
             ],
         ],
     ],
+
+    'absensi' => [
+        // Role yang dapat melakukan absensi masuk/keluar & melihat total jam kerja minggu ini di dashboard
+        'allowed_roles' => ['Tendik', 'Dosen'],
+
+        // Titik pusat kampus dari https://maps.app.goo.gl/JWE2za3YVhLSn2Rq7 (Universitas Cipta Wacana)
+        'campus_name' => 'Universitas Cipta Wacana (CWCU)',
+        'maps_url' => 'https://maps.app.goo.gl/JWE2za3YVhLSn2Rq7',
+        'campus_latitude' => -8.0228469,
+        'campus_longitude' => 112.6244538,
+        'max_radius_meters' => 150,
+    ],
 ];

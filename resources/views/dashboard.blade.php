@@ -185,6 +185,186 @@
 </div>
 @endif
 
+@if(!empty($absensiDashboard['enabled']))
+@php
+	$ad = $absensiDashboard;
+	$adCampus = $ad['campus'];
+	$adWeekly = $ad['weekly'];
+	$adToday = $ad['today'];
+	$adPersen = min(max($adWeekly['persentase_capaian'] ?? 0, 0), 100);
+	$adRadius = 34;
+	$adKeliling = 2 * pi() * $adRadius;
+	$adOffset = $adKeliling - ($adPersen / 100) * $adKeliling;
+@endphp
+<div class="row g-3 mb-4" id="dashboard-absensi-section">
+	<div class="col-12">
+		<div class="card border-0 shadow-sm overflow-hidden mb-0">
+			<div class="card-header bg-primary-subtle border-0 py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+				<div class="d-flex align-items-center gap-2">
+					<span class="p-2 rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center">
+						<i class="ti ti-map-pin-check fs-5"></i>
+					</span>
+					<div>
+						<h6 class="fw-bold mb-0 text-dark">Absensi Harian &amp; Total Jam Kerja Minggu Ini</h6>
+						<small class="text-muted">
+							Lokasi Kampus: <a href="{{ $adCampus['maps_url'] }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-primary text-decoration-none">{{ $adCampus['name'] }} <i class="ti ti-external-link"></i></a>
+							&bull; Batas radius: <strong>{{ $adCampus['max_radius_meters'] }} meter</strong>
+						</small>
+					</div>
+				</div>
+				<span class="badge bg-white text-primary border border-primary-subtle px-3 py-2 fw-semibold">
+					<i class="ti ti-calendar-event me-1"></i> {{ $adToday['tanggal'] }}
+				</span>
+			</div>
+
+			<div class="card-body p-4">
+				@if(empty($ad['has_karyawan']))
+					<div class="alert alert-warning mb-0 d-flex flex-wrap align-items-center justify-content-between gap-3">
+						<div class="d-flex align-items-center gap-2">
+							<i class="ti ti-alert-triangle fs-5 flex-shrink-0"></i>
+							<span>Akun Anda belum terhubung dengan data Karyawan. Silakan klaim profil pegawai terlebih dahulu untuk menggunakan absensi dan memantau jam kerja minggu ini.</span>
+						</div>
+						<a href="{{ route('portal.slip.index') }}" class="btn btn-sm btn-warning fw-semibold">
+							<i class="ti ti-user-check me-1"></i> Klaim Profil Pegawai
+						</a>
+					</div>
+				@else
+					<div class="row g-4 align-items-center">
+						{{-- Kiri: Kontrol Absensi GPS (Radius Maks 150m) --}}
+						<div class="col-lg-7 border-end-lg">
+							<div id="absensi-gps-alert" class="alert alert-info py-2 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+								<div class="d-flex align-items-center gap-2">
+									<div class="spinner-border spinner-border-sm flex-shrink-0" role="status" id="gps-spinner"></div>
+									<div>
+										<div class="fw-semibold" id="gps-status-title">Mendeteksi lokasi GPS Anda...</div>
+										<small id="gps-status-detail" class="d-block">Pastikan izin lokasi (GPS) aktif pada browser atau perangkat Anda.</small>
+									</div>
+								</div>
+								<button type="button" id="btn-refresh-gps" class="btn btn-sm btn-outline-primary fw-semibold">
+									<i class="ti ti-current-location me-1"></i> Perbarui GPS
+								</button>
+							</div>
+
+							<div class="row g-2 mb-3">
+								<div class="col-6">
+									<div class="p-3 rounded-3 border bg-light-subtle h-100">
+										<small class="text-muted d-block mb-1">Tap Masuk Hari Ini</small>
+										<span id="today-masuk-badge" class="badge {{ $adToday['has_masuk'] ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }} fs-3 fw-bold px-3 py-2">
+											{{ $adToday['jam_masuk'] ? $adToday['jam_masuk'] : 'Belum Tap' }}
+										</span>
+									</div>
+								</div>
+								<div class="col-6">
+									<div class="p-3 rounded-3 border bg-light-subtle h-100">
+										<small class="text-muted d-block mb-1">Tap Keluar Hari Ini</small>
+										<span id="today-keluar-badge" class="badge {{ $adToday['has_keluar'] ? 'bg-warning-subtle text-warning' : 'bg-secondary-subtle text-secondary' }} fs-3 fw-bold px-3 py-2">
+											{{ $adToday['jam_keluar'] ? $adToday['jam_keluar'] : 'Belum Tap' }}
+										</span>
+									</div>
+								</div>
+							</div>
+
+							<div class="d-flex flex-wrap align-items-center gap-2">
+								<button type="button"
+									id="btn-absen-masuk"
+									data-type="Masuk"
+									class="btn btn-success fw-semibold px-4 d-inline-flex align-items-center gap-2 btn-absen-dashboard"
+									disabled>
+									<i class="ti ti-login fs-5"></i>
+									<span>Absen Masuk</span>
+								</button>
+
+								<button type="button"
+									id="btn-absen-keluar"
+									data-type="Keluar"
+									class="btn btn-warning text-dark fw-semibold px-4 d-inline-flex align-items-center gap-2 btn-absen-dashboard"
+									disabled>
+									<i class="ti ti-logout fs-5"></i>
+									<span>Absen Keluar</span>
+								</button>
+
+								<span id="absensi-complete-badge" class="badge bg-success-subtle text-success px-3 py-2 fw-semibold {{ $adToday['is_complete'] ? '' : 'd-none' }}">
+									<i class="ti ti-circle-check me-1"></i> Absensi hari ini sudah lengkap
+								</span>
+							</div>
+						</div>
+
+						{{-- Kanan: Total Jam Kerja Minggu Ini --}}
+						<div class="col-lg-5">
+							<div class="p-3 rounded-3 border bg-primary-subtle bg-opacity-25">
+								<div class="d-flex align-items-center gap-3">
+									<div class="position-relative d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 84px; height: 84px;">
+										<svg width="84" height="84" viewBox="0 0 84 84" style="transform: rotate(-90deg);">
+											<circle cx="42" cy="42" r="{{ $adRadius }}" fill="transparent" stroke="rgba(var(--bs-primary-rgb), 0.18)" stroke-width="7"></circle>
+											<circle id="weekly-progress-circle"
+												cx="42" cy="42" r="{{ $adRadius }}"
+												fill="transparent"
+												stroke="var(--bs-primary, #5d87ff)"
+												stroke-width="7"
+												stroke-linecap="round"
+												stroke-dasharray="{{ round($adKeliling, 2) }}"
+												stroke-dashoffset="{{ round($adOffset, 2) }}"
+												style="transition: stroke-dashoffset 0.6s ease;">
+											</circle>
+										</svg>
+										<div class="position-absolute text-center">
+											<span class="fw-bold text-primary fs-3" id="weekly-progress-percent">{{ $adPersen }}%</span>
+										</div>
+									</div>
+
+									<div class="flex-grow-1 min-w-0">
+										<div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+											<span class="text-muted fw-semibold text-uppercase fs-1">Total Jam Kerja Minggu Ini</span>
+											<span class="badge bg-primary text-white fs-1">Target {{ $adWeekly['target_jam'] }} Jam</span>
+										</div>
+										<h3 class="fw-bold text-dark mb-1" id="weekly-hours-text">{{ $adWeekly['format_jam_kerja'] }}</h3>
+										<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+											<small class="text-muted">{{ $adWeekly['periode_label'] }}</small>
+											<button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fs-2" data-bs-toggle="collapse" data-bs-target="#dashboardAbsensiRincian" aria-expanded="false">
+												<i class="ti ti-list-details me-1"></i> Rincian
+											</button>
+										</div>
+									</div>
+								</div>
+
+								<div class="collapse mt-3" id="dashboardAbsensiRincian">
+									<div class="table-responsive bg-white rounded-2 border">
+										<table class="table table-sm table-bordered align-middle mb-0 fs-2">
+											<thead class="table-light">
+												<tr>
+													<th>Tanggal</th>
+													<th>Masuk</th>
+													<th>Keluar</th>
+													<th>Durasi</th>
+												</tr>
+											</thead>
+											<tbody id="weekly-rincian-tbody">
+												@forelse($adWeekly['rincian_harian'] as $row)
+													<tr>
+														<td class="fw-semibold">{{ $row['tanggal'] }}</td>
+														<td><span class="badge bg-success-subtle text-success">{{ $row['masuk'] }}</span></td>
+														<td><span class="badge bg-warning-subtle text-warning">{{ $row['keluar'] }}</span></td>
+														<td><strong class="text-primary">{{ $row['durasi'] }}</strong></td>
+													</tr>
+												@empty
+													<tr>
+														<td colspan="4" class="text-center text-muted py-2 fst-italic">Belum ada pasangan tap Masuk &amp; Keluar minggu ini.</td>
+													</tr>
+												@endforelse
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				@endif
+			</div>
+		</div>
+	</div>
+</div>
+@endif
+
 <div class="row">
 	<div class="col-lg-12 col-xl-8 d-flex align-items-stretch">
 		<div class="card w-100 bg-primary-subtle overflow-hidden shadow-none">
@@ -719,4 +899,244 @@
 	// INITIALIZE ON LOAD
 	document.addEventListener('DOMContentLoaded', initDashboardData);
 </script>
+
+@if(!empty($absensiDashboard['enabled']) && !empty($absensiDashboard['has_karyawan']))
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const campusLat = {{ (float) $absensiDashboard['campus']['latitude'] }};
+    const campusLon = {{ (float) $absensiDashboard['campus']['longitude'] }};
+    const maxRadius = {{ (int) $absensiDashboard['campus']['max_radius_meters'] }};
+    const tapUrl = "{{ route('dashboard.absensi.tap') }}";
+    const csrfToken = "{{ csrf_token() }}";
+    const circleCircumference = {{ round(2 * pi() * 34, 2) }};
+
+    let todayState = @json($absensiDashboard['today']);
+    let currentLocation = {
+        valid: false,
+        inRadius: false,
+        lat: null,
+        lon: null,
+        accuracy: null,
+        distance: null
+    };
+
+    const gpsAlert = document.getElementById('absensi-gps-alert');
+    const gpsSpinner = document.getElementById('gps-spinner');
+    const gpsTitle = document.getElementById('gps-status-title');
+    const gpsDetail = document.getElementById('gps-status-detail');
+    const btnRefreshGps = document.getElementById('btn-refresh-gps');
+    const btnMasuk = document.getElementById('btn-absen-masuk');
+    const btnKeluar = document.getElementById('btn-absen-keluar');
+    const completeBadge = document.getElementById('absensi-complete-badge');
+    const masukBadge = document.getElementById('today-masuk-badge');
+    const keluarBadge = document.getElementById('today-keluar-badge');
+
+    function toRad(deg) {
+        return deg * (Math.PI / 180);
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function updateButtonsAndBadges() {
+        if (masukBadge) {
+            masukBadge.textContent = todayState.jam_masuk ? todayState.jam_masuk : 'Belum Tap';
+            masukBadge.className = 'badge fs-3 fw-bold px-3 py-2 ' +
+                (todayState.has_masuk ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary');
+        }
+        if (keluarBadge) {
+            keluarBadge.textContent = todayState.jam_keluar ? todayState.jam_keluar : 'Belum Tap';
+            keluarBadge.className = 'badge fs-3 fw-bold px-3 py-2 ' +
+                (todayState.has_keluar ? 'bg-warning-subtle text-warning' : 'bg-secondary-subtle text-secondary');
+        }
+        if (completeBadge) {
+            completeBadge.classList.toggle('d-none', !todayState.is_complete);
+        }
+
+        const allowGeo = currentLocation.valid && currentLocation.inRadius;
+        if (btnMasuk) {
+            btnMasuk.disabled = !(allowGeo && todayState.can_tap_masuk);
+        }
+        if (btnKeluar) {
+            btnKeluar.disabled = !(allowGeo && todayState.can_tap_keluar);
+        }
+    }
+
+    function updateWeeklyWidget(weekly) {
+        if (!weekly) return;
+        const hoursEl = document.getElementById('weekly-hours-text');
+        const percentEl = document.getElementById('weekly-progress-percent');
+        const circleEl = document.getElementById('weekly-progress-circle');
+        const tbodyEl = document.getElementById('weekly-rincian-tbody');
+
+        const pct = Math.min(Math.max(Number(weekly.persentase_capaian || 0), 0), 100);
+        if (hoursEl) hoursEl.textContent = weekly.format_jam_kerja || '0 Jam 0 Menit';
+        if (percentEl) percentEl.textContent = pct + '%';
+        if (circleEl) {
+            const offset = circleCircumference - (pct / 100) * circleCircumference;
+            circleEl.setAttribute('stroke-dashoffset', offset.toFixed(2));
+        }
+
+        if (tbodyEl) {
+            const rows = weekly.rincian_harian || [];
+            if (rows.length === 0) {
+                tbodyEl.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-2 fst-italic">Belum ada pasangan tap Masuk &amp; Keluar minggu ini.</td></tr>';
+            } else {
+                tbodyEl.innerHTML = rows.map(function (r) {
+                    return `<tr>
+                        <td class="fw-semibold">${r.tanggal}</td>
+                        <td><span class="badge bg-success-subtle text-success">${r.masuk}</span></td>
+                        <td><span class="badge bg-warning-subtle text-warning">${r.keluar}</span></td>
+                        <td><strong class="text-primary">${r.durasi}</strong></td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+    }
+
+    function setGpsAlert(variant, loading, title, detail) {
+        if (!gpsAlert) return;
+        gpsAlert.className = `alert alert-${variant} py-2 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2`;
+        if (gpsSpinner) gpsSpinner.classList.toggle('d-none', !loading);
+        if (gpsTitle) gpsTitle.textContent = title;
+        if (gpsDetail) gpsDetail.textContent = detail;
+    }
+
+    function refreshAbsensiGps() {
+        currentLocation.valid = false;
+        currentLocation.inRadius = false;
+        updateButtonsAndBadges();
+
+        if (!navigator.geolocation) {
+            setGpsAlert('danger', false, 'Browser tidak mendukung GPS', 'Gunakan browser modern yang mendukung Geolocation untuk melakukan absensi.');
+            return;
+        }
+
+        setGpsAlert('info', true, 'Mendeteksi lokasi GPS Anda...', 'Mohon tunggu, memeriksa jarak dari titik kampus...');
+
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                const accuracy = pos.coords.accuracy || 0;
+                const distance = Math.round(haversineMeters(campusLat, campusLon, lat, lon));
+                const inRadius = distance <= maxRadius;
+
+                currentLocation = {
+                    valid: true,
+                    inRadius: inRadius,
+                    lat: lat,
+                    lon: lon,
+                    accuracy: accuracy,
+                    distance: distance
+                };
+
+                if (inRadius) {
+                    setGpsAlert(
+                        'success',
+                        false,
+                        `Lokasi Terverifikasi: ${distance} meter dari kampus (Maks. ${maxRadius} m)`,
+                        `Koordinat: ${lat.toFixed(6)}, ${lon.toFixed(6)} (Akurasi ±${Math.round(accuracy)} m). Tombol absen siap digunakan.`
+                    );
+                } else {
+                    setGpsAlert(
+                        'danger',
+                        false,
+                        `Di Luar Radius Kampus: ±${distance} meter (Maks. ${maxRadius} m)`,
+                        `Absensi tidak dapat dilakukan di luar area kampus. Mendekatlah ke titik kampus lalu klik Perbarui GPS.`
+                    );
+                }
+
+                updateButtonsAndBadges();
+            },
+            function (err) {
+                let reason = 'Izin lokasi ditolak atau GPS tidak aktif.';
+                if (err && err.code === 2) reason = 'Sinyal lokasi tidak tersedia saat ini.';
+                if (err && err.code === 3) reason = 'Waktu deteksi GPS habis (timeout).';
+
+                setGpsAlert(
+                    'warning',
+                    false,
+                    'Lokasi GPS Belum Terdeteksi',
+                    `${reason} Aktifkan izin lokasi browser lalu tekan Perbarui GPS.`
+                );
+                updateButtonsAndBadges();
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    }
+
+    if (btnRefreshGps) {
+        btnRefreshGps.addEventListener('click', refreshAbsensiGps);
+    }
+
+    document.querySelectorAll('.btn-absen-dashboard').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const type = btn.getAttribute('data-type');
+            if (!currentLocation.valid || !currentLocation.inRadius) {
+                Swal.fire('Lokasi Di Luar Jangkauan', `Pastikan GPS aktif dan Anda berada dalam radius ${maxRadius} meter dari kampus.`, 'warning');
+                return;
+            }
+
+            Swal.fire({
+                title: `Konfirmasi Absen ${type}`,
+                text: `Jarak Anda saat ini sekitar ${currentLocation.distance} meter dari kampus. Catat Absen ${type} sekarang?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: `Ya, Absen ${type}`,
+                cancelButtonText: 'Batal'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+
+                Swal.showLoading();
+                fetch(tapUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({
+                        type_absen: type,
+                        latitude: currentLocation.lat,
+                        longitude: currentLocation.lon,
+                        accuracy: currentLocation.accuracy
+                    })
+                })
+                .then(async function (res) {
+                    const data = await res.json();
+                    if (!res.ok) {
+                        throw new Error(data.message || 'Gagal mencatat absensi.');
+                    }
+                    return data;
+                })
+                .then(function (data) {
+                    if (data.today) todayState = data.today;
+                    if (data.weekly) updateWeeklyWidget(data.weekly);
+                    updateButtonsAndBadges();
+                    Swal.fire('Berhasil!', data.message, 'success');
+                })
+                .catch(function (err) {
+                    Swal.fire('Gagal Absen', err.message || 'Terjadi kesalahan saat menyimpan absensi.', 'error');
+                });
+            });
+        });
+    });
+
+    updateButtonsAndBadges();
+    refreshAbsensiGps();
+});
+</script>
+@endif
 @endpush

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Kepegawaian\AbsensiDashboardService;
 use App\Services\Kepegawaian\CutiIzinService;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,6 +18,7 @@ class TutorialController extends Controller
         $isKepegawaian = CutiIzinService::hasKepegawaianRole($user);
         $isUnitPj = !empty(CutiIzinService::getManagedUnitIds($user));
         $canRequestCuti = CutiIzinService::canUserRequestCuti($user);
+        $canUseDashboardAbsensi = AbsensiDashboardService::canUseDashboardAbsensi($user);
         $hasKaryawan = (bool) $user->karyawan()->exists();
 
         $hasAnyRole = function (array $roles) use ($userRolesLower, $isSuperAdmin): bool {
@@ -83,6 +85,25 @@ class TutorialController extends Controller
             // =================================================================
             // 2. CUTI, PERIZINAN & SLIP GAJI PEGAWAI
             // =================================================================
+            [
+                'id'           => 'pegawai-absensi-dashboard',
+                'category'     => 'Cuti, Izin & Gaji Pegawai',
+                'icon'         => 'ti ti-map-pin-check',
+                'color'        => 'primary',
+                'title'        => 'Cara Absen Masuk/Keluar & Cek Jam Kerja Minggu Ini di Dashboard',
+                'audience'     => 'Tendik & Dosen',
+                'summary'      => 'Panduan melakukan tap Absen Masuk dan Keluar langsung dari Dashboard menggunakan lokasi GPS area kampus.',
+                'steps'        => [
+                    'Buka halaman Dashboard dan pastikan izin lokasi (GPS) pada browser HP atau laptop Anda sudah diizinkan.',
+                    'Sistem akan memeriksa jarak Anda otomatis. Tombol "Absen Masuk" atau "Absen Keluar" hanya aktif jika Anda berada dalam radius maksimal 150 meter dari area kampus CWCU.',
+                    'Saat tiba di kampus, klik tombol "Absen Masuk" dan konfirmasi. Saat pulang, klik tombol "Absen Keluar".',
+                    'Di sebelah kanan kotak absensi, Anda dapat langsung melihat "Total Jam Kerja Minggu Ini" beserta tombol "Rincian" untuk melihat jam masuk, keluar, dan durasi kerja tiap hari.',
+                ],
+                'tip'          => 'Jika status lokasi belum terbaca atau Anda baru tiba di kampus, tekan tombol "Perbarui GPS" untuk mendeteksi ulang jarak Anda.',
+                'action_label' => 'Buka Absensi di Dashboard',
+                'action_url'   => route('dashboard'),
+                'visible'      => $canUseDashboardAbsensi || $isSuperAdmin,
+            ],
             [
                 'id'           => 'pegawai-ajukan-cuti',
                 'category'     => 'Cuti, Izin & Gaji Pegawai',

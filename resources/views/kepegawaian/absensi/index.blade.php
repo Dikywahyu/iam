@@ -39,7 +39,22 @@
         <div class="card">
             <div class="card-body">
                 <div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <h4 class="card-title mb-0">Riwayat Kehadiran & Tap Absen</h4>
+                    <div>
+                        <h4 class="card-title mb-1">Riwayat Kehadiran & Tap Absen</h4>
+                        <div class="small text-muted">
+                            Last API ID tersinkron:
+                            <span id="badge-last-api-id" class="badge bg-primary-subtle text-primary fw-semibold">
+                                {{ $syncState->last_api_id ?? 0 }}
+                            </span>
+                            @if(!empty($syncState?->last_synced_at))
+                                <span id="last-synced-at-text" class="ms-2">
+                                    (Terakhir: {{ $syncState->last_synced_at->format('d/m/Y H:i:s') }})
+                                </span>
+                            @else
+                                <span id="last-synced-at-text" class="ms-2"></span>
+                            @endif
+                        </div>
+                    </div>
                     <div class="d-flex align-items-center gap-2">
                         <button id="btn-sync-absensi" class="btn btn-success d-flex align-items-center gap-2">
                             <i class="ti ti-refresh fs-4"></i> <span>Sinkronisasi Absensi</span>
@@ -173,6 +188,13 @@
                 url: "{{ route('kepegawaian.absensi.sync') }}",
                 type: "GET",
                 success: function(res) {
+                    if (typeof res.last_api_id !== 'undefined') {
+                        $('#badge-last-api-id').text(res.last_api_id);
+                    }
+                    if (res.last_synced_at) {
+                        $('#last-synced-at-text').text(`(Terakhir: ${res.last_synced_at})`);
+                    }
+
                     if (res.status === 'ongoing') {
                         let currentTotal = totalSynced + res.count;
                         $('#sync-status-text').text(res.message);

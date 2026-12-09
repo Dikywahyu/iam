@@ -189,7 +189,7 @@ Terdapat 3 tab sesuai alur audit:
     - Hanya role pegawai yang terdaftar di `cuti.allowed_roles` yang dapat mengajukan cuti.
     - **Cuti Tahunan**: default kuota **12 hari/tahun** dengan batas maksimal **2 hari/bulan** (dapat disesuaikan oleh `Super Admin` / `Kepegawaian` di menu Master Jenis Cuti).
     - **Cuti Tambahan di Luar Kuota Tahunan**: *Cuti Hamil / Melahirkan* (maks. 90 hari), *Cuti Menemani Istri Hamil / Melahirkan* (maks. 3 hari), *Cuti Menikah* (maks. 3 hari), *Cuti Menikahkan / Khitanan / Baptis Anak* (maks. 2 hari), *Cuti Keluarga Meninggal Dunia* (maks. 3 hari), *Cuti Sakit*, *Cuti Ibadah*, dan *Cuti Alasan Penting*.
-- **Absensi & Penggajian**: Monitoring absensi (`/kepegawaian/absensi`), komponen gaji (`/kepegawaian/komponen-gaji`), periode gaji (`/kepegawaian/periode-gaji`), input/import gaji periode (`/kepegawaian/gaji-karyawan-periode`), generate rekap & cetak slip (`/kepegawaian/rekap-gaji`), serta klaim/lihat slip oleh pegawai di `/portal-gaji`.
+- **Absensi & Penggajian**: Monitoring absensi (`/kepegawaian/absensi`) dengan pelacakan checkpoint ID endpoint API pada tabel `absensi_sync_states` (agar `last_id` selalu merujuk ke ID asli dari API, bukan ID auto-increment lokal `absensis.id`), **Absensi Masuk/Keluar berbasis GPS Dashboard** khusus role **`Tendik`** & **`Dosen`** (dibatasi geofence Haversine maksimal **150 meter** dari titik kampus Universitas Cipta Wacana `-8.0228469, 112.6244538` di `config/kepegawaian.php`) lengkap dengan widget **Total Jam Kerja Minggu Ini** & rincian harian pada `/dashboard`, komponen gaji (`/kepegawaian/komponen-gaji`), periode gaji (`/kepegawaian/periode-gaji`), input/import gaji periode (`/kepegawaian/gaji-karyawan-periode`), generate rekap & cetak slip (`/kepegawaian/rekap-gaji`), serta klaim/lihat slip oleh pegawai di `/portal-gaji`.
 
 ### C. Kegiatan, Presensi QR & Berita Acara Digital
 - **Kegiatan & Sesi (`/apps/activities`)**: Buat agenda kegiatan dan sesi pertemuan. Setiap sesi menghasilkan layar QR Code (`/apps/sessions/{session}/qr-display`).
@@ -228,9 +228,12 @@ php artisan storage:link
 > **Penting:** `php artisan storage:link` wajib aktif agar file bukti realisasi program rektor, lampiran perizinan, dan dokumen validasi PDF dapat diakses via `/storage/...`.
 
 ### Perintah Artisan Kustom & Scheduler
-- Sinkronisasi absensi manual:
+- Sinkronisasi absensi manual (menggunakan `last_api_id` dari tabel `absensi_sync_states`):
   ```bash
   php artisan absensi:sync
+  # Opsi lanjutan:
+  php artisan absensi:sync --all
+  php artisan absensi:sync --last-id=15000 --all
   ```
   *(Sudah dijadwalkan berjalan setiap jam di `routes/console.php`; pastikan cron server menjalankan `* * * * * php artisan schedule:run >> /dev/null 2>&1` jika fitur ini dipakai).*
 - Bersihkan user tanpa role:

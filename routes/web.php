@@ -588,6 +588,10 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified', '2fa'])->name('dashboard');
 
+Route::post('/dashboard/absensi', [\App\Http\Controllers\Kepegawaian\AbsensiController::class, 'tapDashboard'])
+    ->middleware(['auth', 'verified', '2fa'])
+    ->name('dashboard.absensi.tap');
+
 Route::middleware(['auth'])->get('/tutorial', [TutorialController::class, 'index'])->name('tutorial.index');
 
 // Route untuk Tampilan (Halaman Kosong)
