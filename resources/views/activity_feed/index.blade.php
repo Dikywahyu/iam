@@ -128,12 +128,19 @@
 
         {{-- KOLOM TENGAH: Quick Activity Composer & Timeline Feed --}}
         <div class="col-lg-6">
-            {{-- Kotak Pembuatan Postingan --}}
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
+            {{-- Kotak Pembuatan Postingan (Warna & Header Kontras agar Jelas Terpisah dari Timeline) --}}
+            <div class="card shadow-sm rounded-4 mb-4 overflow-hidden" style="border: 2px solid rgba(79, 70, 229, 0.28); background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%);">
+                <div class="px-4 py-2 d-flex align-items-center justify-content-between text-white" style="background: linear-gradient(90deg, #4f46e5 0%, #2563eb 60%, #0ea5e9 100%);">
+                    <div class="d-flex align-items-center gap-2 fw-bold small">
+                        <iconify-icon icon="solar:pen-new-round-bold-duotone" class="fs-5"></iconify-icon>
+                        <span>Buat Laporan Aktivitas Baru</span>
+                    </div>
+                    <span class="badge rounded-pill bg-white text-primary fw-semibold" style="font-size: 0.7rem;">Form Input</span>
+                </div>
                 <div class="card-body p-4">
                     <form id="form-create-post" enctype="multipart/form-data">
                         @csrf
-                        <div class="d-flex align-items-start gap-3">
+                        <div class="d-flex align-items-start gap-3 bg-white p-3 rounded-3 border shadow-2xs">
                             <img src="{{ $myAvatar }}" alt="{{ $me->name }}" class="rounded-circle border flex-shrink-0" width="44" height="44" style="object-fit: cover;">
                             <div class="flex-grow-1 position-relative">
                                 <textarea
@@ -153,10 +160,10 @@
                         <div id="selected-mentions-container" class="d-flex flex-wrap gap-1 mt-2"></div>
 
                         {{-- Hashtag Cepat --}}
-                        <div class="d-flex flex-wrap align-items-center gap-1 mt-3 pt-2 border-top">
-                            <small class="text-muted me-1">Tagar cepat:</small>
+                        <div class="d-flex flex-wrap align-items-center gap-1 mt-3 pt-2 border-top border-primary-subtle">
+                            <small class="text-primary fw-semibold me-1">Tagar cepat:</small>
                             @foreach($suggestedHashtags as $sTag)
-                                <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-0 fs-2 btn-insert-hashtag" data-tag="#{{ $sTag }}">
+                                <button type="button" class="btn btn-sm btn-white bg-white border rounded-pill px-2 py-0 fs-2 btn-insert-hashtag" data-tag="#{{ $sTag }}">
                                     #{{ $sTag }}
                                 </button>
                             @endforeach
@@ -167,25 +174,28 @@
                         <div id="composer-preview-doc" class="mt-2 d-none"></div>
 
                         {{-- Toolbar Bawah Composer --}}
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top border-primary-subtle">
                             <div class="d-flex flex-wrap align-items-center gap-2">
-                                <label class="btn btn-sm btn-light border rounded-pill px-3 mb-0 cursor-pointer d-inline-flex align-items-center gap-1" title="Unggah maksimal 4 foto">
+                                <label class="btn btn-sm btn-white bg-white border rounded-pill px-3 mb-0 cursor-pointer d-inline-flex align-items-center gap-1" title="Unggah maksimal 4 foto">
                                     <iconify-icon icon="solar:gallery-add-bold-duotone" class="fs-4 text-success"></iconify-icon>
                                     <span>Foto (Maks 4)</span>
                                     <input type="file" id="composer-images" name="images[]" accept="image/*" multiple class="d-none">
                                 </label>
 
-                                <label class="btn btn-sm btn-light border rounded-pill px-3 mb-0 cursor-pointer d-inline-flex align-items-center gap-1" title="Lampirkan 1 file PDF">
+                                <label class="btn btn-sm btn-white bg-white border rounded-pill px-3 mb-0 cursor-pointer d-inline-flex align-items-center gap-1" title="Lampirkan 1 file PDF">
                                     <iconify-icon icon="solar:document-add-bold-duotone" class="fs-4 text-danger"></iconify-icon>
                                     <span>PDF</span>
                                     <input type="file" id="composer-document" name="document" accept="application/pdf" class="d-none">
                                 </label>
 
-                                <input type="date" name="activity_date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm rounded-pill w-auto" title="Tanggal kegiatan">
+                                <div class="d-inline-flex align-items-center gap-1 bg-white px-2 py-1 rounded-pill border" title="Tanggal pelaksanaan kegiatan (Tanggal posting otomatis dicatat sistem saat ini)">
+                                    <small class="text-muted fw-semibold">Tgl. Kegiatan:</small>
+                                    <input type="date" name="activity_date" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}" class="form-control form-control-sm border-0 p-0 bg-transparent w-auto">
+                                </div>
                             </div>
 
                             <div class="d-flex align-items-center gap-2">
-                                <select name="visibility" class="form-select form-select-sm rounded-pill w-auto">
+                                <select name="visibility" class="form-select form-select-sm rounded-pill w-auto bg-white">
                                     <option value="public">🌐 Publik Kampus</option>
                                     <option value="unit">🏢 Internal Unit</option>
                                     <option value="leadership">🛡️ Khusus Pimpinan</option>
@@ -197,6 +207,15 @@
                         </div>
                     </form>
                 </div>
+            </div>
+
+            {{-- Pemisah Jelas antara Form Input dan Postingan Feed --}}
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="badge rounded-pill bg-dark-subtle text-dark px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1">
+                    <iconify-icon icon="solar:feed-bold-duotone" class="fs-4 text-primary"></iconify-icon>
+                    <span>Timeline Aktivitas Pegawai</span>
+                </span>
+                <div class="flex-grow-1 border-bottom"></div>
             </div>
 
             {{-- Info Filter Aktif --}}
@@ -237,37 +256,39 @@
             </div>
         </div>
 
-        {{-- KOLOM KANAN: Filter Cepat, Topik Populer & Pegawai Paling Aktif --}}
+        {{-- KOLOM KANAN: Filter Cepat (Khusus Super Admin), Topik Populer & Pegawai Paling Aktif --}}
         <div class="col-lg-3">
             <div class="feed-sticky-col d-flex flex-column gap-3">
-                {{-- Filter Cepat --}}
-                <div class="card border-0 shadow-sm rounded-4 mb-0">
-                    <div class="card-body p-4">
-                        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
-                            <iconify-icon icon="solar:filter-bold-duotone" class="text-primary fs-5"></iconify-icon>
-                            <span>Filter Cepat</span>
-                        </h6>
-                        <form method="GET" action="{{ route('activity_feed.index') }}" class="d-flex flex-column gap-2">
-                            <input type="hidden" name="tab" value="{{ $activeTab }}">
-                            <input type="text" name="q" value="{{ $search }}" class="form-control form-control-sm rounded-pill px-3" placeholder="Cari kegiatan atau nama...">
+                @if(\App\Services\ActivityFeed\ActivityFeedService::isSuperAdmin($me))
+                    {{-- Filter Cepat --}}
+                    <div class="card border-0 shadow-sm rounded-4 mb-0">
+                        <div class="card-body p-4">
+                            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                                <iconify-icon icon="solar:filter-bold-duotone" class="text-primary fs-5"></iconify-icon>
+                                <span>Filter Cepat</span>
+                            </h6>
+                            <form method="GET" action="{{ route('activity_feed.index') }}" class="d-flex flex-column gap-2">
+                                <input type="hidden" name="tab" value="{{ $activeTab }}">
+                                <input type="text" name="q" value="{{ $search }}" class="form-control form-control-sm rounded-pill px-3" placeholder="Cari kegiatan atau nama...">
 
-                            <div class="btn-group btn-group-sm w-100" role="group">
-                                <a href="{{ route('activity_feed.index', array_merge(request()->query(), ['role' => ''])) }}" class="btn {{ $roleFilter === '' ? 'btn-primary' : 'btn-outline-primary' }}">Semua</a>
-                                <a href="{{ route('activity_feed.index', array_merge(request()->query(), ['role' => 'Dosen'])) }}" class="btn {{ $roleFilter === 'Dosen' ? 'btn-primary' : 'btn-outline-primary' }}">Dosen</a>
-                                <a href="{{ route('activity_feed.index', array_merge(request()->query(), ['role' => 'Tendik'])) }}" class="btn {{ $roleFilter === 'Tendik' ? 'btn-primary' : 'btn-outline-primary' }}">Tendik</a>
-                            </div>
+                                <div class="btn-group btn-group-sm w-100" role="group">
+                                    <a href="{{ route('activity_feed.index', array_merge(request()->query(), ['role' => ''])) }}" class="btn {{ $roleFilter === '' ? 'btn-primary' : 'btn-outline-primary' }}">Semua</a>
+                                    <a href="{{ route('activity_feed.index', array_merge(request()->query(), ['role' => 'Dosen'])) }}" class="btn {{ $roleFilter === 'Dosen' ? 'btn-primary' : 'btn-outline-primary' }}">Dosen</a>
+                                    <a href="{{ route('activity_feed.index', array_merge(request()->query(), ['role' => 'Tendik'])) }}" class="btn {{ $roleFilter === 'Tendik' ? 'btn-primary' : 'btn-outline-primary' }}">Tendik</a>
+                                </div>
 
-                            <select name="unit_id" class="form-select form-select-sm rounded-pill mt-1" onchange="this.form.submit()">
-                                <option value="">Semua Unit / Fakultas</option>
-                                @foreach($units as $u)
-                                    <option value="{{ $u->id }}" {{ (int)$unitFilter === (int)$u->id ? 'selected' : '' }}>{{ $u->nama_unit }}</option>
-                                @endforeach
-                            </select>
+                                <select name="unit_id" class="form-select form-select-sm rounded-pill mt-1" onchange="this.form.submit()">
+                                    <option value="">Semua Unit / Fakultas</option>
+                                    @foreach($units as $u)
+                                        <option value="{{ $u->id }}" {{ (int)$unitFilter === (int)$u->id ? 'selected' : '' }}>{{ $u->nama_unit }}</option>
+                                    @endforeach
+                                </select>
 
-                            <button type="submit" class="btn btn-sm btn-light border rounded-pill mt-1 fw-semibold">Cari di Feed</button>
-                        </form>
+                                <button type="submit" class="btn btn-sm btn-light border rounded-pill mt-1 fw-semibold">Cari di Feed</button>
+                            </form>
+                        </div>
                     </div>
-                </div>
+                @endif
 
                 {{-- Topik / Tagar Populer --}}
                 <div class="card border-0 shadow-sm rounded-4 mb-0">
@@ -337,33 +358,77 @@
     </div>
 </div>
 
-{{-- Modal Edit Postingan --}}
+{{-- Modal Edit Postingan Lengkap (Teks, Tagar, Mention, Tanggal Kegiatan & Lampiran) --}}
 <div class="modal fade" id="modalEditPost" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content rounded-4 border-0 shadow">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold">Edit Aktivitas</h5>
+                <div>
+                    <h5 class="modal-title fw-bold mb-0">Edit Aktivitas</h5>
+                    <small class="text-muted">Tanggal Posting (<span id="edit-created-at-label">-</span>) dikunci otomatis oleh sistem.</small>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form id="form-edit-post">
+            <form id="form-edit-post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <input type="hidden" id="edit-post-id">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small">Narasi Kegiatan</label>
-                        <textarea id="edit-post-content" rows="4" class="form-control" required></textarea>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Tanggal Kegiatan</label>
+                            <input type="date" id="edit-post-activity-date" name="activity_date" max="{{ date('Y-m-d') }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Visibilitas</label>
+                            <select id="edit-post-visibility" name="visibility" class="form-select">
+                                <option value="public">🌐 Publik Kampus</option>
+                                <option value="unit">🏢 Internal Unit</option>
+                                <option value="leadership">🛡️ Khusus Pimpinan</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="mb-0">
-                        <label class="form-label fw-semibold small">Visibilitas</label>
-                        <select id="edit-post-visibility" class="form-select">
-                            <option value="public">🌐 Publik Kampus</option>
-                            <option value="unit">🏢 Internal Unit</option>
-                            <option value="leadership">🛡️ Khusus Pimpinan</option>
-                        </select>
+
+                    <div class="mb-2 position-relative">
+                        <label class="form-label fw-semibold small">Narasi Kegiatan, Tagar (#) &amp; Mention (@)</label>
+                        <textarea id="edit-post-content" name="content" rows="4" class="form-control" required></textarea>
+                        <div id="edit-mention-dropdown" class="list-group shadow border rounded-3 mention-dropdown d-none"></div>
+                    </div>
+
+                    {{-- Tagar Cepat di Edit --}}
+                    <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+                        <small class="text-muted me-1">Tambah tagar:</small>
+                        @foreach($suggestedHashtags as $sTag)
+                            <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-0 fs-2 btn-edit-insert-hashtag" data-tag="#{{ $sTag }}">
+                                #{{ $sTag }}
+                            </button>
+                        @endforeach
+                    </div>
+
+                    {{-- Chip Mention Terpilih di Edit --}}
+                    <div id="edit-selected-mentions" class="d-flex flex-wrap gap-1 mb-3"></div>
+
+                    {{-- Lampiran Lama --}}
+                    <div id="edit-existing-attachments-wrap" class="mb-3 d-none">
+                        <label class="form-label fw-semibold small d-block">Lampiran Saat Ini (klik Hapus jika ingin membuang)</label>
+                        <div id="edit-existing-attachments" class="row g-2"></div>
+                    </div>
+
+                    {{-- Tambah / Ganti Lampiran Baru --}}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Tambah Foto Baru (Maks. total 4 foto)</label>
+                            <input type="file" id="edit-new-images" name="images[]" accept="image/*" multiple class="form-control form-control-sm">
+                            <div id="edit-preview-new-images" class="row g-2 mt-1 d-none"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Ganti / Tambah Dokumen PDF</label>
+                            <input type="file" id="edit-new-document" name="document" accept="application/pdf" class="form-control form-control-sm">
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Simpan Perubahan</button>
+                    <button type="submit" id="btn-save-edit-post" class="btn btn-primary rounded-pill px-4 fw-semibold">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -644,11 +709,193 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        // State & Helper Modal Edit Lengkap
+        const editContent = document.getElementById('edit-post-content');
+        const editMentionDropdown = document.getElementById('edit-mention-dropdown');
+        const editMentionsContainer = document.getElementById('edit-selected-mentions');
+        const editExistingWrap = document.getElementById('edit-existing-attachments-wrap');
+        const editExistingBox = document.getElementById('edit-existing-attachments');
+        const editNewImgInput = document.getElementById('edit-new-images');
+        const editNewImgPreview = document.getElementById('edit-preview-new-images');
+        const editSelectedMentions = new Map();
+        const editRemovedAttachmentIds = new Set();
+
+        function renderEditMentionChips() {
+            if (!editMentionsContainer) return;
+            editMentionsContainer.innerHTML = '';
+            editSelectedMentions.forEach(function (name, id) {
+                const chip = document.createElement('span');
+                chip.className = 'badge rounded-pill bg-primary-subtle text-primary px-2 py-1 d-inline-flex align-items-center gap-1';
+                chip.innerHTML = `<span>@${name}</span>
+                    <button type="button" class="btn-close" style="font-size: 0.6rem;" data-edit-remove-mention="${id}"></button>`;
+                editMentionsContainer.appendChild(chip);
+            });
+        }
+
+        if (editMentionsContainer) {
+            editMentionsContainer.addEventListener('click', function (e) {
+                const remId = e.target.getAttribute('data-edit-remove-mention');
+                if (remId) {
+                    editSelectedMentions.delete(String(remId));
+                    renderEditMentionChips();
+                }
+            });
+        }
+
+        document.querySelectorAll('.btn-edit-insert-hashtag').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (!editContent) return;
+                const tag = btn.getAttribute('data-tag');
+                const sep = editContent.value.length > 0 && !editContent.value.endsWith(' ') ? ' ' : '';
+                editContent.value += sep + tag + ' ';
+                editContent.focus();
+            });
+        });
+
+        let editMentionTimer = null;
+        if (editContent && editMentionDropdown) {
+            editContent.addEventListener('input', function () {
+                const cursorPos = editContent.selectionStart || editContent.value.length;
+                const textBefore = editContent.value.slice(0, cursorPos);
+                const match = textBefore.match(/@([A-Za-z0-9_.\- ]{0,25})$/);
+
+                if (!match) {
+                    editMentionDropdown.classList.add('d-none');
+                    return;
+                }
+
+                const q = match[1].trim();
+                clearTimeout(editMentionTimer);
+                editMentionTimer = setTimeout(function () {
+                    fetch(`${cfg.mentionUrl}?q=${encodeURIComponent(q)}`, { headers: { 'Accept': 'application/json' } })
+                        .then(r => r.json())
+                        .then(data => {
+                            const users = data.users || [];
+                            if (users.length === 0) {
+                                editMentionDropdown.classList.add('d-none');
+                                return;
+                            }
+                            editMentionDropdown.innerHTML = users.map(u => `
+                                <button type="button" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2 edit-mention-pick-btn" data-id="${u.id}" data-name="${u.name}">
+                                    <img src="${u.avatar}" class="rounded-circle flex-shrink-0" width="28" height="28" style="object-fit: cover;">
+                                    <div class="text-start">
+                                        <div class="fw-semibold small text-dark">${u.name}</div>
+                                        <small class="text-muted">${u.role} &bull; ${u.unit}</small>
+                                    </div>
+                                </button>
+                            `).join('');
+                            editMentionDropdown.classList.remove('d-none');
+                        });
+                }, 180);
+            });
+
+            editMentionDropdown.addEventListener('click', function (e) {
+                const btn = e.target.closest('.edit-mention-pick-btn');
+                if (!btn) return;
+                const uid = btn.getAttribute('data-id');
+                const uname = btn.getAttribute('data-name');
+                const cursorPos = editContent.selectionStart || editContent.value.length;
+                const textBefore = editContent.value.slice(0, cursorPos);
+                const textAfter = editContent.value.slice(cursorPos);
+                editContent.value = textBefore.replace(/@([A-Za-z0-9_.\- ]{0,25})$/, `@${uname} `) + textAfter;
+                editSelectedMentions.set(String(uid), uname);
+                renderEditMentionChips();
+                editMentionDropdown.classList.add('d-none');
+                editContent.focus();
+            });
+        }
+
+        if (editNewImgInput && editNewImgPreview) {
+            editNewImgInput.addEventListener('change', function () {
+                const files = Array.from(editNewImgInput.files || []).slice(0, 4);
+                if (files.length === 0) {
+                    editNewImgPreview.classList.add('d-none');
+                    editNewImgPreview.innerHTML = '';
+                    return;
+                }
+                editNewImgPreview.innerHTML = '';
+                editNewImgPreview.classList.remove('d-none');
+                files.forEach(function (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        const col = document.createElement('div');
+                        col.className = 'col-3';
+                        col.innerHTML = `<img src="${ev.target.result}" class="w-100 rounded-3 border" style="height: 60px; object-fit: cover;">`;
+                        editNewImgPreview.appendChild(col);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+        }
+
+        function renderEditExistingAttachments(attachments) {
+            if (!editExistingWrap || !editExistingBox) return;
+            if (!attachments || attachments.length === 0) {
+                editExistingWrap.classList.add('d-none');
+                editExistingBox.innerHTML = '';
+                return;
+            }
+            editExistingWrap.classList.remove('d-none');
+            editExistingBox.innerHTML = attachments.map(function (att) {
+                const isRemoved = editRemovedAttachmentIds.has(String(att.id));
+                if (att.file_type === 'image') {
+                    return `<div class="col-4 col-sm-3">
+                        <div class="position-relative border rounded-3 overflow-hidden ${isRemoved ? 'opacity-25' : ''}">
+                            <img src="${att.url}" class="w-100" style="height: 76px; object-fit: cover;">
+                            <button type="button" class="btn btn-xs ${isRemoved ? 'btn-secondary' : 'btn-danger'} position-absolute top-0 end-0 m-1 py-0 px-1 btn-toggle-remove-att" data-att-id="${att.id}" style="font-size: 0.7rem;">
+                                ${isRemoved ? 'Batal' : 'Hapus'}
+                            </button>
+                        </div>
+                    </div>`;
+                }
+                return `<div class="col-12">
+                    <div class="p-2 border rounded-3 d-flex align-items-center justify-content-between ${isRemoved ? 'opacity-50 text-decoration-line-through' : ''}">
+                        <span class="small text-truncate">📄 ${att.original_name}</span>
+                        <button type="button" class="btn btn-sm ${isRemoved ? 'btn-secondary' : 'btn-outline-danger'} py-0 px-2 btn-toggle-remove-att" data-att-id="${att.id}">
+                            ${isRemoved ? 'Batal Hapus' : 'Hapus PDF'}
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        let currentEditAttachments = [];
+        if (editExistingBox) {
+            editExistingBox.addEventListener('click', function (e) {
+                const btn = e.target.closest('.btn-toggle-remove-att');
+                if (!btn) return;
+                const attId = String(btn.getAttribute('data-att-id'));
+                if (editRemovedAttachmentIds.has(attId)) {
+                    editRemovedAttachmentIds.delete(attId);
+                } else {
+                    editRemovedAttachmentIds.add(attId);
+                }
+                renderEditExistingAttachments(currentEditAttachments);
+            });
+        }
+
         const editBtn = e.target.closest('.btn-edit-post');
         if (editBtn) {
-            document.getElementById('edit-post-id').value = editBtn.getAttribute('data-post-id');
-            document.getElementById('edit-post-content').value = editBtn.getAttribute('data-content');
-            document.getElementById('edit-post-visibility').value = editBtn.getAttribute('data-visibility');
+            const payload = JSON.parse(editBtn.getAttribute('data-edit-payload') || '{}');
+            document.getElementById('edit-post-id').value = payload.id || '';
+            document.getElementById('edit-created-at-label').textContent = payload.created_at_label || '-';
+            document.getElementById('edit-post-activity-date').value = payload.activity_date || '';
+            document.getElementById('edit-post-visibility').value = payload.visibility || 'public';
+            if (editContent) editContent.value = payload.content || '';
+
+            editSelectedMentions.clear();
+            (payload.mentions || []).forEach(m => editSelectedMentions.set(String(m.id), m.name));
+            renderEditMentionChips();
+
+            editRemovedAttachmentIds.clear();
+            currentEditAttachments = payload.attachments || [];
+            renderEditExistingAttachments(currentEditAttachments);
+
+            if (editNewImgInput) editNewImgInput.value = '';
+            if (editNewImgPreview) { editNewImgPreview.classList.add('d-none'); editNewImgPreview.innerHTML = ''; }
+            const editNewDocInput = document.getElementById('edit-new-document');
+            if (editNewDocInput) editNewDocInput.value = '';
+
             bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditPost')).show();
             return;
         }
@@ -702,24 +949,55 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Submit Edit Post
+    // Submit Edit Post Lengkap (FormData + _method=PUT)
     const formEdit = document.getElementById('form-edit-post');
     if (formEdit) {
         formEdit.addEventListener('submit', function (e) {
             e.preventDefault();
             const postId = document.getElementById('edit-post-id').value;
+            const saveBtn = document.getElementById('btn-save-edit-post');
+            const fd = new FormData(formEdit);
+            fd.append('_method', 'PUT');
+
+            document.querySelectorAll('#edit-selected-mentions button[data-edit-remove-mention]').forEach(btn => {
+                fd.append('mentioned_user_ids[]', btn.getAttribute('data-edit-remove-mention'));
+            });
+            document.querySelectorAll('#edit-existing-attachments .btn-toggle-remove-att.btn-secondary').forEach(btn => {
+                fd.append('remove_attachment_ids[]', btn.getAttribute('data-att-id'));
+            });
+
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Menyimpan...';
+            }
+
             fetch(`${cfg.basePostUrl}/${postId}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': cfg.csrfToken },
-                body: JSON.stringify({
-                    content: document.getElementById('edit-post-content').value,
-                    visibility: document.getElementById('edit-post-visibility').value
-                })
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': cfg.csrfToken },
+                body: fd
             })
-            .then(r => r.json())
+            .then(async r => {
+                const data = await r.json();
+                if (!r.ok) throw new Error(data.message || 'Gagal menyimpan perubahan.');
+                return data;
+            })
             .then(data => {
                 if (data.status === 'success') {
-                    window.location.reload();
+                    const card = document.getElementById(`activity-post-${postId}`);
+                    if (card && data.post_html) {
+                        card.outerHTML = data.post_html;
+                    }
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditPost')).hide();
+                    Swal.fire({ icon: 'success', title: 'Diperbarui!', text: data.message, timer: 1600, showConfirmButton: false });
+                }
+            })
+            .catch(err => {
+                Swal.fire('Gagal', err.message || 'Terjadi kesalahan saat memperbarui postingan.', 'error');
+            })
+            .finally(() => {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Simpan Perubahan';
                 }
             });
         });

@@ -128,16 +128,17 @@ class ActivityFeedController extends Controller
         $validated = $request->validate([
             'content'              => 'required|string|max:3000',
             'visibility'           => 'required|in:public,unit,leadership',
-            'activity_date'        => 'nullable|date',
+            'activity_date'        => 'nullable|date|before_or_equal:today',
             'images'               => 'nullable|array|max:4',
             'images.*'             => 'image|mimes:jpg,jpeg,png,webp|max:4096',
             'document'             => 'nullable|file|mimes:pdf|max:5120',
             'mentioned_user_ids'   => 'nullable|array',
             'mentioned_user_ids.*' => 'integer|exists:users,id',
         ], [
-            'content.required' => 'Tuliskan cerita atau progres aktivitas Anda terlebih dahulu.',
-            'images.max'       => 'Maksimal unggah 4 foto dalam satu postingan.',
-            'document.mimes'   => 'Lampiran dokumen harus berupa file PDF.',
+            'content.required'            => 'Tuliskan cerita atau progres aktivitas Anda terlebih dahulu.',
+            'activity_date.before_or_equal' => 'Tanggal kegiatan tidak boleh melebihi hari ini.',
+            'images.max'                  => 'Maksimal unggah 4 foto dalam satu postingan.',
+            'document.mimes'              => 'Lampiran dokumen harus berupa file PDF.',
         ]);
 
         $unitId = ActivityFeedService::getUserUnitId($user);
@@ -235,20 +236,146 @@ class ActivityFeedController extends Controller
         }
 
         $validated = $request->validate([
-            'content'    => 'required|string|max:3000',
-            'visibility' => 'required|in:public,unit,leadership',
+            'content'                 => 'required|string|max:3000',
+            'visibility'              => 'required|in:public,unit,leadership',
+            'activity_date'           => 'nullable|date|before_or_equal:today',
+            'remove_attachment_ids'   => 'nullable|array',
+            'remove_attachment_ids.*' => 'integer',
+            'images'                  => 'nullable|array|max:4',
+            'images.*'                => 'image|mimes:jpg,jpeg,png,webp|max:4096',
+            'document'                => 'nullable|file|mimes:pdf|max:5120',
+            'mentioned_user_ids'      => 'nullable|array',
+            'mentioned_user_ids.*'    => 'integer|exists:users,id',
+        ], [
+            'content.required'              => 'Narasi kegiatan wajib diisi.',
+            'activity_date.before_or_equal' => 'Tanggal kegiatan tidak boleh melebihi hari ini.',
+            'images.max'                    => 'Maksimal unggah 4 foto.',
+            'document.mimes'                => 'Lampiran dokumen harus berupa file PDF.',
         ]);
 
-        $post->update([
-            'content'    => trim($validated['content']),
-            'visibility' => $validated['visibility'],
-            'hashtags'   => ActivityFeedService::extractHashtags($validated['content']),
-            'is_edited'  => true,
+        $removeIds = collect($validated['remove_attachment_ids'] ?? [])
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->values()
+            ->all();
+
+        $remainingImageCount = $post->attachments()
+            ->where('file_type', 'image')
+            ->when(!empty($removeIds), fn ($q) => $q->whereNotIn('id', $removeIds))
+            ->count();
+
+        $newImageCount = $request->hasFile('images') ? count($request->file('images')) : 0;
+        if (($remainingImageCount + $newImageCount) > 4) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Total foto dalam satu postingan maksimal 4 foto. Hapus beberapa foto lama terlebih dahulu.',
+            ], 422);
+        }
+
+        $hashtags = ActivityFeedService::extractHashtags($validated['content']);
+        $mentionedIds = ActivityFeedService::resolveMentionedUserIds(
+            $validated['content'],
+            $validated['mentioned_user_ids'] ?? []
+        );
+
+        $existingMentionIds = $post->mentions()->pluck('mentioned_user_id')->map(fn ($id) => (int) $id)->all();
+        $newlyAddedMentions = array_values(array_diff($mentionedIds, $existingMentionIds));
+
+        DB::transaction(function () use ($post, $validated, $hashtags, $mentionedIds, $removeIds, $request) {
+            // Tanggal posting (created_at) tidak diubah; hanya tanggal kegiatan (activity_date) yang dapat diperbarui
+            $post->update([
+                'content'       => trim($validated['content']),
+                'visibility'    => $validated['visibility'],
+                'activity_date' => $validated['activity_date'] ?? ($post->activity_date?->toDateString() ?? $post->created_at->toDateString()),
+                'hashtags'      => $hashtags,
+                'is_edited'     => true,
+            ]);
+
+            if (!empty($removeIds)) {
+                $toRemove = $post->attachments()->whereIn('id', $removeIds)->get();
+                foreach ($toRemove as $att) {
+                    if ($att->file_path && Storage::disk('public')->exists($att->file_path)) {
+                        Storage::disk('public')->delete($att->file_path);
+                    }
+                    $att->delete();
+                }
+            }
+
+            $nextOrder = ((int) $post->attachments()->max('sort_order')) + 1;
+
+            if ($request->hasFile('images')) {
+                foreach ($request->file('images') as $imageFile) {
+                    $path = $imageFile->store('activity-feed/images', 'public');
+                    ActivityPostAttachment::create([
+                        'post_id'       => $post->id,
+                        'file_type'     => 'image',
+                        'file_path'     => $path,
+                        'original_name' => $imageFile->getClientOriginalName(),
+                        'mime_type'     => $imageFile->getClientMimeType(),
+                        'file_size'     => $imageFile->getSize() ?: 0,
+                        'sort_order'    => $nextOrder++,
+                    ]);
+                }
+            }
+
+            if ($request->hasFile('document')) {
+                // Ganti dokumen PDF lama jika ada
+                $oldDocs = $post->attachments()->where('file_type', 'document')->get();
+                foreach ($oldDocs as $oldDoc) {
+                    if ($oldDoc->file_path && Storage::disk('public')->exists($oldDoc->file_path)) {
+                        Storage::disk('public')->delete($oldDoc->file_path);
+                    }
+                    $oldDoc->delete();
+                }
+
+                $docFile = $request->file('document');
+                $path = $docFile->store('activity-feed/documents', 'public');
+                ActivityPostAttachment::create([
+                    'post_id'       => $post->id,
+                    'file_type'     => 'document',
+                    'file_path'     => $path,
+                    'original_name' => $docFile->getClientOriginalName(),
+                    'mime_type'     => $docFile->getClientMimeType(),
+                    'file_size'     => $docFile->getSize() ?: 0,
+                    'sort_order'    => $nextOrder++,
+                ]);
+            }
+
+            // Sinkronkan daftar mention
+            $post->mentions()->whereNotIn('mentioned_user_id', $mentionedIds ?: [0])->delete();
+            foreach ($mentionedIds as $uid) {
+                ActivityPostMention::firstOrCreate([
+                    'post_id'           => $post->id,
+                    'mentioned_user_id' => $uid,
+                ]);
+            }
+        });
+
+        if (!empty($newlyAddedMentions)) {
+            ActivityFeedService::notifyMentionedUsers($post, $user, $newlyAddedMentions);
+        }
+
+        $post->load([
+            'author.roles',
+            'author.karyawan.unitKerja',
+            'unitKerja',
+            'attachments',
+            'mentions.mentionedUser',
+            'reactions',
+            'comments.user',
         ]);
+
+        $html = view('activity_feed.partials.post-card', [
+            'post'             => $post,
+            'reactionsCatalog' => ActivityFeedService::REACTIONS,
+            'highlightPostId'  => null,
+        ])->render();
 
         return response()->json([
-            'status'  => 'success',
-            'message' => 'Postingan berhasil diperbarui.',
+            'status'    => 'success',
+            'message'   => 'Postingan beserta tagar, mention, dan lampiran berhasil diperbarui.',
+            'post_html' => $html,
+            'post_id'   => $post->id,
         ]);
     }
 

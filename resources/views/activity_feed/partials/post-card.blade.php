@@ -21,6 +21,22 @@
     $myReaction = optional($post->reactions->firstWhere('user_id', auth()->id()))->reaction_type;
 
     $isHighlighted = !empty($highlightPostId) && (int) $highlightPostId === (int) $post->id;
+    $isBackdatedActivity = $post->activity_date && $post->activity_date->toDateString() !== $post->created_at->toDateString();
+
+    $editPayload = [
+        'id'               => $post->id,
+        'content'          => $post->content,
+        'visibility'       => $post->visibility,
+        'activity_date'    => $post->activity_date ? $post->activity_date->toDateString() : $post->created_at->toDateString(),
+        'created_at_label' => $post->created_at->translatedFormat('d M Y H:i'),
+        'mentions'         => $post->mentions->map(fn ($m) => $m->mentionedUser ? ['id' => $m->mentionedUser->id, 'name' => $m->mentionedUser->name] : null)->filter()->values()->all(),
+        'attachments'      => $post->attachments->map(fn ($a) => [
+            'id'            => $a->id,
+            'file_type'     => $a->file_type,
+            'original_name' => $a->original_name ?? basename($a->file_path),
+            'url'           => asset('storage/' . $a->file_path),
+        ])->values()->all(),
+    ];
 
     // Format konten agar #hashtag menjadi link filter dan @mention disorot
     $escapedContent = e($post->content);
@@ -52,16 +68,19 @@
                         {{ $authorTitle }} &bull; {{ $authorUnit }}
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
-                        <small class="text-muted">
-                            <iconify-icon icon="solar:clock-circle-line-duotone" class="align-middle me-1"></iconify-icon>
-                            {{ $post->created_at->diffForHumans() }}
-                            @if($post->activity_date)
-                                &bull; Kegiatan: {{ $post->activity_date->translatedFormat('d M Y') }}
-                            @endif
-                            @if($post->is_edited)
-                                &bull; <em>(diedit)</em>
-                            @endif
-                        </small>
+                        <span class="badge rounded-pill bg-light text-dark border fs-1 d-inline-flex align-items-center gap-1" title="Waktu posting tercatat otomatis oleh sistem">
+                            <iconify-icon icon="solar:clock-circle-line-duotone" class="fs-3 text-primary"></iconify-icon>
+                            <span>Posting: {{ $post->created_at->translatedFormat('d M Y H:i') }} ({{ $post->created_at->diffForHumans() }})</span>
+                        </span>
+                        @if($post->activity_date)
+                            <span class="badge rounded-pill {{ $isBackdatedActivity ? 'bg-warning-subtle text-warning border border-warning-subtle' : 'bg-primary-subtle text-primary' }} fs-1 d-inline-flex align-items-center gap-1" title="Tanggal pelaksanaan kegiatan">
+                                <iconify-icon icon="solar:calendar-mark-line-duotone" class="fs-3"></iconify-icon>
+                                <span>Kegiatan: {{ $post->activity_date->translatedFormat('d M Y') }}@if($isBackdatedActivity) &bull; Susulan @endif</span>
+                            </span>
+                        @endif
+                        @if($post->is_edited)
+                            <small class="text-muted"><em>(diedit)</em></small>
+                        @endif
                         <span class="badge rounded-pill {{ $visBadge['class'] }} fs-1 d-inline-flex align-items-center gap-1">
                             <iconify-icon icon="{{ $visBadge['icon'] }}" class="fs-3"></iconify-icon>
                             <span>{{ $visBadge['label'] }}</span>
@@ -80,8 +99,7 @@
                             <button type="button"
                                 class="dropdown-item d-flex align-items-center gap-2 btn-edit-post"
                                 data-post-id="{{ $post->id }}"
-                                data-content="{{ e($post->content) }}"
-                                data-visibility="{{ $post->visibility }}">
+                                data-edit-payload="{{ e(json_encode($editPayload)) }}">
                                 <iconify-icon icon="solar:pen-new-square-line-duotone" class="text-primary"></iconify-icon>
                                 <span>Edit Postingan</span>
                             </button>

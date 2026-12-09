@@ -107,7 +107,7 @@
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th>Tanggal</th>
+                            <th>Tgl. Kegiatan / Posting</th>
                             <th>Pegawai</th>
                             <th>Unit / Fakultas</th>
                             <th>Aktivitas &amp; Tagar</th>
@@ -119,7 +119,10 @@
                     <tbody>
                         @forelse($posts as $post)
                             <tr>
-                                <td class="text-nowrap">{{ optional($post->activity_date ?? $post->created_at)->format('d/m/Y') }}</td>
+                                <td class="text-nowrap">
+                                    <div class="fw-semibold text-dark">Keg: {{ optional($post->activity_date ?? $post->created_at)->format('d/m/Y') }}</div>
+                                    <small class="text-muted">Post: {{ $post->created_at->format('d/m/Y H:i') }}</small>
+                                </td>
                                 <td>
                                     <div class="fw-semibold text-dark">{{ $post->author?->name ?? '-' }}</div>
                                     <small class="text-muted">{{ $post->author?->getRoleNames()->first() ?? '-' }}</small>

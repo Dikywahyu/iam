@@ -35,10 +35,10 @@
         <thead>
             <tr>
                 <th style="width: 4%;">No</th>
-                <th style="width: 11%;">Tanggal</th>
-                <th style="width: 16%;">Pegawai</th>
+                <th style="width: 14%;">Tgl. Kegiatan &amp; Posting</th>
+                <th style="width: 15%;">Pegawai</th>
                 <th style="width: 14%;">Unit / Fakultas</th>
-                <th style="width: 35%;">Uraian Kegiatan &amp; Hashtag</th>
+                <th style="width: 33%;">Uraian Kegiatan &amp; Hashtag</th>
                 <th style="width: 12%;">Kolaborator</th>
                 <th style="width: 8%;">Interaksi</th>
             </tr>
@@ -47,7 +47,10 @@
             @forelse($rows as $idx => $post)
                 <tr>
                     <td>{{ $idx + 1 }}</td>
-                    <td>{{ optional($post->activity_date ?? $post->created_at)->format('d/m/Y') }}</td>
+                    <td>
+                        <strong>Keg:</strong> {{ optional($post->activity_date ?? $post->created_at)->format('d/m/Y') }}<br>
+                        <small><strong>Post:</strong> {{ $post->created_at->format('d/m/Y H:i') }}</small>
+                    </td>
                     <td>
                         <strong>{{ $post->author?->name ?? '-' }}</strong><br>
                         <small>{{ $post->author?->getRoleNames()->first() ?? '-' }}</small>
