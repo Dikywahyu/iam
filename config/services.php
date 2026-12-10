@@ -41,4 +41,9 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URL'),
     ],
 
+    'whatsapp' => [
+        'url' => env('WA_API_URL', 'http://119.82.242.147:3001'),
+        'api_key' => env('WA_API_KEY', ''),
+    ],
+
 ];

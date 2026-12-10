@@ -137,6 +137,12 @@
             <div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h4 class="card-title mb-0">Daftar Rekap Gaji Karyawan</h4>
                 <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button id="btn-wa-bulk" class="btn btn-primary d-flex align-items-center gap-2" disabled>
+                        <i class="ti ti-brand-whatsapp fs-4"></i> <span>Kirim WA Terpilih (<span id="wa-selected-count">0</span>)</span>
+                    </button>
+                    <button id="btn-wa-manual" class="btn btn-outline-primary d-flex align-items-center gap-2">
+                        <i class="ti ti-send fs-4"></i> <span>WA Manual</span>
+                    </button>
                     <button id="btn-export-excel" class="btn btn-outline-success d-flex align-items-center gap-2">
                         <i class="ti ti-file-spreadsheet fs-4"></i> <span>Export Excel</span>
                     </button>
@@ -153,9 +159,12 @@
                 <table id="rekap_table" class="table table-striped table-bordered align-middle w-100">
                     <thead>
                         <tr>
+                            <th width="3%" class="text-center">
+                                <input type="checkbox" class="form-check-input" id="check-all-rekap" title="Pilih semua baris tampil">
+                            </th>
                             <th>No</th>
                             <th>Periode</th>
-                            <th>Karyawan</th>
+                            <th>Karyawan &amp; No. WA</th>
                             <th>Total Tunjangan</th>
                             <th>Total Potongan</th>
                             <th>Gaji Bersih (THP)</th>
@@ -197,6 +206,108 @@
         </form>
     </div>
 </div>
+
+<!-- Modal Kirim WA Bulk (Baris Terpilih) -->
+<div class="modal fade" id="modal-wa-bulk" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form id="form-wa-bulk">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header bg-primary-subtle">
+                    <h5 class="modal-title fw-bold text-primary">
+                        <i class="ti ti-brand-whatsapp me-1"></i> Kirim Notifikasi WA Bulk (<span id="modal-bulk-count">0</span> Pegawai)
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-start">
+                    <div id="wa-bulk-summary" class="alert alert-info py-2 px-3 small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Template Pesan WhatsApp</label>
+                        <textarea name="message_template" id="wa-bulk-template" rows="6" class="form-control" required>Yth. {nama},
+
+Informasi Slip Gaji Anda untuk periode *{periode}* telah tersedia:
+- Total Tunjangan: {total_tunjangan}
+- Total Potongan: {total_potongan}
+- *Gaji Bersih (THP): {gaji_bersih}*
+- Status: {status}
+
+Lihat / cetak slip gaji Anda di:
+{link_slip}
+
+Terima kasih.</textarea>
+                        <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+                            <small class="text-muted me-1">Placeholder:</small>
+                            @foreach(['{nama}', '{periode}', '{gaji_pokok}', '{total_tunjangan}', '{total_potongan}', '{gaji_bersih}', '{status}', '{link_slip}', '{link_portal}'] as $ph)
+                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0 btn-wa-placeholder" data-ph="{{ $ph }}">{{ $ph }}</button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label fw-semibold">
+                            WA API Key
+                            <small class="text-muted fw-normal">
+                                ({{ config('services.whatsapp.api_key') ? 'Opsional — sudah terkonfigurasi di .env' : 'Wajib diisi karena WA_API_KEY di .env masih kosong' }})
+                            </small>
+                        </label>
+                        <input type="text" name="api_key" class="form-control" placeholder="Kosongkan jika memakai WA_API_KEY dari .env" {{ config('services.whatsapp.api_key') ? '' : 'required' }}>
+                        <small class="text-muted">Endpoint: <code>{{ config('services.whatsapp.url') }}/api/v1/messages/bulk</code></small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary fw-semibold" id="btn-submit-wa-bulk">
+                        <i class="ti ti-send me-1"></i> Kirim ke Antrean WA
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Kirim WA Manual -->
+<div class="modal fade" id="modal-wa-manual" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form id="form-wa-manual">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header bg-success-subtle">
+                    <h5 class="modal-title fw-bold text-success">
+                        <i class="ti ti-brand-whatsapp me-1"></i> Kirim Notifikasi WA Manual
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-start">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nomor WhatsApp Tujuan</label>
+                        <input type="text" name="to" id="wa-manual-to" class="form-control" placeholder="Contoh: 081234567890 atau 6281234567890" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Isi Pesan</label>
+                        <textarea name="message" id="wa-manual-message" rows="6" class="form-control" placeholder="Tulis pesan notifikasi gaji..." required></textarea>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label fw-semibold">
+                            WA API Key
+                            <small class="text-muted fw-normal">
+                                ({{ config('services.whatsapp.api_key') ? 'Opsional — sudah terkonfigurasi di .env' : 'Wajib diisi karena WA_API_KEY di .env masih kosong' }})
+                            </small>
+                        </label>
+                        <input type="text" name="api_key" class="form-control" placeholder="Kosongkan jika memakai WA_API_KEY dari .env" {{ config('services.whatsapp.api_key') ? '' : 'required' }}>
+                        <small class="text-muted">Endpoint: <code>{{ config('services.whatsapp.url') }}/api/v1/messages/send</code></small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success fw-semibold" id="btn-submit-wa-manual">
+                        <i class="ti ti-send me-1"></i> Kirim Pesan Sekarang
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -207,6 +318,8 @@
 <script>
     $(document).ready(function() {
         $('.select2-filter').select2({ theme: 'bootstrap-5', placeholder: "-- Semua Karyawan --", allowClear: true });
+
+        var selectedRekapIds = new Set();
 
         // Inisialisasi DataTables dengan parameter filter
         var table = $('#rekap_table').DataTable({
@@ -221,11 +334,26 @@
                 dataSrc: 'data'
             },
             columns: [
+                {
+                    data: 'id',
+                    orderable: false,
+                    className: 'text-center',
+                    render: function(id) {
+                        let checked = selectedRekapIds.has(String(id)) ? 'checked' : '';
+                        return `<input type="checkbox" class="form-check-input rekap-row-check" value="${id}" ${checked}>`;
+                    }
+                },
                 { data: null, render: (data, type, row, meta) => meta.row + 1, className: 'text-center' },
                 { data: 'periode_gaji.nama', render: val => val || '-' },
                 { 
                     data: null, 
-                    render: data => data.karyawan ? `<h6 class="fw-semibold mb-0">${data.karyawan.first_name} ${data.karyawan.last_name || ''}</h6>` : '-' 
+                    render: function(data) {
+                        let nama = data.karyawan ? `${data.karyawan.first_name} ${data.karyawan.last_name || ''}`.trim() : '-';
+                        let waBadge = data.phone
+                            ? `<small class="text-success d-block"><i class="ti ti-brand-whatsapp"></i> ${data.phone}</small>`
+                            : `<small class="text-danger d-block">No. WA belum diisi</small>`;
+                        return `<h6 class="fw-semibold mb-0">${nama}</h6>${waBadge}`;
+                    }
                 },
                 { data: 'total_tunjangan', render: val => 'Rp ' + parseFloat(val || 0).toLocaleString('id-ID') },
                 { data: 'total_potongan', render: val => 'Rp ' + parseFloat(val || 0).toLocaleString('id-ID') },
@@ -243,12 +371,135 @@
                             <a href="javascript:void(0)" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" href="/kepegawaian/rekap-gaji/${data.hash_id}/slip" target="_blank"><i class="ti ti-file-text fs-4 me-2"></i> Cetak Slip Gaji</a></li>
+                                <li><button type="button" class="dropdown-item text-success btn-row-wa-manual" data-id="${data.id}"><i class="ti ti-brand-whatsapp fs-4 me-2"></i> Kirim WA Manual</button></li>
                                 <li><button class="dropdown-item text-danger btn-delete" data-id="${data.id}"><i class="ti ti-trash fs-4 me-2"></i> Hapus Rekap</button></li>
                             </ul>
                         </div>`;
                     }
                 }
             ]
+        });
+
+        function refreshBulkWaButton() {
+            $('#wa-selected-count').text(selectedRekapIds.size);
+            $('#btn-wa-bulk').prop('disabled', selectedRekapIds.size === 0);
+        }
+
+        $(document).on('change', '.rekap-row-check', function() {
+            let id = String($(this).val());
+            if ($(this).is(':checked')) {
+                selectedRekapIds.add(id);
+            } else {
+                selectedRekapIds.delete(id);
+            }
+            refreshBulkWaButton();
+        });
+
+        $('#check-all-rekap').on('change', function() {
+            let isChecked = $(this).is(':checked');
+            table.rows({ search: 'applied' }).nodes().to$().find('.rekap-row-check').each(function() {
+                $(this).prop('checked', isChecked);
+                let id = String($(this).val());
+                if (isChecked) selectedRekapIds.add(id);
+                else selectedRekapIds.delete(id);
+            });
+            refreshBulkWaButton();
+        });
+
+        $('.btn-wa-placeholder').click(function() {
+            let ph = $(this).data('ph');
+            let ta = $('#wa-bulk-template');
+            ta.val(ta.val() + ' ' + ph);
+            ta.focus();
+        });
+
+        $('#btn-wa-bulk').click(function() {
+            let allRows = table.rows().data().toArray();
+            let selectedRows = allRows.filter(r => selectedRekapIds.has(String(r.id)));
+            let withPhone = selectedRows.filter(r => !!r.phone).length;
+            let withoutPhone = selectedRows.length - withPhone;
+
+            $('#modal-bulk-count').text(selectedRows.length);
+            $('#wa-bulk-summary').html(
+                `Dipilih <strong>${selectedRows.length}</strong> pegawai &bull; ` +
+                `<span class="text-success fw-semibold">${withPhone} memiliki No. WA</span> &bull; ` +
+                `<span class="${withoutPhone > 0 ? 'text-danger fw-semibold' : 'text-muted'}">${withoutPhone} tanpa No. WA (akan dilewati)</span>`
+            );
+            $('#modal-wa-bulk').modal('show');
+        });
+
+        $('#form-wa-bulk').submit(function(e) {
+            e.preventDefault();
+            let btn = $('#btn-submit-wa-bulk');
+            btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Mengirim...');
+
+            $.ajax({
+                url: "{{ route('kepegawaian.rekap_gaji.send_wa_bulk') }}",
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    rekap_ids: Array.from(selectedRekapIds),
+                    message_template: $('#wa-bulk-template').val(),
+                    api_key: $(this).find('input[name="api_key"]').val()
+                },
+                success: function(res) {
+                    $('#modal-wa-bulk').modal('hide');
+                    Swal.fire('Berhasil!', res.message, 'success');
+                },
+                error: function(xhr) {
+                    Swal.fire('Gagal', xhr.responseJSON?.message || 'Gagal mengirim WA Bulk.', 'error');
+                },
+                complete: function() {
+                    btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> Kirim ke Antrean WA');
+                }
+            });
+        });
+
+        $('#btn-wa-manual').click(function() {
+            $('#wa-manual-to').val('');
+            $('#wa-manual-message').val('');
+            $('#modal-wa-manual').modal('show');
+        });
+
+        $(document).on('click', '.btn-row-wa-manual', function() {
+            let rowId = String($(this).data('id'));
+            let rowData = table.rows().data().toArray().find(r => String(r.id) === rowId);
+            if (!rowData) return;
+
+            let nama = rowData.karyawan ? `${rowData.karyawan.first_name} ${rowData.karyawan.last_name || ''}`.trim() : 'Bapak/Ibu Pegawai';
+            let periode = rowData.periode_gaji ? rowData.periode_gaji.nama : '-';
+            let thp = 'Rp ' + parseFloat(rowData.gaji_bersih || 0).toLocaleString('id-ID');
+            let slipUrl = `${window.location.origin}/kepegawaian/rekap-gaji/${rowData.hash_id}/slip`;
+
+            $('#wa-manual-to').val(rowData.phone || '');
+            $('#wa-manual-message').val(
+                `Yth. ${nama},\n\nInformasi Slip Gaji Anda untuk periode *${periode}* telah tersedia.\n` +
+                `Gaji Bersih (THP): *${thp}*\n\n` +
+                `Lihat slip gaji: ${slipUrl}\n\nTerima kasih.`
+            );
+            $('#modal-wa-manual').modal('show');
+        });
+
+        $('#form-wa-manual').submit(function(e) {
+            e.preventDefault();
+            let btn = $('#btn-submit-wa-manual');
+            btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Mengirim...');
+
+            $.ajax({
+                url: "{{ route('kepegawaian.rekap_gaji.send_wa_manual') }}",
+                type: "POST",
+                data: $(this).serialize(),
+                success: function(res) {
+                    $('#modal-wa-manual').modal('hide');
+                    Swal.fire('Berhasil!', res.message, 'success');
+                },
+                error: function(xhr) {
+                    Swal.fire('Gagal', xhr.responseJSON?.message || 'Gagal mengirim WA manual.', 'error');
+                },
+                complete: function() {
+                    btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> Kirim Pesan Sekarang');
+                }
+            });
         });
 
         // FITUR EXPORT EXCEL (.xlsx) OTOMATIS SESUAI FILTER & PENCARIAN TABEL

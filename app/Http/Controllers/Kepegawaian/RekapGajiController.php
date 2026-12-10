@@ -8,6 +8,7 @@ use App\Models\Kepegawaian\RekapGaji;
 use App\Models\Kepegawaian\DetailGajiPeriode;
 use App\Models\Kepegawaian\GajiKaryawanPeriode;
 use App\Models\Kepegawaian\Karyawan;
+use App\Services\WhatsAppService;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\DB;
@@ -71,7 +72,7 @@ class RekapGajiController extends Controller
     
     public function getData(Request $request)
     {
-        $query = RekapGaji::with(['periodeGaji', 'karyawan']);
+        $query = RekapGaji::with(['periodeGaji', 'karyawan.user']);
     
         // Filter berdasarkan Periode Gaji jika dipilih
         if ($request->has('periode_gaji_id') && !empty($request->periode_gaji_id)) {
@@ -84,11 +85,14 @@ class RekapGajiController extends Controller
         }
     
         $data = $query->latest()->get()->map(function($item) {
+            $phone = $item->karyawan?->phone ?: ($item->karyawan?->user?->phone ?? null);
             return [
                 'id' => $item->id,
                 'hash_id' => $this->encodeId($item->id), // Menggunakan hash ID pendek yang sudah dibuat sebelumnya
                 'periode_gaji' => $item->periodeGaji,
                 'karyawan' => $item->karyawan,
+                'phone' => $phone,
+                'gaji_pokok' => $item->gaji_pokok,
                 'total_tunjangan' => $item->total_tunjangan,
                 'total_potongan' => $item->total_potongan,
                 'gaji_bersih' => $item->gaji_bersih,
@@ -361,5 +365,148 @@ class RekapGajiController extends Controller
             'total_gaji'    => $totalGajiBersih,
             'penjabaran'    => $debugLog
         ], 200, [], JSON_PRETTY_PRINT);
+    }
+
+    private function formatWaTemplate(RekapGaji $rekap, string $template): string
+    {
+        $nama = $rekap->karyawan
+            ? trim($rekap->karyawan->first_name . ' ' . ($rekap->karyawan->last_name ?? ''))
+            : 'Bapak/Ibu Pegawai';
+        $periode = $rekap->periodeGaji->nama ?? '-';
+        $hashId = $this->encodeId($rekap->id);
+        $linkSlip = url('/kepegawaian/rekap-gaji/' . $hashId . '/slip');
+        $linkPortal = route('portal.slip.index');
+
+        $replacements = [
+            '{nama}'            => $nama,
+            '{periode}'         => $periode,
+            '{gaji_pokok}'      => 'Rp ' . number_format((float) $rekap->gaji_pokok, 0, ',', '.'),
+            '{total_tunjangan}' => 'Rp ' . number_format((float) $rekap->total_tunjangan, 0, ',', '.'),
+            '{total_potongan}'  => 'Rp ' . number_format((float) $rekap->total_potongan, 0, ',', '.'),
+            '{gaji_bersih}'     => 'Rp ' . number_format((float) $rekap->gaji_bersih, 0, ',', '.'),
+            '{status}'          => strtoupper((string) ($rekap->status_pembayaran ?? 'pending')),
+            '{link_slip}'       => $linkSlip,
+            '{link_portal}'     => $linkPortal,
+        ];
+
+        return strtr($template, $replacements);
+    }
+
+    /**
+     * Kirim notifikasi WhatsApp secara massal (bulk) untuk baris Rekap Gaji yang dipilih.
+     */
+    public function sendWaBulk(Request $request)
+    {
+        $validated = $request->validate([
+            'rekap_ids'        => 'required|array|min:1',
+            'rekap_ids.*'      => 'integer|exists:rekap_gajis,id',
+            'message_template' => 'required|string|max:3000',
+            'api_key'          => 'nullable|string|max:255',
+        ], [
+            'rekap_ids.required'        => 'Pilih minimal 1 baris data rekap gaji terlebih dahulu.',
+            'message_template.required' => 'Template pesan WhatsApp wajib diisi.',
+        ]);
+
+        $rekaps = RekapGaji::with(['periodeGaji', 'karyawan.user'])
+            ->whereIn('id', $validated['rekap_ids'])
+            ->get();
+
+        $messages = [];
+        $skipped = [];
+
+        foreach ($rekaps as $rekap) {
+            $nama = $rekap->karyawan
+                ? trim($rekap->karyawan->first_name . ' ' . ($rekap->karyawan->last_name ?? ''))
+                : 'Pegawai #' . $rekap->id;
+            $rawPhone = $rekap->karyawan?->phone ?: ($rekap->karyawan?->user?->phone ?? null);
+            $normalizedPhone = WhatsAppService::normalizePhone($rawPhone);
+
+            if (!$normalizedPhone) {
+                $skipped[] = $nama;
+                continue;
+            }
+
+            $messages[] = [
+                'to'       => $normalizedPhone,
+                'message'  => $this->formatWaTemplate($rekap, $validated['message_template']),
+                'priority' => 'bulk',
+            ];
+        }
+
+        if (empty($messages)) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Tidak ada nomor WhatsApp valid pada baris yang dipilih (' . count($skipped) . ' pegawai belum memiliki nomor HP).',
+            ], 422);
+        }
+
+        try {
+            $res = WhatsAppService::sendBulk($messages, 'bulk', $validated['api_key'] ?? null);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Gagal menghubungi server WA API: ' . $e->getMessage(),
+            ], 500);
+        }
+
+        if (!$res['success']) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $res['message'],
+            ], $res['status'] >= 400 ? $res['status'] : 500);
+        }
+
+        $skippedNote = count($skipped) > 0
+            ? ' (' . count($skipped) . ' baris dilewati karena nomor HP kosong/tidak valid: ' . implode(', ', array_slice($skipped, 0, 5)) . (count($skipped) > 5 ? ', ...' : '') . ')'
+            : '';
+
+        return response()->json([
+            'status'        => 'success',
+            'message'       => $res['message'] . $skippedNote,
+            'queued_count'  => $res['queued_count'] ?? count($messages),
+            'skipped_count' => count($skipped),
+        ]);
+    }
+
+    /**
+     * Kirim notifikasi WhatsApp secara manual (single message) melalui WA API.
+     */
+    public function sendWaManual(Request $request)
+    {
+        $validated = $request->validate([
+            'to'      => 'required|string|max:30',
+            'message' => 'required|string|max:3000',
+            'api_key' => 'nullable|string|max:255',
+        ], [
+            'to.required'      => 'Nomor WhatsApp tujuan wajib diisi.',
+            'message.required' => 'Isi pesan WhatsApp wajib diisi.',
+        ]);
+
+        try {
+            $res = WhatsAppService::sendSingle(
+                $validated['to'],
+                $validated['message'],
+                'otp',
+                $validated['api_key'] ?? null
+            );
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Gagal menghubungi server WA API: ' . $e->getMessage(),
+            ], 500);
+        }
+
+        if (!$res['success']) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $res['message'],
+            ], $res['status'] >= 400 ? $res['status'] : 500);
+        }
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => $res['message'],
+            'data'    => $res['data'] ?? null,
+        ]);
     }
 }
