@@ -99,7 +99,7 @@
                             <button type="button"
                                 class="dropdown-item d-flex align-items-center gap-2 btn-edit-post"
                                 data-post-id="{{ $post->id }}"
-                                data-edit-payload="{{ e(json_encode($editPayload)) }}">
+                                data-edit-payload="{{ json_encode($editPayload) }}">
                                 <iconify-icon icon="solar:pen-new-square-line-duotone" class="text-primary"></iconify-icon>
                                 <span>Edit Postingan</span>
                             </button>
