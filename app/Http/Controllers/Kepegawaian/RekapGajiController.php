@@ -399,7 +399,7 @@ class RekapGajiController extends Controller
     {
         $validated = $request->validate([
             'rekap_ids'        => 'required|array|min:1',
-            'rekap_ids.*'      => 'integer|exists:rekap_gajis,id',
+            'rekap_ids.*'      => 'integer|exists:rekap_gaji,id',
             'message_template' => 'required|string|max:3000',
             'api_key'          => 'nullable|string|max:255',
         ], [
