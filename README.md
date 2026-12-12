@@ -11,6 +11,7 @@ Aplikasi portal terpadu berbasis **Laravel 12** (PHP `^8.2`) yang berfungsi seba
 3. [Tutorial Modul Program Kerja Rektor](#3-tutorial-modul-program-kerja-rektor)
 4. [Panduan Cepat Fungsi Lainnya](#4-panduan-cepat-fungsi-lainnya)
 5. [Perintah Artisan & Maintenance](#5-perintah-artisan--maintenance)
+6. [Arsitektur Ekosistem & ERD](#6-arsitektur-ekosistem--erd)
 
 ---
 
@@ -248,3 +249,54 @@ php artisan storage:link
   ```bash
   php artisan users:clean-norole
   ```
+
+---
+
+## 6. Arsitektur Ekosistem & ERD
+
+### A. Peta Integrasi Ekosistem SSOIAM
+
+```mermaid
+flowchart LR
+    U["Dosen, Tendik & Pimpinan"] -->|Browser / Mobile| IAM["SSOIAM Portal (Laravel 12)"]
+    IAM -->|OAuth2 / Passport SSO| SIAKAD["SIAKAD & Aplikasi Klien"]
+    IAM -->|Socialite & Google 2FA| GOOGLE["Google OAuth / Authenticator"]
+    IAM -->|"absensi:sync (last_api_id)"| OLDAPI["API Absensi Lama (sso.cwcu.ac.id)"]
+    IAM -->|Bulk & Manual Slip Gaji| WAAPI["WA API Gateway (119.82.242.147:3001)"]
+    IAM -->|Storage & Fallback Route| DB[("MySQL / MariaDB")]
+```
+
+### B. Entity Relationship Diagram (ERD) Inti
+
+```mermaid
+erDiagram
+    USERS ||--o| KARYAWAN : "user_id_login"
+    USERS }o--o{ UNIT_KERJAS : "unit_kerja_penanggung_jawab"
+    UNIT_KERJAS ||--o{ KARYAWAN : "unit_kerja_id"
+    UNIT_KERJAS ||--o{ UNIT_KERJA_ITEMS : "unit_kerja_id"
+
+    KARYAWAN ||--o{ ABSENSIS : "datauser_id"
+    KARYAWAN ||--o{ CUTIS : "user_id"
+    KARYAWAN ||--o{ PERIZINANS : "user_id"
+    KARYAWAN ||--o{ REKAP_GAJI : "karyawan_id"
+    PERIODE_GAJIS ||--o{ REKAP_GAJI : "periode_gaji_id"
+    REKAP_GAJI ||--o{ DETAIL_GAJI_PERIODES : "rekap_gaji_id"
+    JENIS_CUTIS ||--o{ CUTIS : "jenis_cuti"
+    ABSENSI_SYNC_STATES ||--o{ ABSENSIS : "tracks last_api_id"
+
+    USERS ||--o{ ACTIVITY_POSTS : "user_id"
+    UNIT_KERJAS ||--o{ ACTIVITY_POSTS : "unit_kerja_id"
+    ACTIVITY_POSTS ||--o{ ACTIVITY_POST_ATTACHMENTS : "post_id"
+    ACTIVITY_POSTS ||--o{ ACTIVITY_POST_MENTIONS : "post_id"
+    USERS ||--o{ ACTIVITY_POST_MENTIONS : "mentioned_user_id"
+    ACTIVITY_POSTS ||--o{ ACTIVITY_POST_REACTIONS : "post_id"
+    ACTIVITY_POSTS ||--o{ ACTIVITY_POST_COMMENTS : "post_id"
+    USERS ||--o{ NOTIFICATIONS : "notifiable_id"
+
+    USERS ||--o{ PROGRAM_ACTION_PLANS : "pic_user_id"
+    USERS ||--o{ PROGRAM_REALIZATIONS : "reported_by"
+    USERS ||--o{ EXECUTIVE_DISPOSITIONS : "sender_id"
+    USERS ||--o{ AMIA_AUDITOR_ASSIGNMENTS : "auditor_user_id"
+    USERS ||--o{ OBE_OUTCOME_ASSESSMENTS : "submitted_by"
+    USERS ||--o{ ATTENDANCES : "user_id"
+```
