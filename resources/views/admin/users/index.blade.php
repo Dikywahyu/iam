@@ -88,10 +88,12 @@
             if (!email) return;
 
             const showCopied = () => {
-                btn.html('<i class="ti ti-check fs-3 text-success"></i>');
-                setTimeout(() => {
-                    btn.html('<i class="ti ti-copy fs-3 text-primary"></i>');
-                }, 1500);
+                if (!btn.hasClass('dropdown-item')) {
+                    btn.html('<i class="ti ti-check fs-3 text-success"></i>');
+                    setTimeout(() => {
+                        btn.html('<i class="ti ti-copy fs-3 text-primary"></i>');
+                    }, 1500);
+                }
                 if (typeof Swal !== 'undefined') {
                     Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Email disalin: ${email}`, showConfirmButton: false, timer: 1800 });
                 }
@@ -281,6 +283,7 @@
                                 <i class="ti ti-dots-vertical fs-6"></i>
                             </a>
                             <ul class="dropdown-menu">
+                                <li><button type="button" class="dropdown-item d-flex align-items-center gap-3 btn-copy-email" data-email="${data.email}"><i class="fs-4 ti ti-copy"></i> Copy Email</button></li>
                                 <li><button class="dropdown-item d-flex align-items-center gap-3 btn-manage-role" data-id="${data.hashid}" data-name="${data.name}"><i class="fs-4 ti ti-lock"></i> Role</button></li>
                                 <li>
                                     <button class="dropdown-item d-flex align-items-center gap-3 btn-manage-permission" data-id="${data.hashid}" data-name="${data.name}">
