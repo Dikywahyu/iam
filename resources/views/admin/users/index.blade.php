@@ -81,6 +81,37 @@
 
     $(document).ready(function() {
         
+        // Event: Salin Email User
+        $(document).on('click', '.btn-copy-email', function() {
+            const btn = $(this);
+            const email = String(btn.data('email') || '');
+            if (!email) return;
+
+            const showCopied = () => {
+                btn.html('<i class="ti ti-check fs-3 text-success"></i>');
+                setTimeout(() => {
+                    btn.html('<i class="ti ti-copy fs-3 text-primary"></i>');
+                }, 1500);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Email disalin: ${email}`, showConfirmButton: false, timer: 1800 });
+                }
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(email).then(showCopied);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = email;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showCopied();
+            }
+        });
+
         // Event: Bersihkan User Tanpa Role
         $('#btn-clean-norole').on('click', function() {
             Swal.fire({
@@ -175,7 +206,12 @@
                             <img src="${avatar}" class="rounded-circle me-3" width="35" height="35" />
                             <div>
                                 <h6 class="fs-3 fw-semibold mb-0">${data.name}</h6>
-                                <span class="fw-normal fs-2 text-muted d-none d-md-block">${data.email}</span>
+                                <div class="d-none d-md-flex align-items-center gap-1">
+                                    <span class="fw-normal fs-2 text-muted">${data.email}</span>
+                                    <button type="button" class="btn btn-xs btn-light border px-1 py-0 btn-copy-email" data-email="${data.email}" title="Salin email">
+                                        <i class="ti ti-copy fs-3 text-primary"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>`;
                     }
