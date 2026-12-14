@@ -35,6 +35,27 @@ class ProgramUnitTargetController extends Controller
         if ($request->filled('fiscal_year')) {
             $query->where('fiscal_year', $request->fiscal_year);
         }
+
+        // Selain Super Admin, LPM, dan Rektor, batasi hanya Target Program milik unit user
+        $user = auth()->user();
+        if ($user) {
+            $roles = $user->getRoleNames()->map(fn ($r) => strtolower(trim((string) $r)))->toArray();
+            $isTopAdmin = !empty(array_intersect($roles, ['super admin', 'super-admin', 'rektor', 'lpm']));
+
+            if (!$isTopAdmin) {
+                $unitIds = $user->unitKerjaYangDipegang()->pluck('unit_kerjas.id')
+                    ->when($user->karyawan?->unit_kerja_id, fn ($c, $uid) => $c->push((int) $uid))
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                if (!empty($unitIds)) {
+                    $query->whereIn('unit_kerja_id', $unitIds);
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+            }
+        }
     
         return $this->successResponse($query->get());
     }

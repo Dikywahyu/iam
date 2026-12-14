@@ -159,16 +159,15 @@ class RektorViewController extends Controller
             : UnitKerja::where('is_active', true)->orderBy('sort_order')->get();
 
         $targets = \App\Models\Rektor\ProgramUnitTarget::with(['rectorProgram', 'unitKerja'])
-            ->when(!$isTopAdmin && !empty($unitIds), fn ($q) => $q->whereIn('unit_kerja_id', $unitIds))
+            ->when(!$isTopAdmin, function ($q) use ($unitIds) {
+                if (!empty($unitIds)) {
+                    $q->whereIn('unit_kerja_id', $unitIds);
+                } else {
+                    $q->whereRaw('1 = 0');
+                }
+            })
             ->orderByDesc('fiscal_year')
             ->get();
-
-        // Fallback jika unit user belum memiliki target spesifik, tampilkan semua target aktif agar tetap bisa memilih
-        if ($targets->isEmpty() && !$isTopAdmin) {
-            $targets = \App\Models\Rektor\ProgramUnitTarget::with(['rectorProgram', 'unitKerja'])
-                ->orderByDesc('fiscal_year')
-                ->get();
-        }
 
         $users = \App\Models\User::with(['karyawan.unitKerja'])
             ->orderBy('name')
