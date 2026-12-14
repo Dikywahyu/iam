@@ -165,6 +165,14 @@
                         </div>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tarik dari Rencana Kerja Unit (Opsional)</label>
+                        <select class="form-select" name="action_plan_id" id="input_action_plan_id">
+                            <option value="">-- Tidak ditautkan ke rencana kerja tertentu --</option>
+                        </select>
+                        <small class="text-muted">Pilih rencana kerja agar realisasi tercatat pada log rencana kerja &amp; pelaksana terkait.</small>
+                    </div>
+
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label fw-semibold">Nilai Capaian Fisik Periode Ini <span class="text-danger">*</span></label>
@@ -341,6 +349,19 @@ $(document).ready(function() {
 
     $(window).on('resize', function () {
         table.columns.adjust().responsive.recalc();
+    });
+
+    $('#input_target_id').on('change', function() {
+        let targetId = $(this).val();
+        let sel = $('#input_action_plan_id');
+        sel.empty().append('<option value="">-- Tidak ditautkan ke rencana kerja tertentu --</option>');
+        if (!targetId) return;
+        $.get("{{ route('rektor.ajax.action-plans.index') }}", { program_unit_target_id: targetId }, function(res) {
+            (res.data || []).forEach(p => {
+                let picLabel = p.pic_user ? ` [Pelaksana: ${p.pic_user.name}]` : '';
+                sel.append(new Option(`${p.activity_name}${picLabel}`, p.id));
+            });
+        });
     });
 
     $('#btn-add-realization').click(function() {

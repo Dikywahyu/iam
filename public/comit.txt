@@ -1,3 +1,3 @@
 git add .
-git commit -m "Menu Rencana Kerja Unit Terlihat untuk Role Dosen, Tendik, dan Penanggung Jawab Unit"
+git commit -m "Menu Realisasi & Bukti Terlihat untuk Selain Super Admin"
 git push origin main
