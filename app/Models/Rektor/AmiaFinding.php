@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AmiaFinding extends Model
 {
-    use SoftDeletes, Hashidable;
+    use Hashidable;
 
     protected $guarded = ['id'];
     protected $appends = ['hashid'];

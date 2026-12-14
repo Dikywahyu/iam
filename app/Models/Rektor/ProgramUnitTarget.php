@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProgramUnitTarget extends Model
 {
-    use SoftDeletes, Hashidable;
+    use Hashidable;
 
     protected $guarded = ['id'];
     protected $appends = ['hashid'];

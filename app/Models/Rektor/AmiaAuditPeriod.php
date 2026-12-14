@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AmiaAuditPeriod extends Model
 {
-    use SoftDeletes, Hashidable;
+    use Hashidable;
 
     protected $guarded = ['id'];
     protected $appends = ['hashid'];

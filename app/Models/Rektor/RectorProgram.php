@@ -5,11 +5,10 @@ namespace App\Models\Rektor;
 use App\Models\Kepegawaian\UnitKerja;
 use App\Traits\Hashidable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class RectorProgram extends Model
 {
-    use SoftDeletes, Hashidable;
+    use Hashidable;
 
     protected $guarded = ['id'];
     protected $appends = ['hashid'];

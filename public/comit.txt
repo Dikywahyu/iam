@@ -1,3 +1,3 @@
 git add .
-git commit -m "Pre-populate & Sinkronisasi Select2"
+git commit -m "matikan soft deleter"
 git push origin main

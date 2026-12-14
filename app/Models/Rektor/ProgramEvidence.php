@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProgramEvidence extends Model
 {
-    use SoftDeletes, Hashidable;
+    use Hashidable;
 
     protected $table = 'program_evidences';
     protected $guarded = ['id'];
