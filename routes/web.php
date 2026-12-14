@@ -177,6 +177,7 @@ Route::middleware(['auth'])->prefix('rektor')->name('rektor.')->group(function (
         Route::get('/monitoring/realisasi', 'realizations')->name('view.realizations');
         Route::get('/monitoring/disposisi', 'dispositions')->name('view.dispositions');
         Route::get('/monitoring/kanban-unit', 'kanbanUnit')->name('view.kanban');
+        Route::get('/monitoring/rencana-kerja', 'actionPlans')->name('view.action_plans');
 
         // View Baru: AMIA & OBE
         Route::get('/amia/audit-mutu', 'amiaAudit')->name('view.amia');

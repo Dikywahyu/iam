@@ -20,6 +20,7 @@ class ProgramRealizationController extends Controller
         $query = ProgramRealization::with([
             'programUnitTarget.rectorProgram',
             'programUnitTarget.unitKerja',
+            'actionPlan.picUser',
             'reporter',
             'verificationStatus',
             'evidences.evidenceType',
@@ -36,6 +37,7 @@ class ProgramRealizationController extends Controller
     {
         $validated = $request->validate([
             'program_unit_target_id' => 'required|exists:program_unit_targets,id',
+            'action_plan_id'         => 'nullable|exists:program_action_plans,id',
             'period_month'           => 'required|integer|between:1,12',
             'period_quarter'         => 'required|integer|between:1,4',
             'achieved_value'         => 'required|numeric|min:0',
@@ -55,6 +57,7 @@ class ProgramRealizationController extends Controller
         return DB::transaction(function () use ($validated, $request) {
             $realization = ProgramRealization::create([
                 'program_unit_target_id' => $validated['program_unit_target_id'],
+                'action_plan_id'         => $validated['action_plan_id'] ?? null,
                 'reported_by'            => Auth::id(),
                 'period_month'           => $validated['period_month'],
                 'period_quarter'         => $validated['period_quarter'],

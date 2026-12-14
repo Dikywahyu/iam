@@ -25,6 +25,11 @@ class ProgramRealization extends Model
         return $this->belongsTo(ProgramUnitTarget::class, 'program_unit_target_id');
     }
 
+    public function actionPlan()
+    {
+        return $this->belongsTo(ProgramActionPlan::class, 'action_plan_id');
+    }
+
     public function reporter()
     {
         return $this->belongsTo(User::class, 'reported_by');

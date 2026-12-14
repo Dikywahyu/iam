@@ -242,6 +242,14 @@
                                 <input type="hidden" id="edit_realization_id">
                                 <input type="hidden" name="program_unit_target_id" id="form_target_id">
 
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Tarik dari Rencana Kerja Unit (Opsional)</label>
+                                    <select class="form-select" name="action_plan_id" id="f_action_plan_id">
+                                        <option value="">-- Tidak ditautkan ke rencana kerja tertentu --</option>
+                                    </select>
+                                    <small class="text-muted">Pilih rencana kerja agar realisasi tercatat pada log rencana kerja &amp; pelaksana terkait.</small>
+                                </div>
+
                                 <div class="row">
                                     <div class="col-md-3 mb-3">
                                         <label class="form-label fw-semibold">Bulan Pelaporan <span class="text-danger">*</span></label>
@@ -598,13 +606,26 @@ $(document).ready(function() {
             </div>
 
             <p class="fs-2 text-dark mb-1">${r.achievement_notes || '-'}</p>
+            ${r.action_plan ? `<div class="mb-1"><span class="badge bg-info-subtle text-info fs-1"><i class="ti ti-clipboard-list me-1"></i>Rencana: ${r.action_plan.activity_name}${r.action_plan.pic_user ? ' (' + r.action_plan.pic_user.name + ')' : ''}</span></div>` : ''}
             ${r.obstacles ? `<div class="fs-2 text-danger"><strong>Kendala:</strong> ${r.obstacles}</div>` : ''}
             ${evidencesHtml}
             <div class="mt-2 fs-1 text-muted text-end">Oleh: ${r.reporter?.name || '-'}</div>
         </div>`;
     }
 
+    function loadActionPlansForSelect(targetId, selectedPlanId = '') {
+        let sel = $('#f_action_plan_id');
+        sel.empty().append('<option value="">-- Tidak ditautkan ke rencana kerja tertentu --</option>');
+        $.get("{{ route('rektor.ajax.action-plans.index') }}", { program_unit_target_id: targetId }, function(res) {
+            (res.data || []).forEach(p => {
+                let picLabel = p.pic_user ? ` [Pelaksana: ${p.pic_user.name}]` : '';
+                sel.append(new Option(`${p.activity_name}${picLabel}`, p.id, false, String(p.id) === String(selectedPlanId)));
+            });
+        });
+    }
+
     function loadRealizationKanban(targetId) {
+        loadActionPlansForSelect(targetId);
         $('#realization-kanban-board .kanban-cards-container').html('<div class="text-center text-muted py-4 fs-2">Memuat...</div>');
 
         $.get("{{ route('rektor.ajax.realizations.index') }}", {

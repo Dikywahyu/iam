@@ -35,4 +35,9 @@ class ProgramActionPlan extends Model
     {
         return $this->belongsTo(MasterReference::class, 'status_id');
     }
+
+    public function realizations()
+    {
+        return $this->hasMany(ProgramRealization::class, 'action_plan_id');
+    }
 }

@@ -138,4 +138,28 @@ class RektorViewController extends Controller
         $units = UnitKerja::where('is_active', true)->orderBy('sort_order')->get();
         return view('rektor.monitoring.dispositions', compact('units'));
     }
+
+    public function actionPlans()
+    {
+        $user = auth()->user();
+        $myUnits = $user->unitKerjaYangDipegang()->where('is_active', true)->orderBy('sort_order')->get();
+        $units = $myUnits->isNotEmpty()
+            ? $myUnits
+            : UnitKerja::where('is_active', true)->orderBy('sort_order')->get();
+
+        $unitIds = $units->pluck('id')->all();
+
+        $targets = \App\Models\Rektor\ProgramUnitTarget::with(['rectorProgram', 'unitKerja'])
+            ->when($myUnits->isNotEmpty(), fn ($q) => $q->whereIn('unit_kerja_id', $unitIds))
+            ->orderByDesc('fiscal_year')
+            ->get();
+
+        $users = \App\Models\User::with(['karyawan.unitKerja'])
+            ->orderBy('name')
+            ->get(['id', 'name', 'email']);
+
+        $statuses = MasterReference::category('progress_status')->get();
+
+        return view('rektor.monitoring.action_plans', compact('units', 'targets', 'users', 'statuses'));
+    }
 }

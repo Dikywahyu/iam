@@ -103,6 +103,15 @@ class AppServiceProvider extends ServiceProvider
                     'permission' => 'rektor-program-list'
                 ],
                 [
+                    'title' => 'Rencana Kerja Unit',
+                    'icon' => 'solar:clipboard-list-line-duotone',
+                    'url' => route('rektor.view.action_plans'),
+                    'category' => 'Program Kerja Rektor',
+                    'apps_menu' => true,
+                    'active' => request()->is('rektor/monitoring/rencana-kerja*'),
+                    'permission' => 'rektor-kanban-list'
+                ],
+                [
                     'title' => 'Realisasi & Bukti',
                     'icon' => 'solar:file-check-line-duotone',
                     'url' => route('rektor.view.realizations'),

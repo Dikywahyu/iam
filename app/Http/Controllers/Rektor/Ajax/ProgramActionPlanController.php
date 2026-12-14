@@ -13,10 +13,21 @@ class ProgramActionPlanController extends Controller
 
     public function index(Request $request)
     {
-        $query = ProgramActionPlan::with(['programUnitTarget', 'picUser', 'status']);
+        $query = ProgramActionPlan::with([
+            'programUnitTarget.rectorProgram',
+            'programUnitTarget.unitKerja',
+            'picUser',
+            'status',
+        ])
+        ->withCount('realizations')
+        ->withSum('realizations', 'achieved_value');
 
         if ($request->filled('program_unit_target_id')) {
             $query->where('program_unit_target_id', $this->resolveId($request->program_unit_target_id));
+        }
+
+        if ($request->filled('status_id')) {
+            $query->where('status_id', $request->status_id);
         }
 
         return $this->successResponse($query->latest()->get());
