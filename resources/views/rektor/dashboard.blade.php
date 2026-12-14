@@ -66,6 +66,58 @@
         </div>
     </div>
 
+    {{-- Roadmap Alur Program Kerja Rektor --}}
+    @php
+        $rektorRoadmap = [
+            ['no' => 1, 'title' => 'Master Referensi',    'desc' => 'Isi status progres, satuan, IKU & verifikasi', 'icon' => 'solar:settings-bold-duotone',       'color' => 'secondary', 'url' => route('rektor.view.referensi')],
+            ['no' => 2, 'title' => 'Periode Renstra',     'desc' => 'Buat & aktifkan periode Renstra berjalan',     'icon' => 'solar:calendar-bold-duotone',       'color' => 'primary',   'url' => route('rektor.view.renstra')],
+            ['no' => 3, 'title' => 'Pilar & IKU',         'desc' => 'Susun Misi, Sasaran & Indikator Kinerja',      'icon' => 'solar:layers-bold-duotone',         'color' => 'info',      'url' => route('rektor.view.pilar')],
+            ['no' => 4, 'title' => 'Program & Target',    'desc' => 'Tetapkan program kerja & target tiap unit',    'icon' => 'solar:target-bold-duotone',         'color' => 'success',   'url' => route('rektor.view.programs')],
+            ['no' => 5, 'title' => 'Kanban Rencana Aksi', 'desc' => 'Unit menyusun & memantau rencana aksi',        'icon' => 'solar:kanban-bold-duotone',         'color' => 'warning',   'url' => route('rektor.view.kanban')],
+            ['no' => 6, 'title' => 'Realisasi & Bukti',   'desc' => 'Laporkan capaian & unggah bukti dokumen',      'icon' => 'solar:upload-square-bold-duotone',  'color' => 'primary',   'url' => route('rektor.view.realisasi')],
+            ['no' => 7, 'title' => 'Verifikasi & Disposisi','desc' => 'Validasi LPM & arahan/disposisi pimpinan',   'icon' => 'solar:verified-check-bold-duotone', 'color' => 'success',   'url' => route('rektor.view.disposisi')],
+            ['no' => 8, 'title' => 'AMIA & OBE/CPL',      'desc' => 'Audit mutu internal & ketercapaian CPL',       'icon' => 'solar:diploma-bold-duotone',        'color' => 'danger',    'url' => route('rektor.view.amia')],
+        ];
+    @endphp
+    <div class="card border-0 shadow-sm mb-4 rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="p-2 rounded-3 bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center">
+                    <iconify-icon icon="solar:route-bold-duotone" class="fs-5"></iconify-icon>
+                </span>
+                <div>
+                    <h6 class="fw-bold mb-0 text-dark">Roadmap Alur Program Kerja Rektor</h6>
+                    <small class="text-muted">Ikuti urutan langkah berikut dari perencanaan hingga audit mutu (klik kartu untuk langsung membuka menu).</small>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold" data-bs-toggle="collapse" data-bs-target="#rektorRoadmapCollapse" aria-expanded="true">
+                Tampilkan / Sembunyikan
+            </button>
+        </div>
+        <div class="collapse show" id="rektorRoadmapCollapse">
+            <div class="card-body p-4" style="background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);">
+                <div class="row g-3">
+                    @foreach($rektorRoadmap as $step)
+                        <div class="col-6 col-md-4 col-xl-3">
+                            <a href="{{ $step['url'] }}" class="text-decoration-none d-block h-100">
+                                <div class="p-3 rounded-3 border bg-white h-100 shadow-2xs position-relative" style="transition: transform 0.18s ease;">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <span class="badge rounded-pill bg-{{ $step['color'] }} text-white fw-bold px-2 py-1">
+                                            Tahap {{ $step['no'] }}
+                                        </span>
+                                        <iconify-icon icon="{{ $step['icon'] }}" class="fs-5 text-{{ $step['color'] }}"></iconify-icon>
+                                    </div>
+                                    <div class="fw-bold text-dark small mb-1">{{ $step['title'] }}</div>
+                                    <div class="text-muted" style="font-size: 0.76rem; line-height: 1.4;">{{ $step['desc'] }}</div>
+                                </div>
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Baris Widget KPI Statistik --}}
     <div class="row">
         <div class="col-lg-3 col-md-6 mb-4">
