@@ -66,51 +66,204 @@
         </div>
     </div>
 
-    {{-- Roadmap Alur Program Kerja Rektor --}}
+    {{-- Roadmap Alur Program Kerja Rektor (Modern & Detail per Tahap) --}}
     @php
         $rektorRoadmap = [
-            ['no' => 1, 'title' => 'Master Referensi',    'desc' => 'Isi status progres, satuan, IKU & verifikasi', 'icon' => 'solar:settings-bold-duotone',       'color' => 'secondary', 'url' => route('rektor.view.referensi')],
-            ['no' => 2, 'title' => 'Periode Renstra',     'desc' => 'Buat & aktifkan periode Renstra berjalan',     'icon' => 'solar:calendar-bold-duotone',       'color' => 'primary',   'url' => route('rektor.view.renstra')],
-            ['no' => 3, 'title' => 'Pilar & IKU',         'desc' => 'Susun Misi, Sasaran & Indikator Kinerja',      'icon' => 'solar:layers-bold-duotone',         'color' => 'info',      'url' => route('rektor.view.pilar')],
-            ['no' => 4, 'title' => 'Program & Target',    'desc' => 'Tetapkan program kerja & target tiap unit',    'icon' => 'solar:target-bold-duotone',         'color' => 'success',   'url' => route('rektor.view.programs')],
-            ['no' => 5, 'title' => 'Kanban Rencana Aksi', 'desc' => 'Unit menyusun & memantau rencana aksi',        'icon' => 'solar:kanban-bold-duotone',         'color' => 'warning',   'url' => route('rektor.view.kanban')],
-            ['no' => 6, 'title' => 'Realisasi & Bukti',   'desc' => 'Laporkan capaian & unggah bukti dokumen',      'icon' => 'solar:upload-square-bold-duotone',  'color' => 'primary',   'url' => route('rektor.view.realisasi')],
-            ['no' => 7, 'title' => 'Verifikasi & Disposisi','desc' => 'Validasi LPM & arahan/disposisi pimpinan',   'icon' => 'solar:verified-check-bold-duotone', 'color' => 'success',   'url' => route('rektor.view.disposisi')],
-            ['no' => 8, 'title' => 'AMIA & OBE/CPL',      'desc' => 'Audit mutu internal & ketercapaian CPL',       'icon' => 'solar:diploma-bold-duotone',        'color' => 'danger',    'url' => route('rektor.view.amia')],
+            [
+                'no'      => '01',
+                'phase'   => 'Perencanaan',
+                'title'   => 'Master Referensi',
+                'actor'   => 'Admin / LPM',
+                'icon'    => 'solar:settings-bold-duotone',
+                'color'   => '#64748b',
+                'bg'      => 'rgba(100, 116, 139, 0.08)',
+                'url'     => route('rektor.view.referensi'),
+                'details' => [
+                    'Isi status progres (Hijau/Kuning/Merah)',
+                    'Atur satuan target, jenis IKU/IKT & bukti',
+                    'Siapkan status verifikasi LPM, AMIA & OBE',
+                ],
+            ],
+            [
+                'no'      => '02',
+                'phase'   => 'Perencanaan',
+                'title'   => 'Periode Renstra',
+                'actor'   => 'Rektor / LPM',
+                'icon'    => 'solar:calendar-bold-duotone',
+                'color'   => '#4f46e5',
+                'bg'      => 'rgba(79, 70, 229, 0.08)',
+                'url'     => route('rektor.view.renstra'),
+                'details' => [
+                    'Buat periode Renstra (misal 2025–2029)',
+                    'Aktifkan 1 periode Renstra yang berjalan',
+                ],
+            ],
+            [
+                'no'      => '03',
+                'phase'   => 'Perencanaan',
+                'title'   => 'Pilar & IKU',
+                'actor'   => 'Rektor / LPM',
+                'icon'    => 'solar:layers-bold-duotone',
+                'color'   => '#0284c7',
+                'bg'      => 'rgba(2, 132, 199, 0.08)',
+                'url'     => route('rektor.view.pilar'),
+                'details' => [
+                    'Susun hierarki Misi / Pilar Strategis',
+                    'Turunkan ke Sasaran Strategis & IKU/IKT',
+                ],
+            ],
+            [
+                'no'      => '04',
+                'phase'   => 'Perencanaan',
+                'title'   => 'Program & Target Unit',
+                'actor'   => 'Rektor / Pimpinan',
+                'icon'    => 'solar:target-bold-duotone',
+                'color'   => '#10b981',
+                'bg'      => 'rgba(16, 185, 129, 0.08)',
+                'url'     => route('rektor.view.programs'),
+                'details' => [
+                    'Buat Program Kerja & pagu anggaran RKAT',
+                    'Turunkan (cascading) target ke Fakultas/Unit',
+                ],
+            ],
+            [
+                'no'      => '05',
+                'phase'   => 'Pelaksanaan',
+                'title'   => 'Kanban Rencana Aksi',
+                'actor'   => 'Dekan / Kaprodi / Unit',
+                'icon'    => 'solar:kanban-bold-duotone',
+                'color'   => '#f59e0b',
+                'bg'      => 'rgba(245, 158, 11, 0.09)',
+                'url'     => route('rektor.view.kanban'),
+                'details' => [
+                    'Unit menyusun rencana aksi & jadwal kerja',
+                    'Geser kartu progres (To Do → In Progress → Done)',
+                ],
+            ],
+            [
+                'no'      => '06',
+                'phase'   => 'Pelaksanaan',
+                'title'   => 'Realisasi & Bukti',
+                'actor'   => 'PIC Unit Kerja',
+                'icon'    => 'solar:upload-square-bold-duotone',
+                'color'   => '#2563eb',
+                'bg'      => 'rgba(37, 99, 235, 0.08)',
+                'url'     => route('rektor.view.realisasi'),
+                'details' => [
+                    'Laporkan capaian angka & serapan anggaran',
+                    'Unggah dokumen bukti akreditasi (SK/Laporan)',
+                ],
+            ],
+            [
+                'no'      => '07',
+                'phase'   => 'Evaluasi',
+                'title'   => 'Verifikasi & Disposisi',
+                'actor'   => 'LPM & Rektor',
+                'icon'    => 'solar:verified-check-bold-duotone',
+                'color'   => '#059669',
+                'bg'      => 'rgba(5, 150, 105, 0.08)',
+                'url'     => route('rektor.view.disposisi'),
+                'details' => [
+                    'LPM memverifikasi kelengkapan bukti unit',
+                    'Rektor mengirim disposisi & arahan tindak lanjut',
+                ],
+            ],
+            [
+                'no'      => '08',
+                'phase'   => 'Evaluasi',
+                'title'   => 'AMIA & OBE / CPL',
+                'actor'   => 'Auditor & Kaprodi',
+                'icon'    => 'solar:diploma-bold-duotone',
+                'color'   => '#dc2626',
+                'bg'      => 'rgba(220, 38, 38, 0.08)',
+                'url'     => route('rektor.view.amia'),
+                'details' => [
+                    'Auditor mencatat temuan & PTK audit mutu',
+                    'Kaprodi melaporkan ketercapaian CPL OBE',
+                ],
+            ],
         ];
     @endphp
+    <style>
+        .rektor-roadmap-card {
+            border-radius: 1rem;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            background: #ffffff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .rektor-roadmap-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+            border-color: rgba(79, 70, 229, 0.35);
+        }
+        .rektor-step-node {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            flex-shrink: 0;
+        }
+    </style>
     <div class="card border-0 shadow-sm mb-4 rounded-4 overflow-hidden">
-        <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div class="d-flex align-items-center gap-2">
-                <span class="p-2 rounded-3 bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center">
-                    <iconify-icon icon="solar:route-bold-duotone" class="fs-5"></iconify-icon>
+        <div class="card-header border-0 py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2 text-white"
+             style="background: linear-gradient(120deg, #4f46e5 0%, #2563eb 55%, #0ea5e9 100%);">
+            <div class="d-flex align-items-center gap-3">
+                <span class="p-2 rounded-3 d-inline-flex align-items-center justify-content-center" style="background: rgba(255,255,255,0.2);">
+                    <iconify-icon icon="solar:route-bold-duotone" class="fs-5 text-white"></iconify-icon>
                 </span>
                 <div>
-                    <h6 class="fw-bold mb-0 text-dark">Roadmap Alur Program Kerja Rektor</h6>
-                    <small class="text-muted">Ikuti urutan langkah berikut dari perencanaan hingga audit mutu (klik kartu untuk langsung membuka menu).</small>
+                    <h6 class="fw-bold mb-0 text-white">Roadmap Alur Program Kerja Rektor (Siklus SPMI)</h6>
+                    <small class="opacity-90">Panduan urutan kerja dari perencanaan Renstra hingga audit mutu AMIA &amp; OBE.</small>
                 </div>
             </div>
-            <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold" data-bs-toggle="collapse" data-bs-target="#rektorRoadmapCollapse" aria-expanded="true">
+            <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold text-white border border-white border-opacity-50"
+                    style="background: rgba(255,255,255,0.16);"
+                    data-bs-toggle="collapse" data-bs-target="#rektorRoadmapCollapse" aria-expanded="true">
                 Tampilkan / Sembunyikan
             </button>
         </div>
         <div class="collapse show" id="rektorRoadmapCollapse">
-            <div class="card-body p-4" style="background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);">
+            <div class="card-body p-4" style="background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);">
                 <div class="row g-3">
                     @foreach($rektorRoadmap as $step)
-                        <div class="col-6 col-md-4 col-xl-3">
-                            <a href="{{ $step['url'] }}" class="text-decoration-none d-block h-100">
-                                <div class="p-3 rounded-3 border bg-white h-100 shadow-2xs position-relative" style="transition: transform 0.18s ease;">
-                                    <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <span class="badge rounded-pill bg-{{ $step['color'] }} text-white fw-bold px-2 py-1">
-                                            Tahap {{ $step['no'] }}
-                                        </span>
-                                        <iconify-icon icon="{{ $step['icon'] }}" class="fs-5 text-{{ $step['color'] }}"></iconify-icon>
+                        <div class="col-12 col-md-6 col-xl-3 d-flex align-items-stretch">
+                            <div class="rektor-roadmap-card p-3 w-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="rektor-step-node shadow-2xs" style="background: {{ $step['color'] }};">
+                                                {{ $step['no'] }}
+                                            </span>
+                                            <div>
+                                                <span class="badge rounded-pill fw-semibold" style="background: {{ $step['bg'] }}; color: {{ $step['color'] }}; font-size: 0.68rem;">
+                                                    {{ $step['phase'] }} &bull; {{ $step['actor'] }}
+                                                </span>
+                                                <h6 class="fw-bold text-dark mb-0 mt-1">{{ $step['title'] }}</h6>
+                                            </div>
+                                        </div>
+                                        <iconify-icon icon="{{ $step['icon'] }}" class="fs-5 flex-shrink-0" style="color: {{ $step['color'] }};"></iconify-icon>
                                     </div>
-                                    <div class="fw-bold text-dark small mb-1">{{ $step['title'] }}</div>
-                                    <div class="text-muted" style="font-size: 0.76rem; line-height: 1.4;">{{ $step['desc'] }}</div>
+
+                                    <ul class="ps-3 mb-3 text-muted small d-flex flex-column gap-1" style="line-height: 1.45;">
+                                        @foreach($step['details'] as $detail)
+                                            <li>{{ $detail }}</li>
+                                        @endforeach
+                                    </ul>
                                 </div>
-                            </a>
+
+                                <div class="pt-2 border-top d-flex justify-content-end">
+                                    <a href="{{ $step['url'] }}" class="btn btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-1"
+                                       style="background: {{ $step['bg'] }}; color: {{ $step['color'] }};">
+                                        <span>Buka Menu</span>
+                                        <iconify-icon icon="solar:arrow-right-line-duotone" class="fs-4"></iconify-icon>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     @endforeach
                 </div>
