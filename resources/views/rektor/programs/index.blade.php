@@ -208,8 +208,11 @@ $(document).ready(function() {
             let sel = $('#input_strategic_pillar_id');
             sel.empty().append('<option value="">Pilih Pilar / IKU...</option>');
             (res.data || []).forEach(p => {
-                sel.append(new Option(`${p.code} - ${p.title}`, p.id, false, p.id == selectedPillarId));
+                sel.append(new Option(`${p.code} - ${p.title}`, p.id, false, String(p.id) === String(selectedPillarId)));
             });
+            if (selectedPillarId) {
+                sel.val(String(selectedPillarId));
+            }
             sel.trigger('change');
         });
     }
@@ -308,6 +311,10 @@ $(document).ready(function() {
             Object.entries(data.custom_fields).forEach(([k, v]) => addCustomFieldRow(k, v));
         }
 
+        if (data.strategic_pillar_id && data.strategic_pillar) {
+            let sel = $('#input_strategic_pillar_id');
+            sel.empty().append(new Option(`${data.strategic_pillar.code} - ${data.strategic_pillar.title}`, data.strategic_pillar_id, true, true)).trigger('change');
+        }
         loadPillarsOptions(data.renstra_period_id, data.strategic_pillar_id);
         $('#modal-program').modal('show');
     });
@@ -326,8 +333,9 @@ $(document).ready(function() {
         });
 
         $.ajax({
-            url: url, type: method,
+            url: url, type: 'POST',
             data: {
+                _method: method,
                 renstra_period_id: $('#input_renstra_period_id').val(),
                 strategic_pillar_id: $('#input_strategic_pillar_id').val(),
                 lead_unit_kerja_id: $('#input_lead_unit_kerja_id').val() || null,
