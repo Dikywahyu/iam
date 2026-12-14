@@ -188,12 +188,13 @@
         .rektor-roadmap-card {
             border-radius: 1rem;
             border: 1px solid rgba(15, 23, 42, 0.08);
-            background: #ffffff;
+            position: relative;
+            overflow: hidden;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .rektor-roadmap-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.10);
             border-color: rgba(79, 70, 229, 0.35);
         }
         .rektor-step-node {
@@ -228,25 +229,44 @@
             </button>
         </div>
         <div class="collapse show" id="rektorRoadmapCollapse">
-            <div class="card-body p-4" style="background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);">
+            <div class="card-body p-4" style="background: linear-gradient(180deg, #f1f5f9 0%, #ffffff 100%);">
+                {{-- Indikator 3 Fase Utama --}}
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold">
+                        1. Perencanaan (Tahap 01–04)
+                    </span>
+                    <iconify-icon icon="solar:arrow-right-line-duotone" class="text-muted"></iconify-icon>
+                    <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-2 fw-semibold">
+                        2. Pelaksanaan (Tahap 05–06)
+                    </span>
+                    <iconify-icon icon="solar:arrow-right-line-duotone" class="text-muted"></iconify-icon>
+                    <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 fw-semibold">
+                        3. Evaluasi &amp; Audit Mutu (Tahap 07–08)
+                    </span>
+                </div>
+
                 <div class="row g-3">
                     @foreach($rektorRoadmap as $step)
                         <div class="col-12 col-md-6 col-xl-3 d-flex align-items-stretch">
-                            <div class="rektor-roadmap-card p-3 w-100 d-flex flex-column justify-content-between">
-                                <div>
-                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                                        <div class="d-flex align-items-center gap-2">
+                            <div class="rektor-roadmap-card p-3 w-100 d-flex flex-column justify-content-between"
+                                 style="border-top: 4px solid {{ $step['color'] }}; background: linear-gradient(160deg, {{ $step['bg'] }} 0%, #ffffff 62%);">
+                                <svg class="position-absolute bottom-0 end-0" width="90" height="72" viewBox="0 0 90 72" fill="none" style="pointer-events: none; opacity: 0.14;">
+                                    <circle cx="72" cy="58" r="34" fill="{{ $step['color'] }}"/>
+                                </svg>
+                                <div class="position-relative">
+                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                        <div class="d-flex align-items-start gap-2" style="flex: 1 1 0%; min-width: 0;">
                                             <span class="rektor-step-node shadow-2xs" style="background: {{ $step['color'] }};">
                                                 {{ $step['no'] }}
                                             </span>
-                                            <div>
-                                                <span class="badge rounded-pill fw-semibold" style="background: {{ $step['bg'] }}; color: {{ $step['color'] }}; font-size: 0.68rem;">
+                                            <div style="flex: 1 1 0%; min-width: 0;">
+                                                <span class="badge rounded-pill fw-semibold text-wrap text-start" style="background: {{ $step['bg'] }}; color: {{ $step['color'] }}; font-size: 0.68rem;">
                                                     {{ $step['phase'] }} &bull; {{ $step['actor'] }}
                                                 </span>
                                                 <h6 class="fw-bold text-dark mb-0 mt-1">{{ $step['title'] }}</h6>
                                             </div>
                                         </div>
-                                        <iconify-icon icon="{{ $step['icon'] }}" class="fs-5 flex-shrink-0" style="color: {{ $step['color'] }};"></iconify-icon>
+                                        <iconify-icon icon="{{ $step['icon'] }}" class="fs-5 flex-shrink-0 mt-1" style="color: {{ $step['color'] }};"></iconify-icon>
                                     </div>
 
                                     <ul class="ps-3 mb-3 text-muted small d-flex flex-column gap-1" style="line-height: 1.45;">
@@ -256,7 +276,7 @@
                                     </ul>
                                 </div>
 
-                                <div class="pt-2 border-top d-flex justify-content-end">
+                                <div class="position-relative pt-2 border-top d-flex justify-content-end">
                                     <a href="{{ $step['url'] }}" class="btn btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-1"
                                        style="background: {{ $step['bg'] }}; color: {{ $step['color'] }};">
                                         <span>Buka Menu</span>
