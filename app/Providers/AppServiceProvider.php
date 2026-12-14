@@ -109,6 +109,7 @@ class AppServiceProvider extends ServiceProvider
                     'category' => 'Program Kerja Rektor',
                     'apps_menu' => true,
                     'active' => request()->is('rektor/monitoring/rencana-kerja*'),
+                    'roles' => ['Dosen', 'Tendik', 'Super Admin', 'Rektor', 'LPM', 'Dekan', 'Kaprodi', 'Kajur', 'Kadep'],
                     'permission' => 'rektor-kanban-list'
                 ],
                 [

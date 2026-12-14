@@ -142,17 +142,33 @@ class RektorViewController extends Controller
     public function actionPlans()
     {
         $user = auth()->user();
-        $myUnits = $user->unitKerjaYangDipegang()->where('is_active', true)->orderBy('sort_order')->get();
-        $units = $myUnits->isNotEmpty()
-            ? $myUnits
+        $userRoles = $user->getRoleNames()->map(fn($r) => strtolower(trim((string) $r)))->toArray();
+        $isTopAdmin = !empty(array_intersect($userRoles, ['super admin', 'super-admin', 'rektor', 'lpm']));
+
+        $myUnits = $user->unitKerjaYangDipegang()->orderBy('sort_order')->get();
+        $karyawanUnitId = $user->karyawan?->unit_kerja_id;
+
+        $unitIds = $myUnits->pluck('id')
+            ->when($karyawanUnitId, fn ($c) => $c->push((int) $karyawanUnitId))
+            ->unique()
+            ->values()
+            ->all();
+
+        $units = (!$isTopAdmin && !empty($unitIds))
+            ? UnitKerja::whereIn('id', $unitIds)->orderBy('sort_order')->get()
             : UnitKerja::where('is_active', true)->orderBy('sort_order')->get();
 
-        $unitIds = $units->pluck('id')->all();
-
         $targets = \App\Models\Rektor\ProgramUnitTarget::with(['rectorProgram', 'unitKerja'])
-            ->when($myUnits->isNotEmpty(), fn ($q) => $q->whereIn('unit_kerja_id', $unitIds))
+            ->when(!$isTopAdmin && !empty($unitIds), fn ($q) => $q->whereIn('unit_kerja_id', $unitIds))
             ->orderByDesc('fiscal_year')
             ->get();
+
+        // Fallback jika unit user belum memiliki target spesifik, tampilkan semua target aktif agar tetap bisa memilih
+        if ($targets->isEmpty() && !$isTopAdmin) {
+            $targets = \App\Models\Rektor\ProgramUnitTarget::with(['rectorProgram', 'unitKerja'])
+                ->orderByDesc('fiscal_year')
+                ->get();
+        }
 
         $users = \App\Models\User::with(['karyawan.unitKerja'])
             ->orderBy('name')
