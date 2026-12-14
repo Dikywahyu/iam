@@ -35,8 +35,9 @@ class RektorViewController extends Controller
         $verificationStatuses = MasterReference::category('verification_status')->get();
         $evidenceTypes = MasterReference::category('evidence_type')->get();
         
-        $userRoles = $user->getRoleNames()->map(fn($r) => strtolower($r))->toArray();
-        $canVerifyLpm = in_array('lpm', $userRoles) || $user->checkPermissionTo('rektor-realisasi-verify');
+        $userRoles = $user->getRoleNames()->map(fn($r) => strtolower(trim((string) $r)))->toArray();
+        $canVerifyLpm = !empty(array_intersect($userRoles, ['lpm', 'super admin', 'super-admin']))
+            || $user->can('rektor-realisasi-verify');
          
     
         return view('rektor.monitoring.kanban', compact(
