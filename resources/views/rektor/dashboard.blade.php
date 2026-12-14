@@ -77,7 +77,7 @@
                 'icon'    => 'solar:settings-bold-duotone',
                 'color'   => '#64748b',
                 'bg'      => 'rgba(100, 116, 139, 0.08)',
-                'url'     => route('rektor.view.referensi'),
+                'url'     => route('rektor.view.references'),
                 'details' => [
                     'Isi status progres (Hijau/Kuning/Merah)',
                     'Atur satuan target, jenis IKU/IKT & bukti',
@@ -106,7 +106,7 @@
                 'icon'    => 'solar:layers-bold-duotone',
                 'color'   => '#0284c7',
                 'bg'      => 'rgba(2, 132, 199, 0.08)',
-                'url'     => route('rektor.view.pilar'),
+                'url'     => route('rektor.view.pillars'),
                 'details' => [
                     'Susun hierarki Misi / Pilar Strategis',
                     'Turunkan ke Sasaran Strategis & IKU/IKT',
@@ -148,7 +148,7 @@
                 'icon'    => 'solar:upload-square-bold-duotone',
                 'color'   => '#2563eb',
                 'bg'      => 'rgba(37, 99, 235, 0.08)',
-                'url'     => route('rektor.view.realisasi'),
+                'url'     => route('rektor.view.realizations'),
                 'details' => [
                     'Laporkan capaian angka & serapan anggaran',
                     'Unggah dokumen bukti akreditasi (SK/Laporan)',
@@ -162,7 +162,7 @@
                 'icon'    => 'solar:verified-check-bold-duotone',
                 'color'   => '#059669',
                 'bg'      => 'rgba(5, 150, 105, 0.08)',
-                'url'     => route('rektor.view.disposisi'),
+                'url'     => route('rektor.view.dispositions'),
                 'details' => [
                     'LPM memverifikasi kelengkapan bukti unit',
                     'Rektor mengirim disposisi & arahan tindak lanjut',
