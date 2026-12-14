@@ -70,7 +70,8 @@ class AppServiceProvider extends ServiceProvider
                     'url' => route('activity_feed.index'),
                     'category' => 'Home',
                     'apps_menu' => true,
-                    'active' => request()->is('campus-feed') || request()->is('campus-feed/posts*')
+                    'active' => request()->is('campus-feed') || request()->is('campus-feed/posts*'),
+                    'roles' => ['Tendik', 'Dosen', 'Super Admin']
                 ],
                  
                 // MENU MODUL PROGRAM KERJA REKTOR 

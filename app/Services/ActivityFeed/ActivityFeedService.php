@@ -6,6 +6,7 @@ use App\Models\ActivityFeed\ActivityPost;
 use App\Models\ActivityFeed\ActivityPostReaction;
 use App\Models\Kepegawaian\UnitKerja;
 use App\Models\User;
+use App\Notifications\ActivityInteractionNotification;
 use App\Notifications\ActivityMentionNotification;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -223,6 +224,43 @@ class ActivityFeedService
                 'excerpt'     => $excerpt,
             ]));
         }
+    }
+
+    public static function notifyPostInteraction(ActivityPost $post, User $actor, string $interactionType, string $detailText): void
+    {
+        if ((int) $post->user_id === (int) $actor->id) {
+            return;
+        }
+
+        $owner = $post->author ?: User::find($post->user_id);
+        if (!$owner) {
+            return;
+        }
+
+        $url = route('activity_feed.index', ['post' => $post->id]);
+        $avatar = $actor->avatar ?: ('https://ui-avatars.com/api/?name=' . urlencode($actor->name) . '&background=4f46e5&color=fff');
+        $postExcerpt = Str::limit(trim(strip_tags($post->content)), 80);
+
+        if ($interactionType === 'comment') {
+            $title = 'Komentar Baru di Postingan Anda';
+            $commentExcerpt = Str::limit(trim(strip_tags($detailText)), 90);
+            $message = "{$actor->name} mengomentari postingan Anda: \"{$commentExcerpt}\"";
+        } else {
+            $title = 'Reaksi Baru di Postingan Anda';
+            $message = "{$actor->name} memberikan reaksi {$detailText} pada postingan Anda: \"{$postExcerpt}\"";
+        }
+
+        $owner->notify(new ActivityInteractionNotification([
+            'title'       => $title,
+            'message'     => $message,
+            'url'         => $url,
+            'image'       => $avatar,
+            'type'        => 'info',
+            'user_name'   => $actor->name,
+            'author_name' => $actor->name,
+            'post_id'     => $post->id,
+            'excerpt'     => $postExcerpt,
+        ]));
     }
 
     public static function getPersonalMonthlyStats(User $user): array

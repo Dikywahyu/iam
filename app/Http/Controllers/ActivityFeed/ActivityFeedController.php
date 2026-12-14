@@ -10,6 +10,7 @@ use App\Models\ActivityFeed\ActivityPostMention;
 use App\Models\ActivityFeed\ActivityPostReaction;
 use App\Models\Kepegawaian\UnitKerja;
 use App\Models\User;
+use App\Notifications\ActivityInteractionNotification;
 use App\Notifications\ActivityMentionNotification;
 use App\Services\ActivityFeed\ActivityFeedService;
 use Carbon\Carbon;
@@ -30,10 +31,10 @@ class ActivityFeedController extends Controller
         $search = trim((string) $request->input('q', ''));
         $highlightPostId = $request->integer('post') ?: null;
 
-        // Jika membuka langsung dari notifikasi mention (?post=ID), tandai notifikasi terkait sudah dibaca
+        // Jika membuka langsung dari notifikasi mention/interaksi (?post=ID), tandai notifikasi terkait sudah dibaca
         if ($highlightPostId) {
             $user->unreadNotifications()
-                ->where('type', ActivityMentionNotification::class)
+                ->whereIn('type', [ActivityMentionNotification::class, ActivityInteractionNotification::class])
                 ->get()
                 ->filter(fn ($n) => (int) ($n->data['post_id'] ?? 0) === $highlightPostId)
                 ->each->markAsRead();
@@ -436,6 +437,11 @@ class ActivityFeedController extends Controller
             ->groupBy('reaction_type')
             ->pluck('total', 'reaction_type');
 
+        if ($userReaction !== null) {
+            $rMeta = ActivityFeedService::REACTIONS[$userReaction] ?? ['emoji' => '', 'label' => $userReaction];
+            ActivityFeedService::notifyPostInteraction($post, $user, 'reaction', trim(($rMeta['emoji'] ?? '') . ' ' . ($rMeta['label'] ?? $userReaction)));
+        }
+
         return response()->json([
             'status'        => 'success',
             'user_reaction' => $userReaction,
@@ -461,6 +467,8 @@ class ActivityFeedController extends Controller
             'comment' => trim($validated['comment']),
         ]);
         $comment->load('user');
+
+        ActivityFeedService::notifyPostInteraction($post, $user, 'comment', $comment->comment);
 
         $avatar = $user->avatar ?: ('https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4f46e5&color=fff');
 
