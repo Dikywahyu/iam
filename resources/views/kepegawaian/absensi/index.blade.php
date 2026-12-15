@@ -57,7 +57,7 @@
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <button id="btn-open-import-mesin" class="btn btn-primary d-flex align-items-center gap-2">
-                            <i class="ti ti-upload fs-4"></i> <span>Upload CSV Mesin</span>
+                            <i class="ti ti-upload fs-4"></i> <span>Upload Excel/CSV Mesin</span>
                         </button>
                         <button id="btn-sync-absensi" class="btn btn-success d-flex align-items-center gap-2">
                             <i class="ti ti-refresh fs-4"></i> <span>Sinkronisasi Absensi</span>
@@ -89,22 +89,22 @@
     </div>
 </div>
 
-{{-- Modal Upload CSV Mesin Absensi --}}
+{{-- Modal Upload Excel/CSV Mesin Absensi --}}
 <div class="modal fade" id="modal-import-mesin" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form id="form-import-mesin" enctype="multipart/form-data">
             @csrf
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Upload CSV Mesin Absensi</h5>
+                    <h5 class="modal-title fw-bold">Upload Excel/CSV Mesin Absensi</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body text-start">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Pilih File CSV dari Mesin</label>
-                        <input type="file" name="file" id="import-mesin-file" accept=".csv,.txt" class="form-control" required>
+                        <label class="form-label fw-semibold">Pilih File Excel atau CSV dari Mesin</label>
+                        <input type="file" name="file" id="import-mesin-file" accept=".xlsx,.csv,.txt" class="form-control" required>
                         <small class="text-muted d-block mt-1">
-                            Format kolom: <code>Tanggal, ..., NIP, ..., Scan masuk, ..., Scan pulang</code>. Pastikan kolom <strong>NIP Mesin</strong> pada Data Karyawan sudah diisi sesuai NIP di CSV.
+                            Mendukung file Excel (.xlsx) dan CSV. Kolom yang dibaca: <code>Tanggal</code>, <code>NIP</code>, <code>Scan masuk</code>, dan <code>Scan pulang</code>. Pastikan NIP sesuai dengan <strong>NIP Mesin</strong> pada Data Karyawan.
                         </small>
                     </div>
                 </div>

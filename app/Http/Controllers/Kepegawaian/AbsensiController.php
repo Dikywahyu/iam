@@ -9,6 +9,7 @@ use App\Services\Kepegawaian\AbsensiDashboardService;
 use Carbon\Carbon;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -304,39 +305,19 @@ class AbsensiController extends Controller
     }
 
     /**
-     * Upload & import data absensi dari file CSV mesin absensi berdasarkan kolom users.nip_mesin.
+     * Upload & import data absensi dari file CSV atau Excel mesin absensi.
      */
     public function importMesin(Request $request)
     {
+        $file = $request->file('file');
         $request->validate([
-            'file' => 'required|file|mimes:csv,txt|max:10240',
+            'file' => 'required|file|mimes:csv,txt,xlsx|max:10240',
         ], [
-            'file.required' => 'Pilih file CSV dari mesin absensi terlebih dahulu.',
-            'file.mimes'    => 'Format file harus berupa CSV (.csv / .txt).',
+            'file.required' => 'Pilih file CSV atau Excel dari mesin absensi terlebih dahulu.',
+            'file.mimes'    => 'Format file harus berupa CSV (.csv / .txt) atau Excel (.xlsx).',
         ]);
 
-        $handle = fopen($request->file('file')->getRealPath(), 'r');
-        if (!$handle) {
-            return response()->json(['status' => 'error', 'message' => 'Gagal membaca file CSV.'], 422);
-        }
-
-        // Cari baris header yang mengandung kolom "Tanggal" dan "NIP"
-        $colMap = null;
-        while (($row = fgetcsv($handle, 0, ',')) !== false) {
-            $normalized = array_map(fn ($v) => strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', $v))), $row);
-            if (in_array('tanggal', $normalized, true) && in_array('nip', $normalized, true)) {
-                $colMap = array_flip($normalized);
-                break;
-            }
-        }
-
-        if ($colMap === null) {
-            fclose($handle);
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Header CSV tidak dikenali. Pastikan terdapat kolom "Tanggal" dan "NIP".',
-            ], 422);
-        }
+        $isXlsx = strtolower($file->getClientOriginalExtension()) === 'xlsx';
 
         // Cache karyawan berdasarkan nip_mesin
         $karyawanByNip = \App\Models\Kepegawaian\Karyawan::query()
@@ -344,19 +325,41 @@ class AbsensiController extends Controller
             ->where('nip_mesin', '!=', '')
             ->get()
             ->keyBy(fn ($k) => trim((string) $k->nip_mesin));
+        $karyawanByNormalizedNip = $karyawanByNip->keyBy(
+            fn ($k) => ltrim(trim((string) $k->nip_mesin), '0') ?: '0'
+        );
 
         $rowsToUpsert = [];
         $unmatchedNips = [];
         $matchedKaryawan = [];
+        $colMap = null;
 
-        while (($row = fgetcsv($handle, 0, ',')) !== false) {
+        foreach ($this->readImportRows($file) as $row) {
+            if ($colMap === null) {
+                $normalized = array_map(
+                    fn ($value) => strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', $value))),
+                    $row
+                );
+                if (in_array('tanggal', $normalized, true) && in_array('nip', $normalized, true)) {
+                    $colMap = array_flip($normalized);
+                }
+                continue;
+            }
+
             $tanggalRaw = trim((string) ($row[$colMap['tanggal']] ?? ''));
             $nipRaw = trim((string) ($row[$colMap['nip']] ?? ''));
             if ($tanggalRaw === '' || $nipRaw === '') {
                 continue;
             }
 
-            $karyawan = $karyawanByNip->get($nipRaw) ?? $karyawanByNip->get(ltrim($nipRaw, '0'));
+            if ($isXlsx && is_numeric($tanggalRaw) && (float) $tanggalRaw >= 1) {
+                $tanggalRaw = Carbon::create(1899, 12, 30)
+                    ->addDays((int) $tanggalRaw)
+                    ->format('d-m-Y');
+            }
+
+            $normalizedNip = ltrim($nipRaw, '0') ?: '0';
+            $karyawan = $karyawanByNip->get($nipRaw) ?? $karyawanByNormalizedNip->get($normalizedNip);
             if (!$karyawan) {
                 $namaCsv = trim((string) ($row[$colMap['nama'] ?? -1] ?? ''));
                 $unmatchedNips[$nipRaw] = $namaCsv ? "{$nipRaw} ({$namaCsv})" : $nipRaw;
@@ -375,6 +378,7 @@ class AbsensiController extends Controller
 
             $datauserId = (string) ($karyawan->user_id ?: ($karyawan->id_user ?: $karyawan->id));
             $matchedKaryawan[$karyawan->id] = true;
+            $databaseNip = trim((string) $karyawan->nip_mesin);
 
             $jamKerja = trim((string) ($row[$colMap['jam kerja'] ?? -1] ?? ''));
             $scanMasuk = trim((string) ($row[$colMap['scan masuk'] ?? -1] ?? ''));
@@ -382,10 +386,15 @@ class AbsensiController extends Controller
             $scanPulang = trim((string) ($row[$colMap['scan pulang'] ?? -1] ?? ''));
             $snPulang = trim((string) ($row[$colMap['sn scan pulang'] ?? -1] ?? ''));
 
+            if ($isXlsx) {
+                $scanMasuk = $this->normalizeExcelTime($scanMasuk);
+                $scanPulang = $this->normalizeExcelTime($scanPulang);
+            }
+
             if ($scanMasuk !== '' && preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $scanMasuk)) {
                 $dtMasuk = Carbon::parse("{$dateYmd} {$scanMasuk}");
                 $rowsToUpsert[] = [
-                    'absensis_id'         => "MESIN-{$nipRaw}-{$dateYmd}-IN",
+                    'absensis_id'         => "MESIN-{$databaseNip}-{$dateYmd}-IN",
                     'datauser_id'         => $datauserId,
                     'koordinat_latitude'  => null,
                     'koordinat_longitude' => null,
@@ -402,7 +411,7 @@ class AbsensiController extends Controller
             if ($scanPulang !== '' && preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $scanPulang)) {
                 $dtPulang = Carbon::parse("{$dateYmd} {$scanPulang}");
                 $rowsToUpsert[] = [
-                    'absensis_id'         => "MESIN-{$nipRaw}-{$dateYmd}-OUT",
+                    'absensis_id'         => "MESIN-{$databaseNip}-{$dateYmd}-OUT",
                     'datauser_id'         => $datauserId,
                     'koordinat_latitude'  => null,
                     'koordinat_longitude' => null,
@@ -417,7 +426,12 @@ class AbsensiController extends Controller
             }
         }
 
-        fclose($handle);
+        if ($colMap === null) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Header file tidak dikenali. Pastikan terdapat kolom "Tanggal" dan "NIP".',
+            ], 422);
+        }
 
         $savedCount = count($rowsToUpsert);
         if ($savedCount > 0) {
@@ -439,5 +453,170 @@ class AbsensiController extends Controller
             'matched_users'   => count($matchedKaryawan),
             'unmatched_nips'  => array_values($unmatchedNips),
         ]);
+    }
+
+    private function readImportRows(UploadedFile $file): \Generator
+    {
+        if (strtolower($file->getClientOriginalExtension()) !== 'xlsx') {
+            $handle = fopen($file->getRealPath(), 'r');
+            if (!$handle) {
+                throw new \RuntimeException('Gagal membaca file CSV.');
+            }
+
+            try {
+                while (($row = fgetcsv($handle, 0, ',')) !== false) {
+                    yield $row;
+                }
+            } finally {
+                fclose($handle);
+            }
+
+            return;
+        }
+
+        if (!class_exists(\ZipArchive::class)) {
+            throw new \RuntimeException('Ekstensi PHP zip diperlukan untuk membaca file Excel.');
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($file->getRealPath()) !== true) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'file' => 'File Excel tidak dapat dibuka. Pastikan file .xlsx valid.',
+            ]);
+        }
+
+        try {
+            $namespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+            $relationshipNamespace = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+            $workbookXml = $zip->getFromName('xl/workbook.xml');
+            $relationshipsXml = $zip->getFromName('xl/_rels/workbook.xml.rels');
+
+            if ($workbookXml === false || $relationshipsXml === false) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'file' => 'Struktur file Excel tidak dikenali.',
+                ]);
+            }
+
+            $workbook = simplexml_load_string($workbookXml, \SimpleXMLElement::class, LIBXML_NONET);
+            $relationships = simplexml_load_string($relationshipsXml, \SimpleXMLElement::class, LIBXML_NONET);
+            if ($workbook === false || $relationships === false) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'file' => 'Struktur file Excel tidak valid.',
+                ]);
+            }
+
+            $workbook->registerXPathNamespace('x', $namespace);
+            $sheets = $workbook->xpath('/x:workbook/x:sheets/x:sheet') ?: [];
+            $firstSheet = $sheets[0] ?? null;
+            if (!$firstSheet) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'file' => 'File Excel tidak memiliki worksheet.',
+                ]);
+            }
+
+            $sheetAttributes = $firstSheet->attributes($relationshipNamespace);
+            $relationshipId = (string) ($sheetAttributes['id'] ?? '');
+            $sheetTarget = null;
+            $relationships->registerXPathNamespace('p', 'http://schemas.openxmlformats.org/package/2006/relationships');
+            foreach ($relationships->xpath('/p:Relationships/p:Relationship') ?: [] as $relationship) {
+                $attributes = $relationship->attributes();
+                if ((string) ($attributes['Id'] ?? '') === $relationshipId) {
+                    $sheetTarget = (string) ($attributes['Target'] ?? '');
+                    break;
+                }
+            }
+
+            if (!$sheetTarget) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'file' => 'Worksheet pertama pada file Excel tidak ditemukan.',
+                ]);
+            }
+
+            $sheetPath = str_starts_with($sheetTarget, '/')
+                ? ltrim($sheetTarget, '/')
+                : 'xl/' . $sheetTarget;
+            $sheetXml = $zip->getFromName($sheetPath);
+            if ($sheetXml === false) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'file' => 'Data worksheet pada file Excel tidak dapat dibaca.',
+                ]);
+            }
+
+            $worksheet = simplexml_load_string($sheetXml, \SimpleXMLElement::class, LIBXML_NONET);
+            if ($worksheet === false) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'file' => 'Data worksheet pada file Excel tidak valid.',
+                ]);
+            }
+
+            $sharedStrings = [];
+            $sharedStringsXml = $zip->getFromName('xl/sharedStrings.xml');
+            if ($sharedStringsXml !== false) {
+                $sharedStringTable = simplexml_load_string($sharedStringsXml, \SimpleXMLElement::class, LIBXML_NONET);
+                if ($sharedStringTable === false) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'file' => 'Daftar teks pada file Excel tidak valid.',
+                    ]);
+                }
+
+                $sharedStringTable->registerXPathNamespace('x', $namespace);
+                foreach ($sharedStringTable->xpath('/x:sst/x:si') ?: [] as $sharedString) {
+                    $sharedString->registerXPathNamespace('x', $namespace);
+                    $parts = $sharedString->xpath('.//x:t') ?: [];
+                    $sharedStrings[] = implode('', array_map('strval', $parts));
+                }
+            }
+
+            $worksheet->registerXPathNamespace('x', $namespace);
+            foreach ($worksheet->xpath('/x:worksheet/x:sheetData/x:row') ?: [] as $worksheetRow) {
+                $row = [];
+                $worksheetRow->registerXPathNamespace('x', $namespace);
+                foreach ($worksheetRow->xpath('./x:c') ?: [] as $cell) {
+                    $attributes = $cell->attributes();
+                    $reference = (string) ($attributes['r'] ?? '');
+                    if (!preg_match('/^([A-Z]+)/i', $reference, $matches)) {
+                        continue;
+                    }
+
+                    $column = 0;
+                    foreach (str_split(strtoupper($matches[1])) as $letter) {
+                        $column = $column * 26 + ord($letter) - 64;
+                    }
+                    $column--;
+
+                    $cellType = (string) ($attributes['t'] ?? '');
+                    $cell->registerXPathNamespace('x', $namespace);
+                    if ($cellType === 'inlineStr') {
+                        $parts = $cell->xpath('./x:is//x:t') ?: [];
+                        $value = implode('', array_map('strval', $parts));
+                    } else {
+                        $cellValues = $cell->xpath('./x:v') ?: [];
+                        $value = (string) ($cellValues[0] ?? '');
+                        if ($cellType === 's') {
+                            $value = $sharedStrings[(int) $value] ?? '';
+                        }
+                    }
+
+                    $row[$column] = $value;
+                }
+
+                if ($row) {
+                    ksort($row);
+                    yield $row;
+                }
+            }
+        } finally {
+            $zip->close();
+        }
+    }
+
+    private function normalizeExcelTime(string $value): string
+    {
+        if (is_numeric($value) && (float) $value >= 0 && (float) $value < 1) {
+            $seconds = (int) round((float) $value * 86400) % 86400;
+            return gmdate('H:i:s', $seconds);
+        }
+
+        return $value;
     }
 }
