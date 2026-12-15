@@ -231,11 +231,12 @@ class UserController extends Controller
     public function index()
     {
         // Gunakan eager loading 'roles' agar query database ringan
-        $users = User::with('roles')->get()->map(function ($user) {
+        $users = User::with(['roles', 'karyawan'])->get()->map(function ($user) {
             return [
                 'hashid'    => $user->hashid, 
                 'name'      => $user->name,
                 'email'     => $user->email,
+                'nip_mesin' => $user->karyawan?->nip_mesin,
                 
                 // KUNCI UTAMA: Ambil nama role, lalu bersihkan duplikat akibat perbedaan Guard (web/api)
                 'role'      => $user->getRoleNames()->unique()->values()->toArray(), 
@@ -311,14 +312,22 @@ class UserController extends Controller
             'nip_mesin' => 'nullable|string|max:50',
         ]);
 
-        $user->update([
+        $karyawan = $user->karyawan;
+        if (!$karyawan) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "Data karyawan untuk {$user->name} tidak ditemukan.",
+            ], 404);
+        }
+
+        $karyawan->update([
             'nip_mesin' => trim((string) ($validated['nip_mesin'] ?? '')) ?: null,
         ]);
 
         return response()->json([
             'status'    => 'success',
             'message'   => "NIP Mesin untuk {$user->name} berhasil diperbarui.",
-            'nip_mesin' => $user->nip_mesin,
+            'nip_mesin' => $karyawan->nip_mesin,
         ]);
     }
 }

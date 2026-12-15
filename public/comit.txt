@@ -1,3 +1,3 @@
 git add .
-git commit -m "Field NIP Mesin Absensi"
+git commit -m "Form edit karyawan kini menyimpan NIP Mesin ke tabel"
 git push origin main

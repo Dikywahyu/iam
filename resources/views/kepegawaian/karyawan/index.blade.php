@@ -1744,6 +1744,7 @@
             $('#input_status_nikah').val(data.status_nikah || '');
             $('#input_email').val(data.email || '');
             $('#input_phone').val(data.phone || '');
+            $('#input_nip_mesin').val(data.nip_mesin || '');
             $('#input_jabatan').val(data.jabatan || '');
             $('#input_status_pegawai').val(data.status_pegawai || '');
             $('#input_nidn').val(data.nidn || '');

@@ -638,6 +638,7 @@ class KaryawanController extends Controller
             'homebase'      => 'nullable|in:internal,external',
             'nidn'          => 'nullable|string|max:20',
             'nuptk'         => 'nullable|string|max:20', 
+            'nip_mesin'     => 'nullable|string|max:50',
         ]);
 
         if ($validator->fails()) {
@@ -662,6 +663,7 @@ class KaryawanController extends Controller
                 'status_nikah'  => $request->status_nikah,
                 'phone'         => $request->phone,
                 'email'         => $request->email,
+                'nip_mesin'     => trim((string) $request->input('nip_mesin')) ?: null,
                 'unit_kerja_id' => $request->unit_kerja_id, 
                 'jabatan'       => $request->jabatan,         
                 'status_pegawai'=> $request->status_pegawai,
