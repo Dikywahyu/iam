@@ -215,6 +215,15 @@ class AppServiceProvider extends ServiceProvider
                     'permission' => 'karyawan-list'
                 ],
                 [
+                    'title' => 'Data Absensi',
+                    'icon' => 'solar:clock-circle-line-duotone',
+                    'url' => route('kepegawaian.absensi.index'),
+                    'category' => 'Kepegawaian',
+                    'apps_menu' => true,
+                    'active' => request()->is('kepegawaian/absensi*'),
+                    'roles' => ['Super Admin', 'super-admin', 'Kepegawaian']
+                ],
+                [
                     'title' => 'Pengajuan Cuti',
                     'icon' => 'solar:suitcase-lines-line-duotone',
                     'url' => route('kepegawaian.cuti.index'),
