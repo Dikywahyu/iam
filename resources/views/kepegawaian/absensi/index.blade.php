@@ -55,7 +55,10 @@
                             @endif
                         </div>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <button id="btn-open-import-mesin" class="btn btn-primary d-flex align-items-center gap-2">
+                            <i class="ti ti-upload fs-4"></i> <span>Upload CSV Mesin</span>
+                        </button>
                         <button id="btn-sync-absensi" class="btn btn-success d-flex align-items-center gap-2">
                             <i class="ti ti-refresh fs-4"></i> <span>Sinkronisasi Absensi</span>
                         </button>
@@ -83,6 +86,34 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+{{-- Modal Upload CSV Mesin Absensi --}}
+<div class="modal fade" id="modal-import-mesin" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="form-import-mesin" enctype="multipart/form-data">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Upload CSV Mesin Absensi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-start">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Pilih File CSV dari Mesin</label>
+                        <input type="file" name="file" id="import-mesin-file" accept=".csv,.txt" class="form-control" required>
+                        <small class="text-muted d-block mt-1">
+                            Format kolom: <code>Tanggal, ..., NIP, ..., Scan masuk, ..., Scan pulang</code>. Pastikan kolom <strong>NIP Mesin</strong> pada Data Karyawan sudah diisi sesuai NIP di CSV.
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-import-mesin">Upload &amp; Impor</button>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 @endsection
@@ -263,6 +294,46 @@
         // Tombol Reload Table Manual
         $('#btn-reload-table').on('click', function() {
             table.ajax.reload(null, false);
+        });
+
+        // Upload CSV Mesin Absensi
+        $('#btn-open-import-mesin').on('click', function() {
+            $('#form-import-mesin')[0].reset();
+            $('#modal-import-mesin').modal('show');
+        });
+
+        $('#form-import-mesin').on('submit', function(e) {
+            e.preventDefault();
+            let btn = $('#btn-submit-import-mesin');
+            let fd = new FormData(this);
+            btn.prop('disabled', true).text('Mengimpor...');
+
+            $.ajax({
+                url: "{{ route('kepegawaian.absensi.import_mesin') }}",
+                type: "POST",
+                data: fd,
+                processData: false,
+                contentType: false,
+                success: function(res) {
+                    $('#modal-import-mesin').modal('hide');
+                    let unmatchedHtml = '';
+                    if (res.unmatched_nips && res.unmatched_nips.length > 0) {
+                        unmatchedHtml = `<div class="mt-2 small text-start text-warning"><strong>NIP belum tertaut di Manajemen User (${res.unmatched_nips.length}):</strong><br>${res.unmatched_nips.slice(0, 10).join(', ')}${res.unmatched_nips.length > 10 ? ', ...' : ''}</div>`;
+                    }
+                    Swal.fire({
+                        title: 'Import Selesai!',
+                        html: `<p class="mb-1">${res.message}</p>${unmatchedHtml}`,
+                        icon: 'success'
+                    });
+                    table.ajax.reload(null, false);
+                },
+                error: function(xhr) {
+                    Swal.fire('Gagal', xhr.responseJSON?.message || 'Gagal mengimpor file CSV.', 'error');
+                },
+                complete: function() {
+                    btn.prop('disabled', false).text('Upload & Impor');
+                }
+            });
         });
     });
 </script>

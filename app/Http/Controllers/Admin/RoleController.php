@@ -8,6 +8,7 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use App\Notifications\SystemNotification;
 use Illuminate\Validation\Rule;
 use App\Models\User;
@@ -191,5 +192,39 @@ class RoleController extends Controller
             'status' => 'success',
             'message' => 'Role berhasil dihapus'
         ]);
+    }
+
+    /**
+     * Membuat signed URL untuk membagikan role kepada user lain saat login.
+     */
+    public function shareLink(Role $role)
+    {
+        $url = URL::signedRoute('roles.claim', ['role' => $role->id]);
+
+        return response()->json([
+            'status' => 'success',
+            'role'   => $role->name,
+            'url'    => $url,
+        ]);
+    }
+
+    /**
+     * Menangani klaim role dari link undangan (otomatis assign jika sudah login, atau simpan di session sebelum login).
+     */
+    public function claimRole(Request $request, Role $role)
+    {
+        if (!Auth::check()) {
+            session(['pending_claim_role_id' => $role->id]);
+            return redirect()->guest(route('login'))
+                ->with('info', "Silakan login untuk otomatis mendapatkan role: {$role->name}.");
+        }
+
+        $user = Auth::user();
+        if (!$user->hasRole($role->name)) {
+            $user->assignRole($role);
+        }
+
+        return redirect()->route('dashboard')
+            ->with('success', "Role {$role->name} berhasil ditambahkan ke akun Anda!");
     }
 }

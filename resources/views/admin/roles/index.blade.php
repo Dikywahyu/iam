@@ -169,6 +169,9 @@
                     className: 'text-center',
                     render: function(data, type, row) {
                         let buttons = `<div class="d-flex justify-content-center gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-share-role shadow-sm" data-id="${data}" data-name="${row.name}" title="Bagikan Link Role">
+                                <iconify-icon icon="solar:share-line-duotone"></iconify-icon>
+                            </button>
                             <button type="button" class="btn btn-sm btn-outline-warning btn-edit-role shadow-sm" data-id="${data}" title="Edit Role & Permissions">
                                 <iconify-icon icon="solar:settings-minimalistic-line-duotone"></iconify-icon>
                             </button>`;
@@ -184,6 +187,33 @@
                     }
                 }
             ]
+        });
+
+        // 2b. Bagikan Link Role
+        $(document).on('click', '.btn-share-role', function() {
+            const roleId = $(this).data('id');
+            const roleName = $(this).data('name');
+            $.get(`/admin/roles/${roleId}/share-link`, function(res) {
+                const shareUrl = res.url || '';
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(shareUrl);
+                }
+                Swal.fire({
+                    title: `Bagikan Role: ${roleName}`,
+                    html: `
+                        <p class="small text-muted mb-2">User yang login melalui link ini akan otomatis mendapatkan role <strong>${roleName}</strong> pada akun/email yang digunakan.</p>
+                        <input type="text" class="form-control form-control-sm text-center" value="${shareUrl}" readonly onclick="this.select()">
+                    `,
+                    icon: 'info',
+                    confirmButtonText: 'Salin & Tutup'
+                }).then(() => {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(shareUrl);
+                    }
+                });
+            }).fail(() => {
+                Swal.fire('Gagal', 'Tidak dapat membuat link undangan role.', 'error');
+            });
         });
 
         // 2. Tambah Role (AJAX)

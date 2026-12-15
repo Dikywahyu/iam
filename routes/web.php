@@ -300,6 +300,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi.index');
         Route::get('/absensi/data', [AbsensiController::class, 'getData'])->name('absensi.data');
         Route::get('/absensi/sync', [AbsensiController::class, 'syncAbsensi'])->name('absensi.sync');
+        Route::post('/absensi/import-mesin', [AbsensiController::class, 'importMesin'])->name('absensi.import_mesin');
         
         Route::middleware(['auth'])->prefix('jabatan-fungsional')->name('jabatan_fungsional.')->group(function () {
             Route::get('/', [JabatanFungsionalController::class, 'index'])->name('index');
@@ -321,6 +322,7 @@ Route::middleware(['auth'])->group(function () {
             
             Route::get('/{id}/detail-relasi', [KaryawanController::class, 'getDetailRelasi'])->name('detail_relasi');
             Route::post('/{id}/update-field', [KaryawanController::class, 'updateField'])->name('update_field');
+            Route::post('/{id}/nip-mesin', [KaryawanController::class, 'updateNipMesin'])->name('update_nip_mesin');
         });
         
         // Route Pendidikan Karyawan
@@ -639,6 +641,7 @@ Route::prefix('admin')->middleware(['auth', 'verified', '2fa'])->group(function 
     // Modul Kredensial (Brankas Password)
     Route::get('/users/{hashid}/credential', [UserController::class, 'showCredential'])->name('admin.user.credential');
     Route::post('/users/{hashid}/reset-password', [UserController::class, 'resetPassword'])->name('admin.users.reset');
+    Route::post('/users/{hashid}/nip-mesin', [UserController::class, 'updateNipMesin'])->name('admin.users.update_nip_mesin');
 
     // Modul Role (Spatie)
     Route::get('/users/{hashid}/roles', [UserController::class, 'getRoles'])->name('admin.users.get_roles');
@@ -667,8 +670,13 @@ Route::middleware(['auth'])->prefix('account')->group(function () {
 });
 
 Route::prefix('admin')->middleware(['auth'])->group(function () {
+    Route::get('roles/{role}/share-link', [RoleController::class, 'shareLink'])->name('roles.share_link');
     Route::resource('roles', RoleController::class);
 });
+
+Route::get('/claim-role/{role}', [RoleController::class, 'claimRole'])
+    ->middleware('signed')
+    ->name('roles.claim');
 
 Route::prefix('admin')->middleware(['auth'])->group(function () {
     Route::resource('permissions', PermissionController::class);

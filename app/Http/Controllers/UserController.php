@@ -299,4 +299,26 @@ class UserController extends Controller
             'new_password' => $newPlainPassword // Kirim password ke AJAX untuk ditampilkan di modal/alert
         ]);
     }
+
+    public function updateNipMesin(Request $request, $hashid)
+    {
+        $user = User::findByHashid($hashid)->first();
+        if (!$user) {
+            return response()->json(['status' => 'error', 'message' => 'User tidak ditemukan'], 404);
+        }
+
+        $validated = $request->validate([
+            'nip_mesin' => 'nullable|string|max:50',
+        ]);
+
+        $user->update([
+            'nip_mesin' => trim((string) ($validated['nip_mesin'] ?? '')) ?: null,
+        ]);
+
+        return response()->json([
+            'status'    => 'success',
+            'message'   => "NIP Mesin untuk {$user->name} berhasil diperbarui.",
+            'nip_mesin' => $user->nip_mesin,
+        ]);
+    }
 }

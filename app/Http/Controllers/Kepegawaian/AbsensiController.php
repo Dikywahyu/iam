@@ -302,4 +302,142 @@ class AbsensiController extends Controller
             'today' => $updatedSummary['today'],
         ]);
     }
+
+    /**
+     * Upload & import data absensi dari file CSV mesin absensi berdasarkan kolom users.nip_mesin.
+     */
+    public function importMesin(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:10240',
+        ], [
+            'file.required' => 'Pilih file CSV dari mesin absensi terlebih dahulu.',
+            'file.mimes'    => 'Format file harus berupa CSV (.csv / .txt).',
+        ]);
+
+        $handle = fopen($request->file('file')->getRealPath(), 'r');
+        if (!$handle) {
+            return response()->json(['status' => 'error', 'message' => 'Gagal membaca file CSV.'], 422);
+        }
+
+        // Cari baris header yang mengandung kolom "Tanggal" dan "NIP"
+        $colMap = null;
+        while (($row = fgetcsv($handle, 0, ',')) !== false) {
+            $normalized = array_map(fn ($v) => strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', $v))), $row);
+            if (in_array('tanggal', $normalized, true) && in_array('nip', $normalized, true)) {
+                $colMap = array_flip($normalized);
+                break;
+            }
+        }
+
+        if ($colMap === null) {
+            fclose($handle);
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Header CSV tidak dikenali. Pastikan terdapat kolom "Tanggal" dan "NIP".',
+            ], 422);
+        }
+
+        // Cache karyawan berdasarkan nip_mesin
+        $karyawanByNip = \App\Models\Kepegawaian\Karyawan::query()
+            ->whereNotNull('nip_mesin')
+            ->where('nip_mesin', '!=', '')
+            ->get()
+            ->keyBy(fn ($k) => trim((string) $k->nip_mesin));
+
+        $rowsToUpsert = [];
+        $unmatchedNips = [];
+        $matchedKaryawan = [];
+
+        while (($row = fgetcsv($handle, 0, ',')) !== false) {
+            $tanggalRaw = trim((string) ($row[$colMap['tanggal']] ?? ''));
+            $nipRaw = trim((string) ($row[$colMap['nip']] ?? ''));
+            if ($tanggalRaw === '' || $nipRaw === '') {
+                continue;
+            }
+
+            $karyawan = $karyawanByNip->get($nipRaw) ?? $karyawanByNip->get(ltrim($nipRaw, '0'));
+            if (!$karyawan) {
+                $namaCsv = trim((string) ($row[$colMap['nama'] ?? -1] ?? ''));
+                $unmatchedNips[$nipRaw] = $namaCsv ? "{$nipRaw} ({$namaCsv})" : $nipRaw;
+                continue;
+            }
+
+            try {
+                $dateYmd = Carbon::createFromFormat('d-m-Y', $tanggalRaw)->format('Y-m-d');
+            } catch (\Throwable $e) {
+                try {
+                    $dateYmd = Carbon::parse($tanggalRaw)->format('Y-m-d');
+                } catch (\Throwable $e2) {
+                    continue;
+                }
+            }
+
+            $datauserId = (string) ($karyawan->user_id ?: ($karyawan->id_user ?: $karyawan->id));
+            $matchedKaryawan[$karyawan->id] = true;
+
+            $jamKerja = trim((string) ($row[$colMap['jam kerja'] ?? -1] ?? ''));
+            $scanMasuk = trim((string) ($row[$colMap['scan masuk'] ?? -1] ?? ''));
+            $snMasuk = trim((string) ($row[$colMap['sn scan masuk'] ?? -1] ?? ''));
+            $scanPulang = trim((string) ($row[$colMap['scan pulang'] ?? -1] ?? ''));
+            $snPulang = trim((string) ($row[$colMap['sn scan pulang'] ?? -1] ?? ''));
+
+            if ($scanMasuk !== '' && preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $scanMasuk)) {
+                $dtMasuk = Carbon::parse("{$dateYmd} {$scanMasuk}");
+                $rowsToUpsert[] = [
+                    'absensis_id'         => "MESIN-{$nipRaw}-{$dateYmd}-IN",
+                    'datauser_id'         => $datauserId,
+                    'koordinat_latitude'  => null,
+                    'koordinat_longitude' => null,
+                    'koordinat_wilayah'   => $jamKerja ?: 'Mesin Absensi',
+                    'type_absen'          => 'Masuk',
+                    'waktu_tap'           => AbsensiDashboardService::formatWaktuTapForColumn($dtMasuk),
+                    'status_tab'          => 'Mesin Absensi',
+                    'time_line'           => 'Scan Masuk Mesin' . ($snMasuk ? " ({$snMasuk})" : ''),
+                    'created_at'          => $dtMasuk,
+                    'updated_at'          => now(),
+                ];
+            }
+
+            if ($scanPulang !== '' && preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $scanPulang)) {
+                $dtPulang = Carbon::parse("{$dateYmd} {$scanPulang}");
+                $rowsToUpsert[] = [
+                    'absensis_id'         => "MESIN-{$nipRaw}-{$dateYmd}-OUT",
+                    'datauser_id'         => $datauserId,
+                    'koordinat_latitude'  => null,
+                    'koordinat_longitude' => null,
+                    'koordinat_wilayah'   => $jamKerja ?: 'Mesin Absensi',
+                    'type_absen'          => 'Keluar',
+                    'waktu_tap'           => AbsensiDashboardService::formatWaktuTapForColumn($dtPulang),
+                    'status_tab'          => 'Mesin Absensi',
+                    'time_line'           => 'Scan Pulang Mesin' . ($snPulang ? " ({$snPulang})" : ''),
+                    'created_at'          => $dtPulang,
+                    'updated_at'          => now(),
+                ];
+            }
+        }
+
+        fclose($handle);
+
+        $savedCount = count($rowsToUpsert);
+        if ($savedCount > 0) {
+            DB::transaction(function () use ($rowsToUpsert) {
+                foreach (array_chunk($rowsToUpsert, 500) as $chunk) {
+                    Absensi::upsert(
+                        $chunk,
+                        ['absensis_id'],
+                        ['datauser_id', 'koordinat_wilayah', 'type_absen', 'waktu_tap', 'status_tab', 'time_line', 'created_at', 'updated_at']
+                    );
+                }
+            });
+        }
+
+        return response()->json([
+            'status'          => 'success',
+            'message'         => "Berhasil mengimpor {$savedCount} data tap absensi dari " . count($matchedKaryawan) . " karyawan.",
+            'imported_count'  => $savedCount,
+            'matched_users'   => count($matchedKaryawan),
+            'unmatched_nips'  => array_values($unmatchedNips),
+        ]);
+    }
 }

@@ -13,6 +13,7 @@ class Karyawan extends Model
 
     protected $fillable = [
         'user_id',
+        'nip_mesin',
         'id_user',
         'user_id_login',
         'first_name',

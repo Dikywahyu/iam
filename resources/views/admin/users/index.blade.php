@@ -114,6 +114,34 @@
             }
         });
 
+        // Event: Set NIP Mesin Absensi
+        $(document).on('click', '.btn-set-nip-mesin', function() {
+            const hashid = $(this).data('id');
+            const name = $(this).data('name');
+            const currentNip = $(this).data('nip') || '';
+
+            Swal.fire({
+                title: `NIP Mesin: ${name}`,
+                input: 'text',
+                inputLabel: 'Masukkan NIP dari mesin absensi (contoh: 00001)',
+                inputValue: currentNip,
+                showCancelButton: true,
+                confirmButtonText: 'Simpan',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (!result.isConfirmed) return;
+                $.post(`/admin/users/${hashid}/nip-mesin`, {
+                    _token: "{{ csrf_token() }}",
+                    nip_mesin: result.value
+                }).done(res => {
+                    Swal.fire({ icon: 'success', title: 'Tersimpan!', text: res.message, timer: 1600, showConfirmButton: false });
+                    table.ajax.reload(null, false);
+                }).fail(xhr => {
+                    Swal.fire('Gagal', xhr.responseJSON?.message || 'Gagal menyimpan NIP Mesin.', 'error');
+                });
+            });
+        });
+
         // Event: Bersihkan User Tanpa Role
         $('#btn-clean-norole').on('click', function() {
             Swal.fire({
@@ -284,6 +312,7 @@
                             </a>
                             <ul class="dropdown-menu">
                                 <li><button type="button" class="dropdown-item d-flex align-items-center gap-3 btn-copy-email" data-email="${data.email}"><i class="fs-4 ti ti-copy"></i> Copy Email</button></li>
+                                <li><button type="button" class="dropdown-item d-flex align-items-center gap-3 btn-set-nip-mesin" data-id="${data.hashid}" data-name="${data.name}" data-nip="${data.nip_mesin || ''}"><i class="fs-4 ti ti-fingerprint"></i> NIP Mesin (${data.nip_mesin || '-'})</button></li>
                                 <li><button class="dropdown-item d-flex align-items-center gap-3 btn-manage-role" data-id="${data.hashid}" data-name="${data.name}"><i class="fs-4 ti ti-lock"></i> Role</button></li>
                                 <li>
                                     <button class="dropdown-item d-flex align-items-center gap-3 btn-manage-permission" data-id="${data.hashid}" data-name="${data.name}">

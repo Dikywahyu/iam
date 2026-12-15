@@ -801,4 +801,26 @@ class KaryawanController extends Controller
             'message' => "Sinkronisasi berhasil! Sebanyak {$jumlahDisinkronkan} data karyawan diperbarui."
         ]);
     }
+
+    public function updateNipMesin(Request $request, $id)
+    {
+        $karyawan = Karyawan::find($id);
+        if (!$karyawan) {
+            return response()->json(['status' => 'error', 'message' => 'Data karyawan tidak ditemukan.'], 404);
+        }
+
+        $validated = $request->validate([
+            'nip_mesin' => 'nullable|string|max:50',
+        ]);
+
+        $karyawan->update([
+            'nip_mesin' => trim((string) ($validated['nip_mesin'] ?? '')) ?: null,
+        ]);
+
+        return response()->json([
+            'status'    => 'success',
+            'message'   => "NIP Mesin untuk {$karyawan->first_name} berhasil diperbarui.",
+            'nip_mesin' => $karyawan->nip_mesin,
+        ]);
+    }
 }

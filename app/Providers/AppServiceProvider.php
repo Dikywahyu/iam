@@ -425,5 +425,16 @@ class AppServiceProvider extends ServiceProvider
         Passport::tokensExpireIn(now()->addDays(15));
         Passport::refreshTokensExpireIn(now()->addDays(30));
         Passport::personalAccessTokensExpireIn(now()->addMonths(6));
+
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function ($event) {
+            $roleId = session()->pull('pending_claim_role_id');
+            if ($roleId && $event->user) {
+                $role = \Spatie\Permission\Models\Role::find($roleId);
+                if ($role && !$event->user->hasRole($role->name)) {
+                    $event->user->assignRole($role);
+                    session()->flash('success', "Role {$role->name} berhasil ditambahkan ke akun Anda!");
+                }
+            }
+        });
     }
 }
