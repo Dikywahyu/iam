@@ -558,6 +558,10 @@
                             <input type="text" class="form-control" name="phone" id="input_phone">
                         </div>
                         <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">NIP Mesin Absensi</label>
+                            <input type="text" class="form-control" name="nip_mesin" id="input_nip_mesin" placeholder="Contoh: 00001">
+                        </div>
+                        <div class="col-md-6 mb-3">
                             <label class="form-label fw-semibold">NIDN</label>
                             <input type="text" class="form-control" name="nidn" id="input_nidn" placeholder="Contoh: 0712345678" maxlength="20">
                         </div>
