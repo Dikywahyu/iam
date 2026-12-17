@@ -440,6 +440,24 @@ class KaryawanController extends Controller
         // Ambil seluruh user_id karyawan hasil filter untuk di-query ke absensis dalam 1x panggilan
         $userIds = $karyawans->pluck('user_id')->filter()->unique()->values();
         $absensiMeta = $this->getAbsensiMeta($userIds, $startDate, $endDate);
+
+        // Rekap Izin & Cuti pada rentang tanggal terpilih (Status Disetujui)
+        $izinByUser = collect();
+        $cutiByUser = collect();
+        if ($userIds->isNotEmpty()) {
+            $izinByUser = Perizinan::whereIn('user_id', $userIds)
+                ->whereBetween('tanggal_izin', [$startDate, $endDate])
+                ->whereRaw('LOWER(status) = ?', ['disetujui'])
+                ->get()
+                ->groupBy('user_id');
+
+            $cutiByUser = Cuti::whereIn('user_id', $userIds)
+                ->whereDate('tanggal_mulai', '<=', $endDate)
+                ->whereDate('tanggal_selesai', '>=', $startDate)
+                ->whereRaw('LOWER(status) = ?', ['disetujui'])
+                ->get()
+                ->groupBy('user_id');
+        }
         $cutiIzinMap = CutiIzinService::getBatchEmployeeSummaries($userIds);
 
         $data = $karyawans->map(function ($emp) use ($absensiMeta, $cutiIzinMap) {
@@ -473,6 +491,24 @@ class KaryawanController extends Controller
         $userIds = $karyawans->pluck('user_id')->filter()->unique()->values();
         $absensiMeta = $this->getAbsensiMeta($userIds, $startDate, $endDate);
 
+        // Rekap Izin & Cuti pada rentang tanggal terpilih (Status Disetujui)
+        $izinByUser = collect();
+        $cutiByUser = collect();
+        if ($userIds->isNotEmpty()) {
+            $izinByUser = Perizinan::whereIn('user_id', $userIds)
+                ->whereBetween('tanggal_izin', [$startDate, $endDate])
+                ->whereRaw('LOWER(status) = ?', ['disetujui'])
+                ->get()
+                ->groupBy('user_id');
+
+            $cutiByUser = Cuti::whereIn('user_id', $userIds)
+                ->whereDate('tanggal_mulai', '<=', $endDate)
+                ->whereDate('tanggal_selesai', '>=', $startDate)
+                ->whereRaw('LOWER(status) = ?', ['disetujui'])
+                ->get()
+                ->groupBy('user_id');
+        }
+
         $filename = "Rekap_Karyawan_Kehadiran_{$startDate}_sd_{$endDate}.xls";
 
         // Tampung output ke dalam buffer string agar Content-Length valid
@@ -504,6 +540,9 @@ class KaryawanController extends Controller
                         <th>Target Jam</th>
                         <th>Total Jam Kerja</th>
                         <th>Persentase Kehadiran (%)</th>
+                        <th>Jumlah Izin (Disetujui)</th>
+                        <th>Jumlah Cuti (Disetujui)</th>
+                        <th>Total Hari Cuti (Disetujui)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -517,6 +556,22 @@ class KaryawanController extends Controller
                             );
                             $nama = trim($emp->first_name . ' ' . ($emp->last_name ?? ''));
                             $unit = $emp->unitKerja->nama_unit ?? '-';
+
+                            $izinCount = ($izinByUser->get($emp->user_id) ?? collect())->count();
+                            $cutiItems = $cutiByUser->get($emp->user_id) ?? collect();
+                            $cutiCount = $cutiItems->count();
+                            $cutiHari  = 0;
+                            $rangeStart = Carbon::parse($startDate)->startOfDay();
+                            $rangeEnd   = Carbon::parse($endDate)->startOfDay();
+                            foreach ($cutiItems as $c) {
+                                $cStart = Carbon::parse($c->tanggal_mulai)->startOfDay();
+                                $cEnd   = Carbon::parse($c->tanggal_selesai)->startOfDay();
+                                $effStart = $cStart->gt($rangeStart) ? $cStart : $rangeStart;
+                                $effEnd   = $cEnd->lt($rangeEnd) ? $cEnd : $rangeEnd;
+                                if ($effEnd->gte($effStart)) {
+                                    $cutiHari += $effStart->diffInDays($effEnd) + 1;
+                                }
+                            }
                         ?>
                         <tr>
                             <td><?= $idx + 1 ?></td>
@@ -533,6 +588,9 @@ class KaryawanController extends Controller
                             <td><?= $hadir['target_jam_periode'] ?> Jam (<?= $hadir['target_jam_mingguan'] ?> Jam/Mgg)</td>
                             <td><?= htmlspecialchars($hadir['format_jam_kerja']) ?></td>
                             <td><?= $hadir['persentase_hadir'] ?>%</td>
+                            <td><?= $izinCount ?>x</td>
+                            <td><?= $cutiCount ?>x</td>
+                            <td><?= $cutiHari ?> Hari</td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

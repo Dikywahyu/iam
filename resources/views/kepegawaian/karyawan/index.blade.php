@@ -2428,6 +2428,63 @@
             });
         });
 
+        $('#btn-export-excel').off('click').on('click', function() {
+            const today = new Date().toISOString().slice(0, 10);
+            const defaultStart = $('#filter_start_date').val() || today.slice(0, 8) + '01';
+            const defaultEnd = $('#filter_end_date').val() || today;
+
+            Swal.fire({
+                title: 'Export Rekap Kehadiran, Izin & Cuti',
+                html: `
+                    <div class="text-start">
+                        <p class="text-muted small mb-3">Pilih rentang tanggal untuk rekap kehadiran, jumlah izin, dan jumlah cuti (mengikuti filter aktif saat ini).</p>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Dari Tanggal</label>
+                            <input type="date" id="export_start_date" class="form-control" value="${defaultStart}">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold">Sampai Tanggal</label>
+                            <input type="date" id="export_end_date" class="form-control" value="${defaultEnd}">
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: '<i class="ti ti-file-spreadsheet me-1"></i> Download Excel',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#198754',
+                preConfirm: () => {
+                    const startDate = document.getElementById('export_start_date').value;
+                    const endDate = document.getElementById('export_end_date').value;
+                    if (!startDate || !endDate) {
+                        Swal.showValidationMessage('Tanggal mulai dan tanggal selesai wajib diisi!');
+                        return false;
+                    }
+                    if (startDate > endDate) {
+                        Swal.showValidationMessage('Tanggal mulai tidak boleh lebih besar dari tanggal selesai!');
+                        return false;
+                    }
+                    return { startDate, endDate };
+                }
+            }).then((result) => {
+                if (!result.isConfirmed) return;
+
+                const params = new URLSearchParams({
+                    start_date: result.value.startDate,
+                    end_date: result.value.endDate,
+                    type: $('#filter_type').val() || '',
+                    gender: $('#filter_gender').val() || '',
+                    status_nikah: $('#filter_status_nikah').val() || '',
+                    status_pegawai: $('#filter_status_pegawai').val() || '',
+                    homebase: $('#filter_homebase').val() || '',
+                    pendidikan: $('#filter_pendidikan').val() || '',
+                    jabfung: $('#filter_jabfung').val() || '',
+                    jumlah_anak: $('#filter_jumlah_anak').val() || ''
+                });
+
+                window.location.href = "{{ route('kepegawaian.karyawan.export') }}?" + params.toString();
+            });
+        });
+
         $('#btn-reload-table').on('click', function() {
             table.ajax.reload(null, false);
             loadStatistik();
