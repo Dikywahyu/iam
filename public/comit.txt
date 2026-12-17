@@ -1,3 +1,3 @@
 git add .
-git commit -m "Hapus Massal Berdasarkan Periode pada halaman Input Komponen Gaji Karyawan"
+git commit -m "Fitur ACC Massal Berdasarkan Periode pada Rekapitulasi & Slip Gaji"
 git push origin main

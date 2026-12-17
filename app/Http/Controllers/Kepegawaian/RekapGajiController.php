@@ -762,4 +762,32 @@ class RekapGajiController extends Controller
             'message' => "Berhasil mereset {$deletedRekap} data rekap gaji{$extraMsg} pada periode terpilih.",
         ]);
     }
+
+    /**
+     * ACC (Setujui) massal semua rekap gaji pada periode tertentu.
+     */
+    public function accByPeriode(Request $request)
+    {
+        if (!$this->canEditKomponen()) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Anda tidak memiliki akses untuk menyetujui rekap gaji.',
+            ], 403);
+        }
+
+        $request->validate([
+            'periode_gaji_id' => 'required|integer|exists:periode_gaji,id',
+        ]);
+
+        $periodeId = $request->periode_gaji_id;
+
+        $updated = RekapGaji::where('periode_gaji_id', $periodeId)
+            ->where('status_pembayaran', '!=', 'paid')
+            ->update(['status_pembayaran' => 'paid']);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => "Berhasil menyetujui (ACC) {$updated} data rekap gaji pada periode terpilih.",
+        ]);
+    }
 }

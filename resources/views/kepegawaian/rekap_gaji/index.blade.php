@@ -141,6 +141,9 @@
                     <button id="btn-acc-bulk" class="btn btn-warning text-dark fw-semibold d-flex align-items-center gap-2" disabled>
                         <i class="ti ti-checks fs-4"></i> <span>ACC Massal (<span id="acc-selected-count">0</span>)</span>
                     </button>
+                    <button id="btn-acc-periode" class="btn btn-success d-flex align-items-center gap-2">
+                        <i class="ti ti-check-all fs-4"></i> <span>ACC Periode</span>
+                    </button>
                     <button id="btn-reset-periode" class="btn btn-outline-danger d-flex align-items-center gap-2">
                         <i class="ti ti-trash-x fs-4"></i> <span>Reset Periode</span>
                     </button>
@@ -398,6 +401,39 @@ Terima kasih.</textarea>
         </form>
     </div>
 </div>
+
+<!-- Modal ACC Massal Berdasarkan Periode -->
+<div class="modal fade" id="modal-acc-periode" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="form-acc-periode">
+            <div class="modal-content">
+                <div class="modal-header bg-success-subtle">
+                    <h5 class="modal-title text-success fw-bold">
+                        <i class="ti ti-check-all me-1"></i> ACC Massal Berdasarkan Periode
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info mb-3">
+                        Semua data <strong>Rekapitulasi &amp; Slip Gaji</strong> yang belum berstatus Paid (ACC) pada periode terpilih akan diubah menjadi <strong>Paid (ACC)</strong> dan langsung terlihat di Portal Gaji karyawan.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Pilih Periode Gaji <span class="text-danger">*</span></label>
+                        <select class="form-select periode-dropdown" id="acc_periode_gaji_id" name="periode_gaji_id" required>
+                            <option value="">-- Pilih Periode --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success fw-semibold" id="btn-submit-acc-periode">
+                        ACC Semua Data Periode
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
 @endif
 @endsection
 
@@ -548,6 +584,58 @@ Terima kasih.</textarea>
                     })
                     .always(() => {
                         btn.prop('disabled', false).text('Hapus Data Periode');
+                    });
+            });
+        });
+
+        $('#btn-acc-periode').click(function() {
+            const activePeriode = $('#filter_periode_id').val();
+            if (activePeriode) {
+                $('#acc_periode_gaji_id').val(activePeriode);
+            } else {
+                $('#acc_periode_gaji_id').val('');
+            }
+            $('#modal-acc-periode').modal('show');
+        });
+
+        $('#form-acc-periode').submit(function(e) {
+            e.preventDefault();
+            const periodeId = $('#acc_periode_gaji_id').val();
+            const periodeText = $('#acc_periode_gaji_id option:selected').text();
+            if (!periodeId) {
+                Swal.fire('Peringatan', 'Silakan pilih periode gaji terlebih dahulu.', 'warning');
+                return;
+            }
+
+            Swal.fire({
+                title: `ACC Semua Slip Periode "${periodeText}"?`,
+                text: 'Seluruh slip gaji pada periode ini yang masih Pending/Draft akan disetujui (Paid) dan langsung terlihat oleh karyawan.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, ACC Sekarang',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#198754'
+            }).then((result) => {
+                if (!result.isConfirmed) return;
+
+                const btn = $('#btn-submit-acc-periode');
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Memproses...');
+
+                $.post("{{ route('kepegawaian.rekap_gaji.acc_periode') }}", {
+                        _token: "{{ csrf_token() }}",
+                        periode_gaji_id: periodeId
+                    })
+                    .done(resp => {
+                        $('#modal-acc-periode').modal('hide');
+                        table.ajax.reload(null, false);
+                        loadStatistik();
+                        Swal.fire('Berhasil!', resp.message, 'success');
+                    })
+                    .fail(xhr => {
+                        Swal.fire('Gagal', xhr.responseJSON?.message || 'Gagal melakukan ACC periode.', 'error');
+                    })
+                    .always(() => {
+                        btn.prop('disabled', false).text('ACC Semua Data Periode');
                     });
             });
         });

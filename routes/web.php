@@ -381,6 +381,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/send-wa-bulk', [RekapGajiController::class, 'sendWaBulk'])->name('send_wa_bulk');
             Route::post('/send-wa-manual', [RekapGajiController::class, 'sendWaManual'])->name('send_wa_manual');
             Route::post('/acc-bulk', [RekapGajiController::class, 'accBulk'])->name('acc_bulk');
+            Route::post('/acc-periode', [RekapGajiController::class, 'accByPeriode'])->name('acc_periode');
             Route::post('/destroy-periode', [RekapGajiController::class, 'destroyByPeriode'])->name('destroy_periode');
             Route::get('/{id}/komponen', [RekapGajiController::class, 'getKomponen'])->name('komponen');
             Route::post('/{id}/komponen', [RekapGajiController::class, 'updateKomponen'])->name('komponen.update');
