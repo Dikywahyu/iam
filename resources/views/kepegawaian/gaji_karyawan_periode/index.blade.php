@@ -62,7 +62,10 @@
         <div class="card-body">
             <div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h4 class="card-title mb-0">Daftar Input Variabel / Komponen</h4>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button id="btn-destroy-periode" class="btn btn-outline-danger d-flex align-items-center gap-2">
+                        <i class="ti ti-trash-x fs-4"></i> <span>Hapus Massal Periode</span>
+                    </button>
                     <button id="btn-copy" class="btn btn-warning d-flex align-items-center gap-2 text-white">
                         <i class="ti ti-copy fs-4"></i> <span>Copy Periode Lain</span>
                     </button>
@@ -202,6 +205,38 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                     <button type="submit" class="btn btn-success" id="btn-submit-import">Upload & Import</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Hapus Massal Berdasarkan Periode -->
+<div class="modal fade" id="modal-destroy-periode" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="form-destroy-periode">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header bg-danger-subtle">
+                    <h5 class="modal-title fw-bold text-danger">
+                        <i class="ti ti-alert-triangle me-1"></i> Hapus Massal Input Gaji Periode
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-start">
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Pilih Periode Gaji yang Akan Dihapus</label>
+                        <select class="form-select periode-dropdown" name="periode_gaji_id" id="destroy_periode_gaji_id" required>
+                            <option value="">Pilih Periode...</option>
+                        </select>
+                        <small class="text-muted d-block mt-1">Seluruh data input komponen gaji karyawan pada periode ini akan dihapus permanen.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger fw-semibold" id="btn-submit-destroy-periode">
+                        Hapus Semua Data Periode Ini
+                    </button>
                 </div>
             </div>
         </form>
@@ -449,6 +484,47 @@
         });
 
         $('#btn-reload').click(() => table.ajax.reload(null, false));
+
+        // Hapus Massal Berdasarkan Periode
+        $('#btn-destroy-periode').click(function() {
+            $('#form-destroy-periode')[0].reset();
+            let currentFilterPeriode = $('#filter_periode_id').val();
+            if (currentFilterPeriode) {
+                $('#destroy_periode_gaji_id').val(currentFilterPeriode);
+            }
+            $('#modal-destroy-periode').modal('show');
+        });
+
+        $('#form-destroy-periode').submit(function(e) {
+            e.preventDefault();
+            let periodeName = $('#destroy_periode_gaji_id option:selected').text().trim();
+            Swal.fire({
+                title: `Hapus Input Gaji Periode "${periodeName}"?`,
+                text: 'Seluruh input komponen gaji karyawan pada periode ini akan dihapus permanen!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Ya, Hapus Massal',
+                cancelButtonText: 'Batal'
+            }).then(res => {
+                if (!res.isConfirmed) return;
+                let btn = $('#btn-submit-destroy-periode');
+                btn.prop('disabled', true).text('Menghapus...');
+
+                $.post("{{ route('kepegawaian.gaji_karyawan_periode.destroy_periode') }}", $(this).serialize())
+                    .done(resp => {
+                        $('#modal-destroy-periode').modal('hide');
+                        table.ajax.reload(null, false);
+                        Swal.fire('Berhasil!', resp.message, 'success');
+                    })
+                    .fail(xhr => {
+                        Swal.fire('Gagal', xhr.responseJSON?.message || 'Gagal menghapus data periode.', 'error');
+                    })
+                    .always(() => {
+                        btn.prop('disabled', false).text('Hapus Semua Data Periode Ini');
+                    });
+            });
+        });
     });
 </script>
 @endpush

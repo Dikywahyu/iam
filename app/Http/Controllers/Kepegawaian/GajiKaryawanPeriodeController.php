@@ -267,4 +267,24 @@ class GajiKaryawanPeriodeController extends Controller
         $input->delete();
         return response()->json(['status' => 'success', 'message' => 'Data berhasil dihapus!']);
     }
+
+    /**
+     * Hapus massal seluruh input komponen gaji karyawan berdasarkan periode tertentu.
+     */
+    public function destroyByPeriode(Request $request)
+    {
+        $validated = $request->validate([
+            'periode_gaji_id' => 'required|integer|exists:periode_gaji,id',
+        ], [
+            'periode_gaji_id.required' => 'Pilih periode gaji yang akan dihapus.',
+        ]);
+
+        $deleted = GajiKaryawanPeriode::where('periode_gaji_id', $validated['periode_gaji_id'])->delete();
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => "Berhasil menghapus {$deleted} data input komponen gaji pada periode terpilih.",
+            'deleted' => $deleted,
+        ]);
+    }
 }

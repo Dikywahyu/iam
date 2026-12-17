@@ -368,6 +368,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/store', [GajiKaryawanPeriodeController::class, 'storeOrUpdate'])->name('store');
             Route::post('/import-excel', [GajiKaryawanPeriodeController::class, 'importExcel'])->name('import');
             Route::post('/copy-periode', [GajiKaryawanPeriodeController::class, 'copyPeriode'])->name('copy');
+            Route::post('/destroy-periode', [GajiKaryawanPeriodeController::class, 'destroyByPeriode'])->name('destroy_periode');
             Route::delete('/{id}', [GajiKaryawanPeriodeController::class, 'destroy'])->name('destroy');
         });
     
