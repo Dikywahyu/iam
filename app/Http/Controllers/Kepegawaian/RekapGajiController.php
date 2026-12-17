@@ -720,4 +720,46 @@ class RekapGajiController extends Controller
             'updated' => $updated,
         ]);
     }
+
+    /**
+     * Hapus / Reset seluruh Rekap & Slip Gaji pada periode tertentu (opsional ikut hapus input komponen).
+     */
+    public function destroyByPeriode(Request $request)
+    {
+        if (!$this->canEditKomponen()) {
+            return response()->json(['status' => 'error', 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'periode_gaji_id'  => 'required|integer|exists:periode_gaji,id',
+            'delete_inputs'    => 'nullable|boolean',
+        ], [
+            'periode_gaji_id.required' => 'Pilih periode gaji yang akan dihapus.',
+        ]);
+
+        $periodeId = (int) $validated['periode_gaji_id'];
+        $deleteInputs = !empty($validated['delete_inputs']);
+
+        $deletedRekap = 0;
+        $deletedInputs = 0;
+
+        DB::transaction(function () use ($periodeId, $deleteInputs, &$deletedRekap, &$deletedInputs) {
+            $rekapIds = RekapGaji::where('periode_gaji_id', $periodeId)->pluck('id');
+            if ($rekapIds->isNotEmpty()) {
+                DetailGajiPeriode::whereIn('rekap_gaji_id', $rekapIds)->delete();
+                $deletedRekap = RekapGaji::whereIn('id', $rekapIds)->delete();
+            }
+
+            if ($deleteInputs) {
+                $deletedInputs = GajiKaryawanPeriode::where('periode_gaji_id', $periodeId)->delete();
+            }
+        });
+
+        $extraMsg = $deleteInputs ? " beserta {$deletedInputs} data input komponen" : '';
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => "Berhasil mereset {$deletedRekap} data rekap gaji{$extraMsg} pada periode terpilih.",
+        ]);
+    }
 }

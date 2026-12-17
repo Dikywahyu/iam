@@ -141,6 +141,9 @@
                     <button id="btn-acc-bulk" class="btn btn-warning text-dark fw-semibold d-flex align-items-center gap-2" disabled>
                         <i class="ti ti-checks fs-4"></i> <span>ACC Massal (<span id="acc-selected-count">0</span>)</span>
                     </button>
+                    <button id="btn-reset-periode" class="btn btn-outline-danger d-flex align-items-center gap-2">
+                        <i class="ti ti-trash-x fs-4"></i> <span>Reset Periode</span>
+                    </button>
                     @endif
                     <button id="btn-wa-bulk" class="btn btn-primary d-flex align-items-center gap-2" disabled>
                         <i class="ti ti-brand-whatsapp fs-4"></i> <span>Kirim WA Terpilih (<span id="wa-selected-count">0</span>)</span>
@@ -359,6 +362,42 @@ Terima kasih.</textarea>
         </form>
     </div>
 </div>
+<!-- Modal Reset / Hapus Periode Tertentu -->
+<div class="modal fade" id="modal-reset-periode" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="form-reset-periode">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header bg-danger-subtle">
+                    <h5 class="modal-title fw-bold text-danger">
+                        <i class="ti ti-alert-triangle me-1"></i> Reset / Hapus Rekap Periode
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-start">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Pilih Periode Gaji yang Akan Dihapus</label>
+                        <select class="form-select periode-dropdown" name="periode_gaji_id" id="reset_periode_gaji_id" required>
+                            <option value="">Pilih Periode...</option>
+                        </select>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="delete_inputs" value="1" id="chk-delete-inputs">
+                        <label class="form-check-label small" for="chk-delete-inputs">
+                            Ikut hapus data <strong>Input Komponen Gaji</strong> pada periode ini (centang jika ingin menginput ulang dari nol)
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger fw-semibold" id="btn-submit-reset-periode">
+                        Hapus Data Periode
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
 @endif
 @endsection
 
@@ -467,6 +506,50 @@ Terima kasih.</textarea>
             let ta = $('#wa-bulk-template');
             ta.val(ta.val() + ' ' + ph);
             ta.focus();
+        });
+
+        $('#btn-reset-periode').click(function() {
+            $('#form-reset-periode')[0].reset();
+            let currentFilterPeriode = $('#filter_periode_id').val();
+            if (currentFilterPeriode) {
+                $('#reset_periode_gaji_id').val(currentFilterPeriode);
+            }
+            $('#modal-reset-periode').modal('show');
+        });
+
+        $('#form-reset-periode').submit(function(e) {
+            e.preventDefault();
+            let periodeName = $('#reset_periode_gaji_id option:selected').text().trim();
+            Swal.fire({
+                title: `Hapus Semua Rekap Periode "${periodeName}"?`,
+                text: 'Data rekap gaji pada periode tersebut akan dihapus permanen agar dapat diinput/generate ulang.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Ya, Hapus Periode Ini',
+                cancelButtonText: 'Batal'
+            }).then(res => {
+                if (!res.isConfirmed) return;
+                let btn = $('#btn-submit-reset-periode');
+                btn.prop('disabled', true).text('Menghapus...');
+
+                $.post("{{ route('kepegawaian.rekap_gaji.destroy_periode') }}", $(this).serialize())
+                    .done(resp => {
+                        $('#modal-reset-periode').modal('hide');
+                        selectedRekapIds.clear();
+                        $('#check-all-rekap').prop('checked', false);
+                        refreshBulkWaButton();
+                        table.ajax.reload(null, false);
+                        loadStatistik();
+                        Swal.fire('Berhasil!', resp.message, 'success');
+                    })
+                    .fail(xhr => {
+                        Swal.fire('Gagal', xhr.responseJSON?.message || 'Gagal mereset periode.', 'error');
+                    })
+                    .always(() => {
+                        btn.prop('disabled', false).text('Hapus Data Periode');
+                    });
+            });
         });
 
         $('#btn-acc-bulk').click(function() {
