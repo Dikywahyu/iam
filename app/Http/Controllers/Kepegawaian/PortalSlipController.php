@@ -29,6 +29,7 @@ class PortalSlipController extends Controller
 
         $listSlip = RekapGaji::with(['periodeGaji'])
             ->where('karyawan_id', $karyawan->id)
+            ->where('status_pembayaran', 'paid')
             ->latest()
             ->get();
 

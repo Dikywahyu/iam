@@ -137,6 +137,11 @@
             <div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h4 class="card-title mb-0">Daftar Rekap Gaji Karyawan</h4>
                 <div class="d-flex flex-wrap align-items-center gap-2">
+                    @if(!empty($canEditKomponen))
+                    <button id="btn-acc-bulk" class="btn btn-warning text-dark fw-semibold d-flex align-items-center gap-2" disabled>
+                        <i class="ti ti-checks fs-4"></i> <span>ACC Massal (<span id="acc-selected-count">0</span>)</span>
+                    </button>
+                    @endif
                     <button id="btn-wa-bulk" class="btn btn-primary d-flex align-items-center gap-2" disabled>
                         <i class="ti ti-brand-whatsapp fs-4"></i> <span>Kirim WA Terpilih (<span id="wa-selected-count">0</span>)</span>
                     </button>
@@ -432,6 +437,8 @@ Terima kasih.</textarea>
         function refreshBulkWaButton() {
             $('#wa-selected-count').text(selectedRekapIds.size);
             $('#btn-wa-bulk').prop('disabled', selectedRekapIds.size === 0);
+            $('#acc-selected-count').text(selectedRekapIds.size);
+            $('#btn-acc-bulk').prop('disabled', selectedRekapIds.size === 0);
         }
 
         $(document).on('change', '.rekap-row-check', function() {
@@ -460,6 +467,36 @@ Terima kasih.</textarea>
             let ta = $('#wa-bulk-template');
             ta.val(ta.val() + ' ' + ph);
             ta.focus();
+        });
+
+        $('#btn-acc-bulk').click(function() {
+            if (selectedRekapIds.size === 0) return;
+            Swal.fire({
+                title: `ACC Massal ${selectedRekapIds.size} Slip Gaji?`,
+                text: 'Status slip yang dipilih akan diubah menjadi Paid (ACC) dan langsung terlihat di Portal Gaji karyawan.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, ACC Sekarang',
+                cancelButtonText: 'Batal'
+            }).then(result => {
+                if (!result.isConfirmed) return;
+                let btn = $('#btn-acc-bulk');
+                btn.prop('disabled', true);
+                $.post("{{ route('kepegawaian.rekap_gaji.acc_bulk') }}", {
+                    _token: "{{ csrf_token() }}",
+                    rekap_ids: Array.from(selectedRekapIds)
+                }).done(res => {
+                    selectedRekapIds.clear();
+                    $('#check-all-rekap').prop('checked', false);
+                    refreshBulkWaButton();
+                    table.ajax.reload(null, false);
+                    loadStatistik();
+                    Swal.fire('Berhasil!', res.message, 'success');
+                }).fail(xhr => {
+                    Swal.fire('Gagal', xhr.responseJSON?.message || 'Gagal melakukan ACC massal.', 'error');
+                    refreshBulkWaButton();
+                });
+            });
         });
 
         $('#btn-wa-bulk').click(function() {

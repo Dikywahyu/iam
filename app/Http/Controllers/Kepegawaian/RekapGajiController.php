@@ -260,7 +260,11 @@ class RekapGajiController extends Controller
     
         $slip = RekapGaji::with(['periodeGaji', 'karyawan.unitKerja', 'detailGajiPeriodes.komponenGaji'])
             ->findOrFail($id);
-    
+
+        if ($slip->status_pembayaran !== 'paid' && !$this->canEditKomponen()) {
+            abort(403, 'Slip gaji belum disetujui (ACC) oleh Kepegawaian/BAUK.');
+        }
+
         return view('kepegawaian.rekap_gaji.slip', compact('slip'));
     }
 
@@ -688,6 +692,32 @@ class RekapGajiController extends Controller
         return response()->json([
             'status'  => 'success',
             'message' => 'Komponen gaji berhasil diperbarui & rekap dihitung ulang!',
+        ]);
+    }
+
+    /**
+     * ACC Massal Rekap & Slip Gaji (ubah status menjadi paid agar tampil di Portal Gaji karyawan).
+     */
+    public function accBulk(Request $request)
+    {
+        if (!$this->canEditKomponen()) {
+            return response()->json(['status' => 'error', 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'rekap_ids'   => 'required|array|min:1',
+            'rekap_ids.*' => 'integer|exists:rekap_gaji,id',
+        ], [
+            'rekap_ids.required' => 'Pilih minimal 1 baris data rekap gaji untuk di-ACC.',
+        ]);
+
+        $updated = RekapGaji::whereIn('id', $validated['rekap_ids'])
+            ->update(['status_pembayaran' => 'paid']);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => "Berhasil ACC massal {$updated} slip gaji. Slip kini dapat dilihat oleh karyawan.",
+            'updated' => $updated,
         ]);
     }
 }
