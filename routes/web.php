@@ -379,6 +379,8 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/generate', [RekapGajiController::class, 'generateRekap'])->name('generate'); // Proses hitung otomatis
             Route::post('/send-wa-bulk', [RekapGajiController::class, 'sendWaBulk'])->name('send_wa_bulk');
             Route::post('/send-wa-manual', [RekapGajiController::class, 'sendWaManual'])->name('send_wa_manual');
+            Route::get('/{id}/komponen', [RekapGajiController::class, 'getKomponen'])->name('komponen');
+            Route::post('/{id}/komponen', [RekapGajiController::class, 'updateKomponen'])->name('komponen.update');
             Route::get('/{id}/slip', [RekapGajiController::class, 'cetakSlip'])->name('slip'); // Cetak slip gaji
             Route::delete('/{id}', [RekapGajiController::class, 'destroy'])->name('destroy');
         });

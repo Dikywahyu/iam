@@ -8,7 +8,9 @@ use App\Models\Kepegawaian\RekapGaji;
 use App\Models\Kepegawaian\DetailGajiPeriode;
 use App\Models\Kepegawaian\GajiKaryawanPeriode;
 use App\Models\Kepegawaian\Karyawan;
+use App\Models\Kepegawaian\KomponenGaji;
 use App\Services\WhatsAppService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\DB;
@@ -37,9 +39,21 @@ class RekapGajiController extends Controller
         return null;
     }
     
+    private function canEditKomponen(): bool
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return false;
+        }
+
+        $roles = $user->getRoleNames()->map(fn ($r) => strtolower(trim((string) $r)))->toArray();
+        return !empty(array_intersect($roles, ['super admin', 'super-admin', 'bauk', 'kepegawaian']));
+    }
+
     public function index()
     {
-        return view('kepegawaian.rekap_gaji.index');
+        $canEditKomponen = $this->canEditKomponen();
+        return view('kepegawaian.rekap_gaji.index', compact('canEditKomponen'));
     }
     
     public function getStatistik(Request $request)
@@ -507,6 +521,173 @@ class RekapGajiController extends Controller
             'status'  => 'success',
             'message' => $res['message'],
             'data'    => $res['data'] ?? null,
+        ]);
+    }
+
+    /**
+     * Ambil daftar komponen gaji yang terhubung dengan RekapGaji tertentu (khusus Super Admin, BAUK, Kepegawaian).
+     */
+    public function getKomponen($id)
+    {
+        if (!$this->canEditKomponen()) {
+            return response()->json(['status' => 'error', 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $rekap = RekapGaji::with(['periodeGaji', 'karyawan'])->findOrFail($id);
+
+        $inputs = GajiKaryawanPeriode::with('komponenGaji')
+            ->where('periode_gaji_id', $rekap->periode_gaji_id)
+            ->where('karyawan_id', $rekap->karyawan_id)
+            ->get()
+            ->map(fn ($item) => [
+                'id'               => $item->id,
+                'komponen_gaji_id' => $item->komponen_gaji_id,
+                'nama'             => $item->komponenGaji?->nama ?? '-',
+                'type'             => $item->komponenGaji?->type ?? 'tunjangan',
+                'calculation_type' => $item->komponenGaji?->calculation_type ?? 'fix',
+                'nilai_variabel'   => (float) ($item->nilai_variabel ?? 0),
+            ]);
+
+        $masterKomponen = KomponenGaji::orderBy('nama')->get(['id', 'nama', 'type', 'calculation_type']);
+
+        $namaKaryawan = $rekap->karyawan
+            ? trim($rekap->karyawan->first_name . ' ' . ($rekap->karyawan->last_name ?? ''))
+            : '-';
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => [
+                'rekap_id'     => $rekap->id,
+                'karyawan'     => $namaKaryawan,
+                'periode'      => $rekap->periodeGaji?->nama ?? '-',
+                'items'        => $inputs,
+                'all_komponen' => $masterKomponen,
+            ],
+        ]);
+    }
+
+    /**
+     * Simpan perubahan komponen gaji & hitung ulang RekapGaji karyawan terkait.
+     */
+    public function updateKomponen(Request $request, $id)
+    {
+        if (!$this->canEditKomponen()) {
+            return response()->json(['status' => 'error', 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $rekap = RekapGaji::findOrFail($id);
+
+        $validated = $request->validate([
+            'items'                    => 'nullable|array',
+            'items.*.komponen_gaji_id' => 'required|integer|exists:komponen_gaji,id',
+            'items.*.nilai_variabel'   => 'required|numeric',
+        ]);
+
+        $items = collect($validated['items'] ?? [])->unique('komponen_gaji_id')->values();
+
+        DB::transaction(function () use ($rekap, $items) {
+            $keepKomponenIds = $items->pluck('komponen_gaji_id')->map(fn ($v) => (int) $v)->all();
+
+            GajiKaryawanPeriode::where('periode_gaji_id', $rekap->periode_gaji_id)
+                ->where('karyawan_id', $rekap->karyawan_id)
+                ->when(!empty($keepKomponenIds), fn ($q) => $q->whereNotIn('komponen_gaji_id', $keepKomponenIds))
+                ->when(empty($keepKomponenIds), fn ($q) => $q)
+                ->delete();
+
+            foreach ($items as $item) {
+                GajiKaryawanPeriode::updateOrCreate(
+                    [
+                        'periode_gaji_id'  => $rekap->periode_gaji_id,
+                        'karyawan_id'      => $rekap->karyawan_id,
+                        'komponen_gaji_id' => $item['komponen_gaji_id'],
+                    ],
+                    [
+                        'nilai_variabel' => $item['nilai_variabel'],
+                    ]
+                );
+            }
+
+            // Hitung ulang DetailGajiPeriode & RekapGaji untuk karyawan ini
+            DetailGajiPeriode::where('rekap_gaji_id', $rekap->id)->delete();
+
+            $inputs = GajiKaryawanPeriode::where('periode_gaji_id', $rekap->periode_gaji_id)
+                ->where('karyawan_id', $rekap->karyawan_id)
+                ->with('komponenGaji')
+                ->get();
+
+            $totalTunjangan = 0;
+            $totalPotongan = 0;
+            $calculatedDetails = [];
+
+            foreach ($inputs as $input) {
+                $komponen = $input->komponenGaji;
+                if (!$komponen) {
+                    continue;
+                }
+
+                $nominalFinal = 0;
+                $calcType = strtolower(trim($komponen->calculation_type ?? ''));
+
+                if ($calcType === 'fix') {
+                    $nominalFinal = (float) ($input->nilai_variabel ?? 0);
+                } elseif ($calcType === 'formula') {
+                    $formula = is_string($komponen->formula)
+                        ? json_decode($komponen->formula, true)
+                        : $komponen->formula;
+
+                    if (is_array($formula)) {
+                        $actualValue = (float) ($input->nilai_variabel ?? 0);
+                        $formulaType = $formula['type'] ?? '';
+
+                        $baseRate = 0;
+                        if (isset($formula['base_rate']) && $formula['base_rate'] === 'amount') {
+                            $baseRate = (float) ($komponen->amount ?? 0);
+                        } elseif (is_numeric($formula['base_rate'] ?? null)) {
+                            $baseRate = (float) $formula['base_rate'];
+                        }
+
+                        if ($formulaType === 'cond_multiplier') {
+                            $limit = (float) ($formula['limit'] ?? 0);
+                            $excessRate = (float) ($formula['excess_rate'] ?? 0);
+                            $nominalFinal = $actualValue <= $limit
+                                ? $actualValue * $baseRate
+                                : ($limit * $baseRate) + (($actualValue - $limit) * $excessRate);
+                        } elseif ($formulaType === 'multiplier') {
+                            $nominalFinal = $actualValue * $baseRate;
+                        }
+                    }
+                }
+
+                if ($komponen->type === 'tunjangan') {
+                    $totalTunjangan += $nominalFinal;
+                } else {
+                    $totalPotongan += $nominalFinal;
+                }
+
+                $calculatedDetails[] = [
+                    'rekap_gaji_id'    => $rekap->id,
+                    'komponen_gaji_id' => $komponen->id,
+                    'nominal'          => $nominalFinal,
+                    'created_at'       => now(),
+                    'updated_at'       => now(),
+                ];
+            }
+
+            if (!empty($calculatedDetails)) {
+                DetailGajiPeriode::insert($calculatedDetails);
+            }
+
+            $gajiBersih = ((float) $rekap->gaji_pokok + $totalTunjangan) - $totalPotongan;
+            $rekap->update([
+                'total_tunjangan' => $totalTunjangan,
+                'total_potongan'  => $totalPotongan,
+                'gaji_bersih'     => $gajiBersih > 0 ? $gajiBersih : 0,
+            ]);
+        });
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Komponen gaji berhasil diperbarui & rekap dihitung ulang!',
         ]);
     }
 }

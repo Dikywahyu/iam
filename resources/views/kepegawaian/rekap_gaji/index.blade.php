@@ -308,6 +308,53 @@ Terima kasih.</textarea>
         </form>
     </div>
 </div>
+
+@if(!empty($canEditKomponen))
+<!-- Modal Edit Komponen Gaji Terhubung -->
+<div class="modal fade" id="modal-edit-komponen" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form id="form-edit-komponen">
+            @csrf
+            <input type="hidden" id="komponen_rekap_id">
+            <div class="modal-content">
+                <div class="modal-header bg-warning-subtle">
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark mb-0">Edit Komponen Gaji Karyawan</h5>
+                        <small class="text-muted" id="komponen-modal-subtitle">-</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-start">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-muted">Ubah nilai variabel komponen di bawah ini; total tunjangan, potongan, &amp; THP akan otomatis dihitung ulang.</span>
+                        <button type="button" id="btn-add-komponen-row" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            <i class="ti ti-plus me-1"></i> Tambah Komponen
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 55%;">Komponen Gaji</th>
+                                    <th style="width: 35%;">Nilai Variabel / Nominal</th>
+                                    <th style="width: 10%;" class="text-center">Hapus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="edit-komponen-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning text-dark fw-semibold" id="btn-submit-edit-komponen">
+                        <i class="ti ti-device-floppy me-1"></i> Simpan &amp; Hitung Ulang
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 @endsection
 
 @push('scripts')
@@ -319,6 +366,7 @@ Terima kasih.</textarea>
     $(document).ready(function() {
         $('.select2-filter').select2({ theme: 'bootstrap-5', placeholder: "-- Semua Karyawan --", allowClear: true });
 
+        const CAN_EDIT_KOMPONEN = @json($canEditKomponen ?? false);
         var selectedRekapIds = new Set();
 
         // Inisialisasi DataTables dengan parameter filter
@@ -371,6 +419,7 @@ Terima kasih.</textarea>
                             <a href="javascript:void(0)" class="text-muted" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical fs-6"></i></a>
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" href="/kepegawaian/rekap-gaji/${data.hash_id}/slip" target="_blank"><i class="ti ti-file-text fs-4 me-2"></i> Cetak Slip Gaji</a></li>
+                                ${CAN_EDIT_KOMPONEN ? `<li><button type="button" class="dropdown-item text-warning btn-edit-komponen" data-id="${data.id}"><i class="ti ti-edit fs-4 me-2"></i> Edit Komponen Gaji</button></li>` : ''}
                                 <li><button type="button" class="dropdown-item text-success btn-row-wa-manual" data-id="${data.id}"><i class="ti ti-brand-whatsapp fs-4 me-2"></i> Kirim WA Manual</button></li>
                                 <li><button class="dropdown-item text-danger btn-delete" data-id="${data.id}"><i class="ti ti-trash fs-4 me-2"></i> Hapus Rekap</button></li>
                             </ul>
@@ -677,6 +726,101 @@ Terima kasih.</textarea>
         $('#btn-reload').click(() => {
             table.ajax.reload(null, false);
             loadStatistik();
+        });
+
+        // Edit Komponen Gaji Terhubung (Khusus Super Admin, BAUK, Kepegawaian)
+        let masterKomponenList = [];
+
+        function buildKomponenRowHtml(selectedId = '', nilai = 0) {
+            let options = '<option value="">-- Pilih Komponen --</option>';
+            masterKomponenList.forEach(k => {
+                let sel = String(k.id) === String(selectedId) ? 'selected' : '';
+                options += `<option value="${k.id}" ${sel}>${k.nama} (${k.type} / ${k.calculation_type})</option>`;
+            });
+
+            return `
+                <tr class="edit-komponen-row">
+                    <td>
+                        <select class="form-select form-select-sm komponen-select" required>${options}</select>
+                    </td>
+                    <td>
+                        <input type="number" step="any" class="form-control form-control-sm komponen-nilai" value="${nilai}" required>
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-light-danger text-danger btn-remove-komponen-row"><i class="ti ti-x"></i></button>
+                    </td>
+                </tr>`;
+        }
+
+        $(document).on('click', '.btn-edit-komponen', function() {
+            let rekapId = $(this).data('id');
+            $('#komponen_rekap_id').val(rekapId);
+            $('#edit-komponen-tbody').html('<tr><td colspan="3" class="text-center py-3 text-muted">Memuat komponen...</td></tr>');
+            $('#modal-edit-komponen').modal('show');
+
+            $.get(`/kepegawaian/rekap-gaji/${rekapId}/komponen`, function(res) {
+                let d = res.data || {};
+                masterKomponenList = d.all_komponen || [];
+                $('#komponen-modal-subtitle').text(`${d.karyawan || '-'} • ${d.periode || '-'}`);
+
+                let tbody = $('#edit-komponen-tbody');
+                tbody.empty();
+                let items = d.items || [];
+                if (items.length === 0) {
+                    tbody.append(buildKomponenRowHtml('', 0));
+                } else {
+                    items.forEach(it => tbody.append(buildKomponenRowHtml(it.komponen_gaji_id, it.nilai_variabel)));
+                }
+            }).fail(xhr => {
+                $('#modal-edit-komponen').modal('hide');
+                Swal.fire('Gagal', xhr.responseJSON?.message || 'Tidak dapat memuat komponen.', 'error');
+            });
+        });
+
+        $('#btn-add-komponen-row').on('click', function() {
+            $('#edit-komponen-tbody').append(buildKomponenRowHtml('', 0));
+        });
+
+        $(document).on('click', '.btn-remove-komponen-row', function() {
+            $(this).closest('tr').remove();
+        });
+
+        $('#form-edit-komponen').on('submit', function(e) {
+            e.preventDefault();
+            let rekapId = $('#komponen_rekap_id').val();
+            let btn = $('#btn-submit-edit-komponen');
+            let items = [];
+
+            $('#edit-komponen-tbody .edit-komponen-row').each(function() {
+                let kid = $(this).find('.komponen-select').val();
+                let val = $(this).find('.komponen-nilai').val();
+                if (kid) {
+                    items.push({ komponen_gaji_id: kid, nilai_variabel: val || 0 });
+                }
+            });
+
+            btn.prop('disabled', true).text('Menyimpan...');
+
+            $.ajax({
+                url: `/kepegawaian/rekap-gaji/${rekapId}/komponen`,
+                type: 'POST',
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    items: items
+                },
+                success: function(res) {
+                    $('#modal-edit-komponen').modal('hide');
+                    Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 1800, showConfirmButton: false });
+                    table.ajax.reload(null, false);
+                    loadStatistik();
+                },
+                error: function(xhr) {
+                    Swal.fire('Gagal', xhr.responseJSON?.message || 'Gagal memperbarui komponen gaji.', 'error');
+                },
+                complete: function() {
+                    btn.prop('disabled', false).html('<i class="ti ti-device-floppy me-1"></i> Simpan &amp; Hitung Ulang');
+                }
+            });
         });
     });
 </script>
