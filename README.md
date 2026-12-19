@@ -396,20 +396,3 @@ php artisan db:seed --class=CampusActivitySeeder
 # 6. Buat symlink storage (jika symlink diblokir hosting, fallback route /storage/{path} otomatis aktif)
 php artisan storage:link
 ```
-
-### 7.3 Perintah Artisan Kustom & Penjadwalan (`routes/console.php`)
-
-```bash
-# Sinkronisasi absensi menggunakan checkpoint last_api_id (tabel absensi_sync_states)
-php artisan absensi:sync
-php artisan absensi:sync --all
-php artisan absensi:sync --last-id=15000 --all
-
-# Pembersihan akun user tanpa role
-php artisan users:clean-norole
-
-# Jalankan queue worker & scheduler di server produksi
-php artisan queue:work redis --tries=3
-# Cron server (* * * * *):
-php artisan schedule:run >> /dev/null 2>&1
-```
