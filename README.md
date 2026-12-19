@@ -1,17 +1,12 @@
-# SSO-IAM — Cloud-Native Single Sign-On & Identity Access Management Ecosystem (CWCU)
+# SSO-IAM — Cloud-Native Single Sign-On & Identity Access Management Ecosystem
 
-> **Rujukan Resmi Publikasi Jurnal:**
-> **Judul:** *Design and Implementation of a Cloud-Native Single Sign-On and Identity Access Management (SSO-IAM) Architecture: Centralized Access Governance for Higher Education Ecosystems Integrating Human Resource Management, Rectorate Work Programs, and Institutional Utilities*
-> **Penulis:** Diky Wahyu Surya Pratama — Program Studi Magister Teknologi Informasi (NIM: `257110018`), Universitas Teknologi Digital Indonesia (UTDI), Yogyakarta, Indonesia
-> **Portal Produksi:** [https://iam.cwcu.ac.id](https://iam.cwcu.ac.id) | **Repositori:** [https://github.com/Dikywahyu/iam](https://github.com/Dikywahyu/iam)
-
-Portal terpadu berbasis **Laravel 12** (`PHP ^8.2`) dengan pola arsitektur **Cloud-Native Modular Monolith** yang berperan sebagai *single source of truth* untuk autentikasi terfederasi (**OAuth 2.0**, **Google Socialite**, **2FA TOTP**) dan tata kelola otorisasi terpusat (**RBAC/PBAC** + kontrol kontekstual berbasis unit kerja). Sistem ini mengintegrasikan ekosistem layanan **Universitas Cipta Wacana (CWCU)** yang mencakup **Core SSO-IAM**, **Program Kerja Rektor (SPMI, AMIA, OBE)**, **Kepegawaian (HRIS) & Penggajian**, **Campus Activity Feed**, serta **Utilitas Digital Kampus**.
+Portal terpadu berbasis **Laravel 12** (`PHP ^8.2`) dengan pola arsitektur **Cloud-Native Modular Monolith** yang berperan sebagai *single source of truth* untuk autentikasi terfederasi (**OAuth 2.0**, **Google Socialite**, **2FA TOTP**) dan tata kelola otorisasi terpusat (**RBAC/PBAC** + kontrol kontekstual berbasis unit kerja). Sistem ini merupakan proyek mandiri yang mengintegrasikan ekosistem layanan perguruan tinggi mencakup **Core SSO-IAM**, **Program Kerja Rektor (SPMI, AMIA, OBE)**, **Kepegawaian (HRIS) & Penggajian**, **Campus Activity Feed**, serta **Utilitas Digital Kampus**.
 
 ---
 
 ## Daftar Isi
 
-1. [Ringkasan Abstrak & Kontribusi Jurnal](#1-ringkasan-abstrak--kontribusi-jurnal)
+1. [Ringkasan Arsitektur & Kontribusi Utama](#1-ringkasan-arsitektur--kontribusi-utama)
 2. [Arsitektur Cloud-Native, Keamanan Zero Trust & FinOps](#2-arsitektur-cloud-native-keamanan-zero-trust--finops)
 3. [Detail Aplikasi, Modul & Proses Bisnis](#3-detail-aplikasi-modul--proses-bisnis)
    - [3.1 Core SSO & IAM Hub](#31-core-sso--iam-hub)
@@ -23,15 +18,14 @@ Portal terpadu berbasis **Laravel 12** (`PHP ^8.2`) dengan pola arsitektur **Clo
 5. [Referensi API & Endpoint Utama](#5-referensi-api--endpoint-utama)
 6. [Hasil Evaluasi, Pengujian Keamanan, Load Testing & FinOps](#6-hasil-evaluasi-pengujian-keamanan-load-testing--finops)
 7. [Instalasi, Konfigurasi & Maintenance](#7-instalasi-konfigurasi--maintenance)
-8. [Sitasi (Citation)](#8-sitasi-citation)
 
 ---
 
-## 1. Ringkasan Abstrak & Kontribusi Jurnal
+## 1. Ringkasan Arsitektur & Kontribusi Utama
 
 Transformasi digital di perguruan tinggi sering terhambat oleh aplikasi yang berjalan secara *siloed* (terpisah), yang memicu duplikasi identitas pengguna, ketidakselarasan struktur organisasi antar-sistem, lemahnya kontrol otorisasi lintas-aplikasi, serta tingginya biaya pemeliharaan infrastruktur.
 
-**SSO-IAM CWCU** mengatasi permasalahan tersebut melalui tiga kontribusi utama:
+**SSO-IAM** mengatasi permasalahan tersebut melalui tiga kontribusi utama:
 1. **Metodologi Rekayasa Cloud-Native 5 Fase** berbasis *Design Science Research (DSR)*: (1) Analisis Kebutuhan Multi-Domain & Tata Kelola Akses, (2) Desain Arsitektur Cloud-Native & Zero Trust, (3) Implementasi Modular, Kontainerisasi & CI/CD, (4) Rekayasa HA/DR, Observabilitas & FinOps, serta (5) Verifikasi Fungsional, *Load Testing*, dan Evaluasi Biaya.
 2. **Arsitektur Cloud-Native Modular Monolith** berbasis Laravel 12 yang memisahkan domain ke dalam **5 klaster migrasi independen** (`database/migrations/{kanban,apps,Kepegawaian,activity,Rektor}` yang didaftarkan di `AppServiceProvider`), memadukan **OAuth 2.0 RS256** (`Laravel Passport`), **2FA TOTP** (`pragmarx/google2fa-laravel`), **RBAC/PBAC** (`Spatie Laravel Permission` dual-guard `web` & `api`), serta isolasi jaringan **3-Tier Multi-AZ VPC**.
 3. **Validasi Empiris**: tingkat kelulusan **100%** pada 6 skenario pengujian matriks keamanan & proses bisnis (`TEST-01`–`TEST-06`), latensi *p95* **68 ms** pada endpoint profil OAuth 2.0 (`500 VU`) dan **134 ms** pada SSO login (`250 VU`) dengan *error rate* **0.00%**, serta efisiensi biaya cloud bulanan hingga **53,1%** melalui strategi **FinOps**.
@@ -123,7 +117,7 @@ sequenceDiagram
     participant IAM as SSO-IAM Portal (Passport RS256)
     participant DB as MySQL & Spatie RBAC
 
-    U->>C: Klik "Login dengan SSO CWCU"
+    U->>C: Klik "Login dengan SSO"
     C->>IAM: Redirect /oauth/authorize (client_id, redirect_uri, scope, state)
     IAM->>U: Tampilkan form Login / Google Socialite + Verifikasi 2FA TOTP
     U->>IAM: Kirim kredensial & kode OTP valid
@@ -196,7 +190,7 @@ Mengelola siklus hidup data pegawai, tata kelola organisasi, kehadiran, cuti, hi
   4. **Cuti & Perizinan (`/kepegawaian/cuti`, `/kepegawaian/perizinan`)**: Pengajuan mandiri oleh role yang diizinkan (`cuti.allowed_roles` di `config/kepegawaian.php`), persetujuan ketat oleh **Penanggung Jawab Unit Kerja** (khusus unitnya) atau **Kepegawaian** (eskalasi lintas unit), lengkap dengan notifikasi ganda & 4 kartu ringkasan kuota di dashboard.
   5. **Absensi Sinkronisasi API & GPS Dashboard (`/kepegawaian/absensi`)**:
      - Sinkronisasi terjadwal setiap jam (`php artisan absensi:sync`) dari API absensi kampus menggunakan *checkpoint* `last_api_id` pada tabel `absensi_sync_states`.
-     - **Absensi Masuk/Keluar GPS Dashboard** khusus role `Tendik` dan `Dosen`, divalidasi dengan rumus **Haversine** dalam radius maksimal **150 meter** dari koordinat kampus CWCU (`-8.0228469, 112.6244538`), disertai widget **Total Jam Kerja Minggu Ini**.
+     - **Absensi Masuk/Keluar GPS Dashboard** khusus role `Tendik` dan `Dosen`, divalidasi dengan rumus **Haversine** dalam radius maksimal **150 meter** dari titik koordinat kampus (`-8.0228469, 112.6244538`), disertai widget **Total Jam Kerja Minggu Ini**.
   6. **Penggajian & Portal Slip Gaji (`/kepegawaian/rekap-gaji`, `/portal-gaji`)**: Pengelolaan komponen gaji, periode gaji, import/input gaji karyawan per periode, generate rekap, tombol ACC massal/reset periode, cetak slip, serta pengiriman notifikasi **WhatsApp Bulk & Manual** via `WhatsAppService`. Slip berstatus *Pending* otomatis disembunyikan dari portal karyawan.
 
 - **Proses Bisnis Persetujuan Cuti & Absensi/Payroll**:
@@ -416,20 +410,4 @@ php artisan users:clean-norole
 php artisan queue:work redis --tries=3
 # Cron server (* * * * *):
 php artisan schedule:run >> /dev/null 2>&1
-```
-
----
-
-## 8. Sitasi (Citation)
-
-Jika repositori atau arsitektur ini digunakan sebagai rujukan penelitian, silakan sitasi karya ilmiah berikut:
-
-```bibtex
-@article{pratama2026ssoiam,
-  author  = {Pratama, Diky Wahyu Surya},
-  title   = {Design and Implementation of a Cloud-Native Single Sign-On and Identity Access Management (SSO-IAM) Architecture: Centralized Access Governance for Higher Education Ecosystems Integrating Human Resource Management, Rectorate Work Programs, and Institutional Utilities},
-  journal = {Master of Information Technology Research, Universitas Teknologi Digital Indonesia (UTDI)},
-  year    = {2026},
-  url     = {https://github.com/Dikywahyu/iam}
-}
 ```
