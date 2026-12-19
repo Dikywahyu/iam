@@ -7,7 +7,7 @@ Portal terpadu berbasis **Laravel 12** (`PHP ^8.2`) dengan pola arsitektur **Clo
 ## Daftar Isi
 
 1. [Ringkasan Arsitektur & Kontribusi Utama](#1-ringkasan-arsitektur--kontribusi-utama)
-2. [Arsitektur Cloud-Native, Keamanan Zero Trust & FinOps](#2-arsitektur-cloud-native-keamanan-zero-trust--finops)
+2. [Arsitektur Cloud-Native & Keamanan Zero Trust](#2-arsitektur-cloud-native--keamanan-zero-trust)
 3. [Detail Aplikasi, Modul & Proses Bisnis](#3-detail-aplikasi-modul--proses-bisnis)
    - [3.1 Core SSO & IAM Hub](#31-core-sso--iam-hub)
    - [3.2 Program Kerja Rektor, SPMI, AMIA & OBE](#32-program-kerja-rektor-spmi-amia--obe)
@@ -16,7 +16,7 @@ Portal terpadu berbasis **Laravel 12** (`PHP ^8.2`) dengan pola arsitektur **Clo
    - [3.5 Apps & Utilitas Digital Kampus](#35-apps--utilitas-digital-kampus)
 4. [Entity Relationship Diagram (ERD) Lintas-Domain](#4-entity-relationship-diagram-erd-lintas-domain)
 5. [Referensi API & Endpoint Utama](#5-referensi-api--endpoint-utama)
-6. [Hasil Evaluasi, Pengujian Keamanan, Load Testing & FinOps](#6-hasil-evaluasi-pengujian-keamanan-load-testing--finops)
+6. [Hasil Evaluasi, Pengujian Keamanan & Load Testing](#6-hasil-evaluasi-pengujian-keamanan--load-testing)
 7. [Instalasi, Konfigurasi & Maintenance](#7-instalasi-konfigurasi--maintenance)
 
 ---
@@ -26,13 +26,13 @@ Portal terpadu berbasis **Laravel 12** (`PHP ^8.2`) dengan pola arsitektur **Clo
 Transformasi digital di perguruan tinggi sering terhambat oleh aplikasi yang berjalan secara *siloed* (terpisah), yang memicu duplikasi identitas pengguna, ketidakselarasan struktur organisasi antar-sistem, lemahnya kontrol otorisasi lintas-aplikasi, serta tingginya biaya pemeliharaan infrastruktur.
 
 **SSO-IAM** mengatasi permasalahan tersebut melalui tiga kontribusi utama:
-1. **Metodologi Rekayasa Cloud-Native 5 Fase** berbasis *Design Science Research (DSR)*: (1) Analisis Kebutuhan Multi-Domain & Tata Kelola Akses, (2) Desain Arsitektur Cloud-Native & Zero Trust, (3) Implementasi Modular, Kontainerisasi & CI/CD, (4) Rekayasa HA/DR, Observabilitas & FinOps, serta (5) Verifikasi Fungsional, *Load Testing*, dan Evaluasi Biaya.
+1. **Metodologi Rekayasa Cloud-Native 5 Fase** berbasis *Design Science Research (DSR)*: (1) Analisis Kebutuhan Multi-Domain & Tata Kelola Akses, (2) Desain Arsitektur Cloud-Native & Zero Trust, (3) Implementasi Modular, Kontainerisasi & CI/CD, (4) Rekayasa HA/DR & Observabilitas, serta (5) Verifikasi Fungsional dan *Load Testing*.
 2. **Arsitektur Cloud-Native Modular Monolith** berbasis Laravel 12 yang memisahkan domain ke dalam **5 klaster migrasi independen** (`database/migrations/{kanban,apps,Kepegawaian,activity,Rektor}` yang didaftarkan di `AppServiceProvider`), memadukan **OAuth 2.0 RS256** (`Laravel Passport`), **2FA TOTP** (`pragmarx/google2fa-laravel`), **RBAC/PBAC** (`Spatie Laravel Permission` dual-guard `web` & `api`), serta isolasi jaringan **3-Tier Multi-AZ VPC**.
-3. **Validasi Empiris**: tingkat kelulusan **100%** pada 6 skenario pengujian matriks keamanan & proses bisnis (`TEST-01`–`TEST-06`), latensi *p95* **68 ms** pada endpoint profil OAuth 2.0 (`500 VU`) dan **134 ms** pada SSO login (`250 VU`) dengan *error rate* **0.00%**, serta efisiensi biaya cloud bulanan hingga **53,1%** melalui strategi **FinOps**.
+3. **Validasi Empiris**: tingkat kelulusan **100%** pada 6 skenario pengujian matriks keamanan & proses bisnis (`TEST-01`–`TEST-06`), serta latensi *p95* **68 ms** pada endpoint profil OAuth 2.0 (`500 VU`) dan **134 ms** pada SSO login (`250 VU`) dengan *error rate* **0.00%**.
 
 ---
 
-## 2. Arsitektur Cloud-Native, Keamanan Zero Trust & FinOps
+## 2. Arsitektur Cloud-Native & Keamanan Zero Trust
 
 ### 2.1 Topologi Ekosistem & Aliran Trafik
 
@@ -81,7 +81,7 @@ flowchart LR
    - **Tier 3 (Private Isolated Data Subnets)**: MySQL 8.0 (`sg-db`, TCP `3306`) dan Redis 7 (`sg-redis`, TCP `6379`) tanpa rute internet; akses S3 & Secrets Manager melalui PrivateLink VPC Endpoints.
 3. **Pengamanan Aplikasi**: Kunci asimetris RSA-2048 (Passport), enkripsi AES-256-CBC, hashing Bcrypt/Argon2id, penyamaran ID publik menggunakan `vinkla/hashids`, pembatasan geofence GPS **Haversine 150 meter**, serta pencatatan audit penuh pada setiap aksi sensitif termasuk mode **Impersonate**.
 
-### 2.4 High Availability (HA/DR), Observabilitas & FinOps
+### 2.4 High Availability (HA/DR) & Observabilitas
 
 | Komponen | Target SLA | RTO | RPO | Strategi HA / DR |
 |---|---|---|---|---|
@@ -91,7 +91,6 @@ flowchart LR
 | **Object Storage (S3)** | 99.99% | < 15 menit | 0 menit | Replikasi lintas-AZ, *versioning* & rute fallback `/storage/{path}` |
 
 - **Observabilitas 3 Pilar**: Agregasi log (*Grafana Loki*), metrik (*Prometheus + Grafana*), dan *distributed tracing* (`X-Request-ID` + *OpenTelemetry PHP*).
-- **FinOps**: *Scheduled auto-scaling* mengikuti jam sibuk kampus (07:00–16:00 WIB) dan *S3 lifecycle tiering* arsip > 180 hari menurunkan estimasi biaya bulanan dari **USD 320,00** menjadi **USD 150,00** (**hemat 53,1%**).
 
 ---
 
@@ -321,7 +320,7 @@ erDiagram
 
 ---
 
-## 6. Hasil Evaluasi, Pengujian Keamanan, Load Testing & FinOps
+## 6. Hasil Evaluasi, Pengujian Keamanan & Load Testing
 
 ### 6.1 Pengujian Fungsional & Matriks Role-Permission (`TEST-01` – `TEST-06`)
 
@@ -342,17 +341,6 @@ erDiagram
 | `GET /api/user-profile` | 500 | 15.000 | 34 ms | **68 ms** | < 150 ms | **0.00%** |
 | `GET /rektor/dashboard` | 150 | 3.000 | 185 ms | **340 ms** | < 1.200 ms | **0.00%** |
 | `POST /presensi/{token}` | 400 | 8.000 | 62 ms | **118 ms** | < 150 ms | **0.00%** |
-
-### 6.3 Analisis Optimasi Biaya Cloud (FinOps)
-
-| Komponen Cloud | Arsitektur Konvensional | FinOps SSO-IAM | Penghematan |
-|---|---|---|---|
-| Compute (App & Worker) | \$115.00 | \$52.00 | 54.8% |
-| Managed Database (MySQL) | \$130.00 | \$68.00 | 47.7% |
-| In-Memory Cache (Redis) | \$45.00 | \$18.00 | 60.0% |
-| Object Storage & Backup | \$12.00 | \$5.00 | 58.3% |
-| Bandwidth, CDN & DNS | \$18.00 | \$7.00 | 61.1% |
-| **TOTAL ESTIMASI / BULAN** | **\$320.00** | **\$150.00** | **53.1%** |
 
 ---
 
@@ -381,7 +369,21 @@ php artisan key:generate
 
 Sesuaikan variabel penting pada `.env`:
 - **Database & Cache**: `DB_CONNECTION=mysql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, serta `SESSION_DRIVER=redis`, `QUEUE_CONNECTION=redis`, `CACHE_STORE=redis`.
-- **Google Socialite & External APIs**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `WA_API_URL`, `WA_API_KEY`.
+- **External APIs (WhatsApp Gateway)**: `WA_API_URL`, `WA_API_KEY`.
+
+#### Konfigurasi Wajib Google Auth (Google OAuth & 2FA TOTP)
+Agar autentikasi **Login dengan Google** (`/auth/google`) dan **2FA Google Authenticator** (`/auth/2fa/setup`) berfungsi dengan benar, lakukan langkah berikut saat setup:
+1. Buka **Google Cloud Console** → **APIs & Services** → **Credentials** → buat **OAuth 2.0 Client ID** (tipe *Web application*).
+2. Tambahkan *Authorized redirect URI* sesuai rute aplikasi:
+   - Lokal: `http://localhost:8000/auth/google/callback`
+   - Produksi: `https://domain-anda.ac.id/auth/google/callback`
+3. Masukkan kredensial tersebut ke dalam file `.env` (mengacu pada `config/services.php`):
+   ```env
+   GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=your-google-client-secret
+   GOOGLE_REDIRECT_URL="${APP_URL}/auth/google/callback"
+   ```
+4. Untuk **Two-Factor Authentication (2FA TOTP)** (`pragmarx/google2fa-laravel`), setelah aplikasi berjalan, pengguna dapat memindai QR Code pada menu `/auth/2fa/setup` menggunakan aplikasi **Google Authenticator** di ponsel (rute terproteksi aplikasi dilindungi oleh middleware `2fa`).
 
 ```bash
 # 4. Jalankan migrasi seluruh klaster modular & buat kunci RSA Passport
